@@ -64,6 +64,10 @@ const pipeline=await import('./character-asset-pipeline.js');
 assert.equal(pipeline.humanoidCharacterVisualAdapter.mode,'humanoid');
 assert.equal(pipeline.humanoidCharacterVisualAdapter.contractVersion,1);
 assert.equal(typeof pipeline.humanoidCharacterVisualAdapter.mount,'function');
+pipeline.applyHumanoidPresentation({root:first},{roleId:'cook',activity:'idle'});
+assert.equal(first.userData.characterPresentationRole,'cook');
+assert.equal(first.getObjectByName('character-presentation-head')?.children.length,4);
+assert.equal(first.getObjectByName('character-presentation-torso')?.children.length,1);
 assert.equal(pipeline.HUMANOID_SUPPORTED_TRAITS.length,8);
 const {generateCharacterDNA,customizeCharacterDNA}=await import('./character-contracts.js');
 const dna=customizeCharacterDNA(generateCharacterDNA('42'),{skin:'#623d2c',hairStyle:'bun',hairColor:'#171412'});
@@ -73,4 +77,4 @@ assert.ok(first.getObjectByName('character-dna-head'));
 assert.ok(first.getObjectByName('character-dna-hair').children.length>=2);
 assert.deepEqual(first.userData.characterDNATraitsApplied,pipeline.HUMANOID_SUPPORTED_TRAITS);
 
-console.log(JSON.stringify({ok:true,asset:manifest.assets[0].id,skinned,bones,vertices,triangles,animations:gltf.animations.length,transitions:['idle','walk','interact-right'],independentInstances:true,dnaTraitsRendered:8}));
+console.log(JSON.stringify({ok:true,asset:manifest.assets[0].id,skinned,bones,vertices,triangles,animations:gltf.animations.length,transitions:['idle','walk','interact-right'],independentInstances:true,dnaTraitsRendered:8,cookPresentationOverlay:true}));

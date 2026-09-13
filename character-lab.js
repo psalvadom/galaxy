@@ -1,5 +1,5 @@
 import * as THREE from './vendor/three.module.js';
-import {CHARACTER_TRAITS,customizeCharacterDNA,generateCharacterDNA} from './character-contracts.js';
+import {CHARACTER_FEATURE_KEY,CHARACTER_TARGET_KEY,CHARACTER_TRAITS,customizeCharacterDNA,generateCharacterDNA} from './character-contracts.js';
 import {applyHumanoidDNA,createHumanoidInstance} from './character-asset-pipeline.js';
 import {loadCharacterLabState,randomizeCharacterDNA,saveActiveCharacterDNA,saveCharacterLabState} from './character-system.js';
 
@@ -109,7 +109,11 @@ $('loadBtn').addEventListener('click',()=>{
   catch(error){setStatus(error.message,'error')}
 });
 $('activeBtn').addEventListener('click',()=>{
-  try{saveActiveCharacterDNA(localStorage,dna);setStatus('DNA marcado como activo para integración experimental')}
+  try{saveActiveCharacterDNA(localStorage,dna);localStorage.setItem(CHARACTER_FEATURE_KEY,'true');localStorage.setItem(CHARACTER_TARGET_KEY,'cook');setStatus('Humanoide activo para COCINERO · abre o recarga el juego')}
+  catch(error){setStatus(error.message,'error')}
+});
+$('primitiveBtn').addEventListener('click',()=>{
+  try{localStorage.setItem(CHARACTER_FEATURE_KEY,'false');localStorage.removeItem(CHARACTER_TARGET_KEY);setStatus('Experimento desactivado · el juego volverá a primitive')}
   catch(error){setStatus(error.message,'error')}
 });
 $('resetBtn').addEventListener('click',()=>{

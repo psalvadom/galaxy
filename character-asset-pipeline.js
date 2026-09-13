@@ -78,6 +78,26 @@ function applyDNAAppearance(root,traits){
   rebuildHair(refs,traits.hairStyle,traits.hairColor);
 }
 
+function ensurePresentationOverlay(root){
+  const cached=root.userData.characterPresentationOverlay;if(cached)return cached;
+  const head=boneByName(root,'head'),torso=boneByName(root,'torso');
+  const headGroup=new THREE.Group(),torsoGroup=new THREE.Group();
+  headGroup.name='character-presentation-head';torsoGroup.name='character-presentation-torso';
+  head?.add(headGroup);torso?.add(torsoGroup);
+  const refs={headGroup,torsoGroup};root.userData.characterPresentationOverlay=refs;return refs;
+}
+
+function applyCharacterPresentation(root,presentation={}){
+  const refs=ensurePresentationOverlay(root),role=String(presentation?.roleId||'').toLowerCase();
+  if(root.userData.characterPresentationRole===(role||null))return;
+  disposeOwnedGroup(refs.headGroup);disposeOwnedGroup(refs.torsoGroup);root.userData.characterPresentationRole=role||null;
+  if(role!=='cook')return;
+  const white=new THREE.MeshStandardMaterial({color:0xf4f4ef,roughness:.88}),apronMat=new THREE.MeshStandardMaterial({color:0x29434b,roughness:.86});
+  const brim=new THREE.Mesh(new THREE.CylinderGeometry(.13,.14,.055,14),white);brim.position.y=.34;refs.headGroup.add(brim);
+  for(const x of [-.075,0,.075]){const puff=new THREE.Mesh(new THREE.SphereGeometry(.073,10,7),white.clone());puff.position.set(x,.405,0);refs.headGroup.add(puff)}
+  const apron=new THREE.Mesh(new THREE.BoxGeometry(.22,.24,.025),apronMat);apron.position.set(0,.075,-.12);refs.torsoGroup.add(apron);
+}
+
 function applyDNAProportions(root,dna){
   const check=validateCharacterDNA(dna,{verifySeeded:false});
   if(!check.ok)throw new Error(`invalid CharacterDNA: ${check.errors.join('; ')}`);
@@ -106,6 +126,7 @@ export async function createHumanoidInstance({dna,presentation=null}={}){
   root.userData.characterAssetId=HUMANOID_ASSET_ID;
   root.userData.characterPresentation=presentation;
   applyDNAProportions(root,dna);
+  applyCharacterPresentation(root,presentation);
   const clips=template.animations||[];
   const mixer=new THREE.AnimationMixer(root);
   let currentAction=null,currentAlias=null;
@@ -128,6 +149,12 @@ export function applyHumanoidDNA(instance,dna){
   applyDNAProportions(instance.root,dna);
   return instance;
 }
+export function applyHumanoidPresentation(instance,presentation={}){
+  if(!instance?.root)throw new Error('humanoid instance required');
+  instance.root.userData.characterPresentation=presentation;
+  applyCharacterPresentation(instance.root,presentation);
+  return instance;
+}
 export const humanoidCharacterVisualAdapter=Object.freeze({
   contractVersion:CHARACTER_VISUAL_ADAPTER_VERSION,
   mode:'humanoid',
@@ -143,10 +170,13 @@ export const humanoidCharacterVisualAdapter=Object.freeze({
     if(dna){applyHumanoidDNA(handle.instance,dna);handle.dna=dna}
     if(presentation){
       handle.presentation=presentation;
-      handle.instance.root.userData.characterPresentation=presentation;
+      applyHumanoidPresentation(handle.instance,presentation);
       const activity=String(presentation.activity||'idle').toLowerCase();
       handle.instance.play(HUMANOID_ANIMATION_ALIASES[activity]?activity:'idle');
     }
+  },
+  tick(handle,dt){
+    handle?.instance?.tick?.(dt);
   },
   dispose(handle){
     if(!handle?.instance)return;
