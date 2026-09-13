@@ -1,6 +1,7 @@
 import * as THREE from './vendor/three.module.js';
 import {CHARACTER_FEATURE_KEY,CHARACTER_TARGET_KEY,CHARACTER_TRAITS,customizeCharacterDNA,generateCharacterDNA} from './character-contracts.js';
-import {applyHumanoidDNA,createHumanoidInstance} from './character-asset-pipeline.js';
+import {applyHumanoidDNA as applyKenneyDNA,createHumanoidInstance as createKenneyInstance} from './character-asset-pipeline.js';
+import {applyQuaterniusDNA,createQuaterniusInstance} from './character-asset-quaternius.js';
 import {loadCharacterLabState,randomizeCharacterDNA,saveActiveCharacterDNA,saveCharacterLabState} from './character-system.js';
 
 const $=id=>document.getElementById(id);
@@ -23,11 +24,23 @@ const table=new THREE.Mesh(new THREE.BoxGeometry(1.35,.08,.8),new THREE.MeshStan
 table.position.set(-1.35,.76,.6);stage.add(table);
 const legA=new THREE.Mesh(new THREE.BoxGeometry(.09,.72,.09),new THREE.MeshStandardMaterial({color:0x415153,roughness:.95}));
 const legB=legA.clone();legA.position.set(-1.85,.38,.6);legB.position.set(-.85,.38,.6);stage.add(legA,legB);
-let dna=generateCharacterDNA('42'),locks=new Set(),instance=null,view='studio';
+const assetProviders=Object.freeze({
+  quaternius:{label:'QUATERNIUS SUPERHERO',badge:'QUATERNIUS · CC0',create:createQuaterniusInstance,apply:applyQuaterniusDNA,runtimeReady:false},
+  kenney:{label:'KENNEY MINI',badge:'KENNEY · CC0',create:createKenneyInstance,apply:applyKenneyDNA,runtimeReady:true}
+});
+const requestedAsset=new URLSearchParams(location.search).get('asset');
+let assetId=assetProviders[requestedAsset]?requestedAsset:'quaternius';
+let dna=generateCharacterDNA('42'),locks=new Set(),instance=null,view='studio',mountToken=0;
 let studioYaw=.45,lastFrame=performance.now(),dragging=false,lastX=0;
 
 function setStatus(message,kind='ok'){
   status.textContent=message;status.dataset.kind=kind;
+}
+function currentProvider(){return assetProviders[assetId]}
+function updateAssetMeta(){
+  const provider=currentProvider();
+  $('assetSelect').value=assetId;$('assetName').textContent=provider.label;$('assetBadge').textContent=provider.badge;
+  $('activeBtn').disabled=!provider.runtimeReady;$('activeBtn').title=provider.runtimeReady?'Activar este DNA en el cocinero experimental':'Quaternius sigue aislado hasta aprobar el A/B';
 }
 function applyView(){
   $('studioViewBtn').classList.toggle('active',view==='studio');
@@ -38,7 +51,10 @@ function applyView(){
     camera.fov=47;camera.position.set(target.x+radius*Math.sin(phi)*Math.cos(theta),target.y+radius*Math.cos(phi),target.z+radius*Math.sin(phi)*Math.sin(theta));camera.lookAt(target);
     characterPivot.rotation.y=0;
   }else{
-    camera.fov=36;camera.position.set(1.7,1.08,1.95);camera.lookAt(0,.43,0);characterPivot.rotation.y=studioYaw;
+    camera.fov=36;
+    if(assetId==='quaternius'){camera.position.set(2.8,1.35,3.35);camera.lookAt(0,.92,0)}
+    else{camera.position.set(1.7,1.08,1.95);camera.lookAt(0,.43,0)}
+    characterPivot.rotation.y=studioYaw;
   }
   camera.updateProjectionMatrix();
 }
@@ -76,17 +92,22 @@ function syncControls(){
   }
 }
 function setDNA(next,{message='DNA actualizado'}={}){
-  dna=next;applyHumanoidDNA(instance,dna);syncControls();refreshMeta();setStatus(message);
+  dna=next;currentProvider().apply(instance,dna);syncControls();refreshMeta();setStatus(message);
 }
 function updateTrait(key,value){
   try{setDNA(customizeCharacterDNA(dna,{[key]:value}),{message:`${CHARACTER_TRAITS[key].label} actualizado`})}
   catch(error){setStatus(error.message,'error')}
 }
 async function mountCharacter(){
-  $('loadingState').hidden=false;
-  instance=await createHumanoidInstance({dna,presentation:{activity:'idle'}});
-  characterPivot.add(instance.root);instance.root.position.set(0,0,0);
-  $('loadingState').hidden=true;refreshMeta();applyView();setStatus('Humanoide listo · DNA v1');
+  const token=++mountToken,provider=currentProvider(),activity=$('animationSelect').value||'idle';
+  $('loadingState').hidden=false;$('loadingState').textContent='CARGANDO HUMANOIDE…';updateAssetMeta();
+  const previous=instance;instance=null;
+  if(previous){previous.mixer?.stopAllAction?.();previous.root?.removeFromParent?.()}
+  const next=await provider.create({dna,presentation:{activity}});
+  if(token!==mountToken){next.mixer?.stopAllAction?.();next.root?.removeFromParent?.();return}
+  instance=next;characterPivot.add(instance.root);instance.root.position.set(0,0,0);instance.play(activity);
+  $('loadingState').hidden=true;refreshMeta();applyView();
+  setStatus(`${provider.label} listo · mismo CharacterDNA v1${provider.runtimeReady?'':' · A/B aislado'}`);
 }
 function nextSeed(){
   if(globalThis.crypto?.getRandomValues){const v=new Uint32Array(2);crypto.getRandomValues(v);return `${v[0].toString(36)}-${v[1].toString(36)}`}
@@ -105,11 +126,11 @@ $('saveBtn').addEventListener('click',()=>{
   catch(error){setStatus(error.message,'error')}
 });
 $('loadBtn').addEventListener('click',()=>{
-  try{const saved=loadCharacterLabState(localStorage);if(!saved)return setStatus('No hay estado guardado','error');locks=new Set(saved.locks);dna=saved.dna;applyHumanoidDNA(instance,dna);syncControls();refreshMeta();setStatus('Estado local restaurado')}
+  try{const saved=loadCharacterLabState(localStorage);if(!saved)return setStatus('No hay estado guardado','error');locks=new Set(saved.locks);dna=saved.dna;currentProvider().apply(instance,dna);syncControls();refreshMeta();setStatus('Estado local restaurado')}
   catch(error){setStatus(error.message,'error')}
 });
 $('activeBtn').addEventListener('click',()=>{
-  try{saveActiveCharacterDNA(localStorage,dna);localStorage.setItem(CHARACTER_FEATURE_KEY,'true');localStorage.setItem(CHARACTER_TARGET_KEY,'cook');setStatus('Humanoide activo para COCINERO · abre o recarga el juego')}
+  try{if(!currentProvider().runtimeReady)return setStatus('Quaternius sigue en A/B aislado; no se promueve al juego todavía','error');saveActiveCharacterDNA(localStorage,dna);localStorage.setItem(CHARACTER_FEATURE_KEY,'true');localStorage.setItem(CHARACTER_TARGET_KEY,'cook');setStatus('Kenney activo para COCINERO · abre o recarga el juego')}
   catch(error){setStatus(error.message,'error')}
 });
 $('primitiveBtn').addEventListener('click',()=>{
@@ -121,6 +142,10 @@ $('resetBtn').addEventListener('click',()=>{
 });
 $('studioViewBtn').addEventListener('click',()=>{view='studio';applyView()});
 $('gameViewBtn').addEventListener('click',()=>{view='game';applyView()});
+$('assetSelect').addEventListener('change',async event=>{
+  assetId=event.target.value;history.replaceState(null,'',`${location.pathname}?asset=${encodeURIComponent(assetId)}`);
+  try{await mountCharacter()}catch(error){console.error(error);$('loadingState').textContent='NO SE PUDO CARGAR EL HUMANOIDE';setStatus(error.message,'error')}
+});
 $('animationSelect').addEventListener('change',event=>{
   const ok=instance?.play(event.target.value);setStatus(ok?`Animación ${event.target.value}`:`Animación no disponible` ,ok?'ok':'error');
 });
@@ -139,6 +164,6 @@ function frame(now){
   instance?.tick(dt);renderer.render(scene,camera);
 }
 
-buildControls();
+buildControls();updateAssetMeta();
 mountCharacter().catch(error=>{console.error(error);$('loadingState').textContent='NO SE PUDO CARGAR EL HUMANOIDE';setStatus(error.message,'error')});
 requestAnimationFrame(frame);
