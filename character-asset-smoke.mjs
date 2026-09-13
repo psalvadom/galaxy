@@ -40,7 +40,9 @@ first.traverse(node=>{if(node.isBone)firstBones.push(node)});
 second.traverse(node=>{if(node.isBone)secondBones.push(node)});
 assert.equal(firstBones.length,7);
 assert.equal(secondBones.length,7);
-assert.notEqual(firstBones[0],secondBones[0]);const mixer=new THREE.AnimationMixer(first);
+assert.notEqual(firstBones[0],secondBones[0]);
+
+const mixer=new THREE.AnimationMixer(first);
 let active=null;
 for(const name of ['idle','walk','interact-right']){
   const action=mixer.clipAction(clips.get(name));
@@ -62,5 +64,13 @@ const pipeline=await import('./character-asset-pipeline.js');
 assert.equal(pipeline.humanoidCharacterVisualAdapter.mode,'humanoid');
 assert.equal(pipeline.humanoidCharacterVisualAdapter.contractVersion,1);
 assert.equal(typeof pipeline.humanoidCharacterVisualAdapter.mount,'function');
+assert.equal(pipeline.HUMANOID_SUPPORTED_TRAITS.length,8);
+const {generateCharacterDNA,customizeCharacterDNA}=await import('./character-contracts.js');
+const dna=customizeCharacterDNA(generateCharacterDNA('42'),{skin:'#623d2c',hairStyle:'bun',hairColor:'#171412'});
+pipeline.applyHumanoidDNA({root:first},dna);
+assert.equal(first.getObjectByName('head-mesh').visible,false);
+assert.ok(first.getObjectByName('character-dna-head'));
+assert.ok(first.getObjectByName('character-dna-hair').children.length>=2);
+assert.deepEqual(first.userData.characterDNATraitsApplied,pipeline.HUMANOID_SUPPORTED_TRAITS);
 
-console.log(JSON.stringify({ok:true,asset:manifest.assets[0].id,skinned,bones,vertices,triangles,animations:gltf.animations.length,transitions:['idle','walk','interact-right'],independentInstances:true}));
+console.log(JSON.stringify({ok:true,asset:manifest.assets[0].id,skinned,bones,vertices,triangles,animations:gltf.animations.length,transitions:['idle','walk','interact-right'],independentInstances:true,dnaTraitsRendered:8}));

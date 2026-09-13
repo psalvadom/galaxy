@@ -7,7 +7,7 @@ import {CHARACTER_VISUAL_ADAPTER_VERSION,validateCharacterVisualMount} from './c
 export const HUMANOID_ASSET_ID='kenney-mini-character-male-a-v1';
 export const HUMANOID_MODEL_URL=new URL('./character-assets/third-party/kenney-mini/character-male-a.glb',import.meta.url).href;
 export const HUMANOID_BASE_SCALE=1.05;
-export const HUMANOID_SUPPORTED_TRAITS=Object.freeze(['height','shoulders','torso','legs','head']);
+export const HUMANOID_SUPPORTED_TRAITS=Object.freeze(['height','shoulders','torso','legs','head','skin','hairStyle','hairColor']);
 export const HUMANOID_ANIMATION_ALIASES=Object.freeze({
   idle:'idle',walk:'walk',sprint:'sprint',sit:'sit',pickup:'pick-up',interact:'interact-right'
 });
@@ -29,6 +29,55 @@ function boneByName(root,name){
   return found;
 }
 
+function disposeOwnedGroup(group){
+  for(const child of [...group.children]){
+    group.remove(child);
+    child.traverse?.(node=>{if(node.geometry)node.geometry.dispose?.();if(node.material)node.material.dispose?.()});
+  }
+}
+
+function ensureDNAAppearance(root){
+  const cached=root.userData.characterDNAAppearance;
+  if(cached)return cached;
+  const headBone=boneByName(root,'head');
+  if(!headBone)return null;
+  const sourceHead=root.getObjectByName('head-mesh');
+  if(sourceHead)sourceHead.visible=false;
+  const group=new THREE.Group();group.name='character-dna-head';
+  const skinMaterial=new THREE.MeshStandardMaterial({color:0xf0c6a4,roughness:.92});
+  const face=new THREE.Mesh(new THREE.SphereGeometry(.158,16,12),skinMaterial);
+  face.position.set(0,.16,0);face.scale.set(.92,1,.92);group.add(face);
+  const hair=new THREE.Group();hair.name='character-dna-hair';group.add(hair);
+  headBone.add(group);
+  const refs={group,face,hair,skinMaterial};
+  root.userData.characterDNAAppearance=refs;
+  return refs;
+}
+
+function rebuildHair(refs,style,color){
+  if(!refs)return;
+  disposeOwnedGroup(refs.hair);
+  if(style==='none')return;
+  const material=new THREE.MeshStandardMaterial({color,roughness:.86});
+  const add=(geometry,x,y,z,sx=1,sy=1,sz=1)=>{const mesh=new THREE.Mesh(geometry,material.clone());mesh.position.set(x,y,z);mesh.scale.set(sx,sy,sz);refs.hair.add(mesh);return mesh};
+  if(style==='buzz')add(new THREE.SphereGeometry(.161,14,8,0,Math.PI*2,0,Math.PI*.48),0,.164,0,.94,.62,.94);
+  else if(style==='short')add(new THREE.SphereGeometry(.166,14,8,0,Math.PI*2,0,Math.PI*.56),0,.166,0,.96,.78,.96);
+  else if(style==='curly'){
+    add(new THREE.SphereGeometry(.154,12,8,0,Math.PI*2,0,Math.PI*.52),0,.17,0,.98,.72,.98);
+    for(const [x,z] of [[-.10,-.02],[-.05,-.10],[.03,-.11],[.10,-.03],[.08,.07],[-.07,.08]])add(new THREE.SphereGeometry(.055,8,6),x,.285,z);
+  }else if(style==='bun'){
+    add(new THREE.SphereGeometry(.163,14,8,0,Math.PI*2,0,Math.PI*.52),0,.166,0,.96,.68,.96);
+    add(new THREE.SphereGeometry(.072,10,7),0,.325,.045);
+  }
+}
+
+function applyDNAAppearance(root,traits){
+  const refs=ensureDNAAppearance(root);
+  if(!refs)return;
+  refs.skinMaterial.color.set(traits.skin);
+  rebuildHair(refs,traits.hairStyle,traits.hairColor);
+}
+
 function applyDNAProportions(root,dna){
   const check=validateCharacterDNA(dna,{verifySeeded:false});
   if(!check.ok)throw new Error(`invalid CharacterDNA: ${check.errors.join('; ')}`);
@@ -41,6 +90,7 @@ function applyDNAProportions(root,dna){
   if(leftLeg)leftLeg.scale.y=t.legs;
   if(rightLeg)rightLeg.scale.y=t.legs;
   if(head)head.scale.setScalar(t.head);
+  applyDNAAppearance(root,t);
   root.userData.characterDNAFingerprint=characterDNAFingerprint(dna);
   root.userData.characterDNATraitsApplied=[...HUMANOID_SUPPORTED_TRAITS];
 }

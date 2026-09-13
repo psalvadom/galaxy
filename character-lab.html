@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="theme-color" content="#06171f" />
+  <title>Character Lab — RPMX</title>
+  <link rel="stylesheet" href="./character-lab.css?v=1" />
+</head>
+<body>
+  <main class="labShell">
+    <header class="labHeader">
+      <div><span class="eyebrow">RESTAURANT GAME · EXPERIMENTAL</span><h1>Character Lab</h1></div>
+      <div class="badges"><span>DNA v1</span><span>HUMANOID FLAGGED</span><span>KENNEY · CC0</span></div>
+    </header>
+    <section class="labGrid">
+      <aside class="controlsPanel">
+        <div class="sectionTitle"><span>GENERADOR</span><small>Seed determinista + edición manual</small></div>
+        <label class="seedField"><span>SEED</span><input id="seedInput" value="42" autocomplete="off" /></label>
+        <div class="buttonRow"><button id="generateBtn">GENERAR</button><button id="randomizeBtn">🎲 ALEATORIO</button></div>
+        <div id="traitControls" class="traitControls"></div>
+        <div class="sectionTitle secondary"><span>ESTADO</span><small>Persistencia local del laboratorio</small></div>
+        <div class="buttonGrid">
+          <button id="saveBtn">GUARDAR</button><button id="loadBtn">CARGAR</button>
+          <button id="activeBtn">USAR COMO ACTIVO</button><button id="resetBtn">RESET</button>
+        </div>
+        <output id="labStatus" class="labStatus" aria-live="polite">Inicializando…</output>
+      </aside>      <section class="stagePanel">
+        <div class="stageToolbar">
+          <div class="viewToggle" role="group" aria-label="Vista del personaje">
+            <button id="studioViewBtn" class="active">STUDIO</button>
+            <button id="gameViewBtn">GAME VIEW</button>
+          </div>
+          <label class="animationSelect"><span>ANIMACIÓN</span><select id="animationSelect">
+            <option value="idle">Idle</option><option value="walk">Walk</option>
+            <option value="interact">Interact</option><option value="sit">Sit</option>
+          </select></label>
+        </div>
+        <div class="canvasFrame">
+          <canvas id="characterCanvas" aria-label="Previsualización 3D del personaje"></canvas>
+          <div class="viewBadge" id="viewBadge">STUDIO VIEW</div>
+          <div class="loading" id="loadingState">CARGANDO HUMANOIDE…</div>
+        </div>
+        <div class="stageMeta">
+          <div><span>DNA</span><b id="dnaType">SEEDED</b></div>
+          <div><span>SEED</span><b id="dnaSeed">42</b></div>
+          <div><span>ASSET</span><b>KENNEY MINI</b></div>
+          <div><span>GAME CAM</span><b>47° · R 7.15</b></div>
+        </div>
+        <details class="dnaDetails"><summary>VER CHARACTER DNA</summary><pre id="dnaOutput"></pre></details>
+      </section>
+    </section>
+    <footer class="labFooter">Laboratorio aislado. No modifica gameplay, jobs, energía, navegación ni economía.</footer>
+  </main>
+  <script type="module" src="./character-lab.js?v=1"></script>
+</body>
+</html>
