@@ -1,0 +1,6 @@
+Quaternius — Modular Character Outfits - Fantasy [Standard]
+Source: https://quaternius.itch.io/modular-character-outfits-fantasy
+Asset used: Male_Peasant outfit (Arms/Body/Feet/Legs)
+License: CC0 1.0 Universal
+Archive SHA256: c3468b18871cc8c8f05ab14df7712baf22cb9f389cbd870babf130e595187f70
+Local normalization: removed texture dependencies; runtime supplies presentation materials.
