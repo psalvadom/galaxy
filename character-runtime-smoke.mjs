@@ -1,0 +1,40 @@
+import assert from 'node:assert/strict';
+import * as THREE from './vendor/three.module.js';
+import {generateCharacterDNA,CHARACTER_FEATURE_KEY,CHARACTER_TARGET_KEY} from './character-contracts.js';
+import {characterRuntimeDiagnostics,disposeExperimentalCharacter,mountExperimentalCharacter,tickCharacterVisualRuntime,updateExperimentalCharacter} from './character-runtime.js';
+
+const storageFor=(feature,target)=>{
+  const values=new Map([[CHARACTER_FEATURE_KEY,feature],[CHARACTER_TARGET_KEY,target]]);
+  return {getItem:key=>values.get(key)??null,setItem:(key,value)=>values.set(key,value)};
+};
+const actor=()=>{
+  const root=new THREE.Group(),body=new THREE.Object3D(),head=new THREE.Object3D();
+  root.add(body,head);root.userData.primitiveVisualNodes=[body,head];return {root,body,head};
+};
+const dna=generateCharacterDNA('42');
+let mountCount=0,tickCount=0,updateCount=0,disposeCount=0;
+const fakeAdapter={contractVersion:1,mode:'humanoid',async mount(input){mountCount++;return {input,instance:{animation:'idle'}}},update(handle,input){updateCount++;handle.input={...handle.input,...input}},tick(){tickCount++},dispose(){disposeCount++}};
+
+const a=actor();
+const stateA=await mountExperimentalCharacter({actorRoot:a.root,characterId:'cook',dna,storage:storageFor('false','cook'),adapter:fakeAdapter});
+assert.equal(stateA.mode,'primitive');assert.equal(a.body.visible,true);
+const b=actor();
+const stateB=await mountExperimentalCharacter({actorRoot:b.root,characterId:'cook',dna,storage:storageFor('true','waiter'),adapter:fakeAdapter});
+assert.equal(stateB.mode,'primitive');assert.equal(b.body.visible,true);
+const c=actor();
+const stateC=await mountExperimentalCharacter({actorRoot:c.root,characterId:'cook',dna,storage:storageFor('true','cook'),adapter:null});
+assert.equal(stateC.mode,'primitive');assert.equal(c.body.visible,true);
+const d=actor();
+const stateD=await mountExperimentalCharacter({actorRoot:d.root,characterId:'cook',dna,storage:storageFor('true','cook'),adapter:fakeAdapter,presentation:{roleId:'cook',activity:'idle'}});
+assert.equal(stateD.mode,'humanoid');assert.equal(d.body.visible,false);assert.equal(d.head.visible,false);assert.equal(mountCount,1);
+tickCharacterVisualRuntime(.016);assert.equal(tickCount,1);
+updateExperimentalCharacter(stateD,{presentation:{roleId:'cook',activity:'interact'}});assert.equal(updateCount,1);
+assert.equal(characterRuntimeDiagnostics()[0].characterId,'cook');
+assert.equal(disposeExperimentalCharacter(stateD),true);assert.equal(d.body.visible,true);assert.equal(disposeCount,1);
+
+const throwing={contractVersion:1,mode:'humanoid',async mount(){throw new Error('expected mount failure')},update(){},dispose(){}};
+const e=actor();
+const stateE=await mountExperimentalCharacter({actorRoot:e.root,characterId:'cook',dna,storage:storageFor('true','cook'),adapter:throwing});
+assert.equal(stateE.mode,'primitive');assert.equal(stateE.reason,'humanoid-mount-failed');assert.equal(e.body.visible,true);
+
+console.log(JSON.stringify({ok:true,matrix:{off:'primitive',targetMismatch:'primitive',unavailable:'primitive',available:'humanoid',failureFallback:'primitive'},tick:true,primitiveRestore:true}));
