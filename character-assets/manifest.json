@@ -84,6 +84,42 @@
         "reason": "Reduce prototype payload and avoid baked normal detail overpowering the stylized restaurant camera while preserving source provenance.",
         "license_text": "Bundled CC0 license/readme text normalized to LF line endings; wording unchanged."
       }
+    },
+    {
+      "id": "quaternius-modular-male-peasant-cook-v1",
+      "name": "Modular Character Outfits - Fantasy Standard / Male Peasant",
+      "author": "Quaternius",
+      "source": "https://quaternius.itch.io/modular-character-outfits-fantasy",
+      "license": "CC0-1.0",
+      "commercial_use": true,
+      "model": {
+        "path": "third-party/quaternius/outfits/male-peasant/Male_Peasant.gltf",
+        "sha256": "67d4d5337b07f34a28d6709824416ff71dbe8c8b7ed9576c1263b4fe522f5fae",
+        "binary_path": "third-party/quaternius/outfits/male-peasant/Male_Peasant.bin",
+        "binary_sha256": "e46bde795f7b69b351d322d7a5628e07131cfb48ed0afe366293f1b3f530433c"
+      },
+      "license_file": {
+        "path": "third-party/quaternius/outfits/male-peasant/LICENSE.txt",
+        "sha256": "cd887d30d81e7dcc8e5dce981c1433b2edc92bf775b487db32c202ac2fbe1d05"
+      },
+      "readme_file": {
+        "path": "third-party/quaternius/outfits/male-peasant/README.txt",
+        "sha256": "67d7947e0edaf76f02554f4c1eba6cedf24bd93ee608f78f7b0b4108036c3a3d"
+      },
+      "source_file": {
+        "path": "third-party/quaternius/outfits/male-peasant/SOURCE.txt",
+        "sha256": "345ad27ec4bd3db647384b6eaaa78ca8f775bacb4aaf9aa80d7f237ddca3ec44"
+      },
+      "archive_sha256": "c3468b18871cc8c8f05ab14df7712baf22cb9f389cbd870babf130e595187f70",
+      "format": "glTF 2.0 + external BIN; runtime materials",
+      "rig": "65-joint humanoid; same Quaternius Universal rig",
+      "parts": [
+        "Male_Peasant_Arms",
+        "Male_Peasant_Body",
+        "Male_Peasant_Feet",
+        "Male_Peasant_Legs"
+      ],
+      "notes": "Cook presentation candidate. Upstream texture dependencies removed from local glTF; runtime applies off-white jacket, charcoal trousers, dark shoes and CharacterDNA skin material. Head/neck are retained from Universal Base Character by skin-weight crop; chef presentation hides hair without mutating DNA. License/readme line endings normalized to LF."
     }
   ],
   "runtime_support": {
