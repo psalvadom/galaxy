@@ -1,4 +1,4 @@
-export const OPERATIONAL_TASK_ENGINE_VERSION=1;
+export const OPERATIONAL_TASK_ENGINE_VERSION=2;
 
 const SERVICE_PENDING={needsOrder:'order',ready:'serve',needsBill:'bill',needsPayment:'payment'};
 const SERVICE_WORKING={takingOrder:'order',serving:'serve',gettingBill:'bill',processingPayment:'payment'};
@@ -21,8 +21,8 @@ export function deriveOperationalTasks(snapshot={}){
   const pendingKind=SERVICE_PENDING[state],workingKind=SERVICE_WORKING[state];
   if(pendingKind)tasks.push({id:`${id}:service:${pendingKind}`,group:'service',kind:pendingKind,tableIndex:index,status:'pending',age:taskAge,urgency:clamp(taskAge/12),label:`M${index+1} · ${SERVICE_LABEL[pendingKind]}`});
   if(workingKind)tasks.push({id:`${id}:service:${workingKind}`,group:'service',kind:workingKind,tableIndex:index,status:'claimed',assignee:serviceAssignee(snapshot,workingKind,index),age:taskAge,urgency:clamp(taskAge/12),label:`M${index+1} · ${SERVICE_LABEL[workingKind]}`});
-  if(state==='cooking')tasks.push({id:`${id}:kitchen`,group:'kitchen',kind:'cook',tableIndex:index,status:'active',assignee:'cook',age:taskAge,urgency:clamp(taskAge/14),remaining:Math.max(0,Number(table?.cookRemaining)||0),label:`M${index+1} · EN COCINA`,order:table?.order??null});
-  if(state==='ready')tasks.push({id:`${id}:kds-ready`,group:'kds',kind:'ready',tableIndex:index,status:'pending',age:taskAge,urgency:clamp(.62+taskAge/18),label:`M${index+1} · LISTO`,order:table?.order??null});
+  if(state==='cooking')tasks.push({id:`${id}:kitchen`,group:'kitchen',kind:'cook',tableIndex:index,status:'active',assignee:'cook',age:taskAge,urgency:clamp(taskAge/14),remaining:Math.max(0,Number(table?.cookRemaining)||0),label:`M${index+1} · EN COCINA`,order:table?.order??null,partyId:table?.partyId??null,partySize:Math.max(1,Number(table?.partySize)||1),productionUnits:Math.max(1,Number(table?.productionUnits)||1),serviceUnits:Math.max(1,Number(table?.serviceUnits)||1),serviceDelivered:Math.max(0,Number(table?.serviceDelivered)||0)});
+  if(state==='ready')tasks.push({id:`${id}:kds-ready`,group:'kds',kind:'ready',tableIndex:index,status:'pending',age:taskAge,urgency:clamp(.62+taskAge/18),label:`M${index+1} · LISTO`,order:table?.order??null,partyId:table?.partyId??null,partySize:Math.max(1,Number(table?.partySize)||1),productionUnits:Math.max(1,Number(table?.productionUnits)||1),serviceUnits:Math.max(1,Number(table?.serviceUnits)||1),serviceDelivered:Math.max(0,Number(table?.serviceDelivered)||0)});
   if(state==='dirty')tasks.push({id:`${id}:clean`,group:'clean',kind:'clean',tableIndex:index,status:'pending',age:taskAge,urgency:clamp(taskAge/12),label:`M${index+1} · LIMPIAR`});
   if(state==='cleaning')tasks.push({id:`${id}:clean`,group:'clean',kind:'clean',tableIndex:index,status:'claimed',assignee:jobMatches(snapshot.busserJob,'clean',index)?'busser':jobMatches(snapshot.waiterJob,'clean',index)?'waiter':snapshot.ownerJob?.kind==='clean'&&Number(snapshot.ownerJob.tableIndex)===index?'owner':'staff',age:taskAge,urgency:clamp(taskAge/12),label:`M${index+1} · LIMPIEZA`});
  });
@@ -58,7 +58,7 @@ export function deriveOperationalActionStates(snapshot={}){
  return {version:OPERATIONAL_TASK_ENGINE_VERSION,tasks,actions};
 }
 export function deriveKdsQueue(snapshot={}){
- const tasks=deriveOperationalTasks(snapshot),rows=tasks.filter(t=>t.group==='kitchen'||t.group==='kds').map(task=>({id:task.id,tableIndex:task.tableIndex,status:task.kind==='ready'?'ready':'cooking',label:task.label,remaining:task.remaining??0,age:task.age,urgency:task.urgency,order:task.order??null}));
+ const tasks=deriveOperationalTasks(snapshot),rows=tasks.filter(t=>t.group==='kitchen'||t.group==='kds').map(task=>({id:task.id,tableIndex:task.tableIndex,status:task.kind==='ready'?'ready':'cooking',label:task.label,remaining:task.remaining??0,age:task.age,urgency:task.urgency,order:task.order??null,partyId:task.partyId??null,partySize:task.partySize??1,productionUnits:task.productionUnits??1,serviceUnits:task.serviceUnits??1,serviceDelivered:task.serviceDelivered??0}));
  rows.sort((a,b)=>a.status===b.status?(b.urgency-a.urgency||a.tableIndex-b.tableIndex):(a.status==='ready'?-1:1));
  return {version:OPERATIONAL_TASK_ENGINE_VERSION,count:rows.length,ready:rows.filter(x=>x.status==='ready').length,cooking:rows.filter(x=>x.status==='cooking').length,rows};
 }
