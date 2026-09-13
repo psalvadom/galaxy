@@ -1,0 +1,144 @@
+import * as THREE from './vendor/three.module.js';
+import {CHARACTER_FEATURE_KEY,CHARACTER_TARGET_KEY,CHARACTER_TRAITS,customizeCharacterDNA,generateCharacterDNA} from './character-contracts.js';
+import {applyHumanoidDNA,createHumanoidInstance} from './character-asset-pipeline.js';
+import {loadCharacterLabState,randomizeCharacterDNA,saveActiveCharacterDNA,saveCharacterLabState} from './character-system.js';
+
+const $=id=>document.getElementById(id);
+const canvas=$('characterCanvas'),controls=$('traitControls'),status=$('labStatus');
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.75));
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x071820);
+const camera=new THREE.PerspectiveCamera(36,1,.025,40);
+const stage=new THREE.Group();scene.add(stage);
+const characterPivot=new THREE.Group();stage.add(characterPivot);
+scene.add(new THREE.HemisphereLight(0xcaf5ff,0x263327,2.1));
+const sun=new THREE.DirectionalLight(0xffe6b8,3.1);sun.position.set(3,5,4);scene.add(sun);
+const rim=new THREE.DirectionalLight(0x4eb6df,1.4);rim.position.set(-4,2,-3);scene.add(rim);
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(7.1,5.7),new THREE.MeshStandardMaterial({color:0x17383b,roughness:1}));
+floor.rotation.x=-Math.PI/2;stage.add(floor);
+const grid=new THREE.GridHelper(7.1,14,0x4b7778,0x21494a);grid.position.y=.002;stage.add(grid);
+const table=new THREE.Mesh(new THREE.BoxGeometry(1.35,.08,.8),new THREE.MeshStandardMaterial({color:0x8f6846,roughness:.9}));
+table.position.set(-1.35,.76,.6);stage.add(table);
+const legA=new THREE.Mesh(new THREE.BoxGeometry(.09,.72,.09),new THREE.MeshStandardMaterial({color:0x415153,roughness:.95}));
+const legB=legA.clone();legA.position.set(-1.85,.38,.6);legB.position.set(-.85,.38,.6);stage.add(legA,legB);
+let dna=generateCharacterDNA('42'),locks=new Set(),instance=null,view='studio';
+let studioYaw=.45,lastFrame=performance.now(),dragging=false,lastX=0;
+
+function setStatus(message,kind='ok'){
+  status.textContent=message;status.dataset.kind=kind;
+}
+function applyView(){
+  $('studioViewBtn').classList.toggle('active',view==='studio');
+  $('gameViewBtn').classList.toggle('active',view==='game');
+  $('viewBadge').textContent=view==='game'?'GAME VIEW · CÁMARA REAL':'STUDIO VIEW';
+  if(view==='game'){
+    const theta=-1.05,phi=.92,radius=7.15,target=new THREE.Vector3(0,.50,.14);
+    camera.fov=47;camera.position.set(target.x+radius*Math.sin(phi)*Math.cos(theta),target.y+radius*Math.cos(phi),target.z+radius*Math.sin(phi)*Math.sin(theta));camera.lookAt(target);
+    characterPivot.rotation.y=0;
+  }else{
+    camera.fov=36;camera.position.set(1.7,1.08,1.95);camera.lookAt(0,.43,0);characterPivot.rotation.y=studioYaw;
+  }
+  camera.updateProjectionMatrix();
+}
+function refreshMeta(){
+  $('dnaType').textContent=dna.origin.toUpperCase();
+  $('dnaSeed').textContent=dna.seed??'CUSTOM';
+  $('dnaOutput').textContent=JSON.stringify(dna,null,2);
+}
+function traitControl(key,spec){
+  const row=document.createElement('div');row.className='traitRow';row.dataset.trait=key;
+  const top=document.createElement('div');top.className='traitTop';
+  const label=document.createElement('label');label.textContent=spec.label;
+  const lock=document.createElement('label');lock.className='traitLock';lock.innerHTML=`<input type="checkbox" data-lock="${key}"> BLOQ`;
+  top.append(label,lock);row.append(top);
+  let input;
+  if(spec.type==='range'){
+    input=document.createElement('input');input.type='range';input.min=spec.min;input.max=spec.max;input.step=spec.step;
+    const value=document.createElement('output');value.className='traitValue';row.append(input,value);
+    input.addEventListener('input',()=>{value.value=Number(input.value).toFixed(2);updateTrait(key,Number(input.value))});
+  }else{
+    input=document.createElement('select');for(const option of spec.values){const el=document.createElement('option');el.value=option;el.textContent=option.startsWith('#')?option:option.toUpperCase();input.append(el)}
+    input.addEventListener('change',()=>updateTrait(key,input.value));row.append(input);
+  }
+  input.dataset.traitInput=key;lock.querySelector('input').addEventListener('change',event=>{event.target.checked?locks.add(key):locks.delete(key)});
+  return row;
+}
+function buildControls(){
+  controls.replaceChildren();for(const [key,spec] of Object.entries(CHARACTER_TRAITS))controls.append(traitControl(key,spec));syncControls();
+}
+function syncControls(){
+  for(const [key,spec] of Object.entries(CHARACTER_TRAITS)){
+    const input=controls.querySelector(`[data-trait-input="${key}"]`),lock=controls.querySelector(`[data-lock="${key}"]`);if(!input)continue;
+    input.value=dna.traits[key];if(lock)lock.checked=locks.has(key);
+    if(spec.type==='range'){const out=input.parentElement.querySelector('.traitValue');if(out)out.value=Number(dna.traits[key]).toFixed(2)}
+  }
+}
+function setDNA(next,{message='DNA actualizado'}={}){
+  dna=next;applyHumanoidDNA(instance,dna);syncControls();refreshMeta();setStatus(message);
+}
+function updateTrait(key,value){
+  try{setDNA(customizeCharacterDNA(dna,{[key]:value}),{message:`${CHARACTER_TRAITS[key].label} actualizado`})}
+  catch(error){setStatus(error.message,'error')}
+}
+async function mountCharacter(){
+  $('loadingState').hidden=false;
+  instance=await createHumanoidInstance({dna,presentation:{activity:'idle'}});
+  characterPivot.add(instance.root);instance.root.position.set(0,0,0);
+  $('loadingState').hidden=true;refreshMeta();applyView();setStatus('Humanoide listo · DNA v1');
+}
+function nextSeed(){
+  if(globalThis.crypto?.getRandomValues){const v=new Uint32Array(2);crypto.getRandomValues(v);return `${v[0].toString(36)}-${v[1].toString(36)}`}
+  return String(Date.now());
+}
+$('generateBtn').addEventListener('click',()=>{
+  try{const seed=$('seedInput').value.trim()||'42';locks.clear();setDNA(generateCharacterDNA(seed),{message:`Seed ${seed} generado`})}
+  catch(error){setStatus(error.message,'error')}
+});
+$('randomizeBtn').addEventListener('click',()=>{
+  try{const seed=nextSeed();$('seedInput').value=seed;setDNA(randomizeCharacterDNA(dna,[...locks],seed),{message:`Randomize · ${locks.size} traits bloqueados`})}
+  catch(error){setStatus(error.message,'error')}
+});
+$('saveBtn').addEventListener('click',()=>{
+  try{saveCharacterLabState(localStorage,{dna,locks:[...locks]});setStatus('Laboratorio guardado localmente')}
+  catch(error){setStatus(error.message,'error')}
+});
+$('loadBtn').addEventListener('click',()=>{
+  try{const saved=loadCharacterLabState(localStorage);if(!saved)return setStatus('No hay estado guardado','error');locks=new Set(saved.locks);dna=saved.dna;applyHumanoidDNA(instance,dna);syncControls();refreshMeta();setStatus('Estado local restaurado')}
+  catch(error){setStatus(error.message,'error')}
+});
+$('activeBtn').addEventListener('click',()=>{
+  try{saveActiveCharacterDNA(localStorage,dna);localStorage.setItem(CHARACTER_FEATURE_KEY,'true');localStorage.setItem(CHARACTER_TARGET_KEY,'cook');setStatus('Humanoide activo para COCINERO · abre o recarga el juego')}
+  catch(error){setStatus(error.message,'error')}
+});
+$('primitiveBtn').addEventListener('click',()=>{
+  try{localStorage.setItem(CHARACTER_FEATURE_KEY,'false');localStorage.removeItem(CHARACTER_TARGET_KEY);setStatus('Experimento desactivado · el juego volverá a primitive')}
+  catch(error){setStatus(error.message,'error')}
+});
+$('resetBtn').addEventListener('click',()=>{
+  locks.clear();$('seedInput').value='42';setDNA(generateCharacterDNA('42'),{message:'Laboratorio restablecido a seed 42'})
+});
+$('studioViewBtn').addEventListener('click',()=>{view='studio';applyView()});
+$('gameViewBtn').addEventListener('click',()=>{view='game';applyView()});
+$('animationSelect').addEventListener('change',event=>{
+  const ok=instance?.play(event.target.value);setStatus(ok?`Animación ${event.target.value}`:`Animación no disponible` ,ok?'ok':'error');
+});
+canvas.addEventListener('pointerdown',event=>{if(view!=='studio')return;dragging=true;lastX=event.clientX;canvas.setPointerCapture?.(event.pointerId)});
+canvas.addEventListener('pointermove',event=>{if(!dragging||view!=='studio')return;studioYaw+=(event.clientX-lastX)*.008;lastX=event.clientX;characterPivot.rotation.y=studioYaw});
+const stopDrag=()=>{dragging=false};canvas.addEventListener('pointerup',stopDrag);canvas.addEventListener('pointercancel',stopDrag);
+function resize(){
+  const width=Math.max(1,canvas.clientWidth),height=Math.max(1,canvas.clientHeight);
+  const pixelRatio=renderer.getPixelRatio();
+  if(canvas.width!==Math.round(width*pixelRatio)||canvas.height!==Math.round(height*pixelRatio))renderer.setSize(width,height,false);
+  camera.aspect=width/height;camera.updateProjectionMatrix();
+}
+function frame(now){
+  requestAnimationFrame(frame);resize();
+  const dt=Math.min(.05,Math.max(0,(now-lastFrame)/1000));lastFrame=now;
+  instance?.tick(dt);renderer.render(scene,camera);
+}
+
+buildControls();
+mountCharacter().catch(error=>{console.error(error);$('loadingState').textContent='NO SE PUDO CARGAR EL HUMANOIDE';setStatus(error.message,'error')});
+requestAnimationFrame(frame);

@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "assets": [
+    {
+      "id": "kenney-mini-character-male-a-v1",
+      "name": "Mini Characters / character-male-a",
+      "author": "Kenney",
+      "source": "https://kenney.nl/assets/mini-characters",
+      "archive_source": "https://opengameart.org/sites/default/files/kenney_mini-characters.zip",
+      "license": "CC0-1.0",
+      "commercial_use": true,
+      "model": {
+        "path": "third-party/kenney-mini/character-male-a.glb",
+        "sha256": "77572792bfe2773b715b8cd8e18644b52b3e1f155fe10450254b50f9c364382a"
+      },
+      "texture": {
+        "path": "third-party/kenney-mini/Textures/colormap.png",
+        "sha256": "0d4947d34ff32acf4a359c7f22ca784e057e7e72f622170a9a77b6fc88fdb70e"
+      },
+      "license_file": {
+        "path": "third-party/kenney-mini/LICENSE.txt",
+        "sha256": "28358ae5accc85b572eb42507956afc8beae05acb4648bb9026a5714d421b785"
+      },
+      "format": "GLB 2.0 + external PNG",
+      "rig": "7 joints; root, legs, torso, arms, head",
+      "animations": 32,
+      "notes": "Unmodified source model/texture. Initial humanoid baseline only; vendor-specific details stay behind the visual adapter.",
+      "archive_sha256": "a95a02b556735246570549d0c4a1fcd13ea46ede18187c63d463575a56fd6e1d"
+    }
+  ],
+  "runtime_support": {
+    "name": "Three.js addons used by humanoid asset pipeline",
+    "three_revision": "r180",
+    "license": "MIT",
+    "source": "https://github.com/mrdoob/three.js/tree/r180/examples/jsm",
+    "modification": "Imports rewritten to repository-local Three r180 modules.",
+    "files": [
+      {
+        "path": "vendor/loaders/GLTFLoader.js",
+        "sha256": "069f311045a160d55fde880daede8eec3b503158c50f26388a2021a364c38887"
+      },
+      {
+        "path": "vendor/utils/SkeletonUtils.js",
+        "sha256": "e87bc635d8227a23e04dfdf8e9c12d1d410a8dd65d8d03a4f42d125b4b7ad920"
+      },
+      {
+        "path": "vendor/utils/BufferGeometryUtils.js",
+        "sha256": "bd55e5521d8bda64c7ebe4a35048a46a87ce88f406c11ff002c0031b9783c464"
+      }
+    ]
+  }
+}
