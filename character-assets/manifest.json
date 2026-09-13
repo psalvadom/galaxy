@@ -26,6 +26,64 @@
       "animations": 32,
       "notes": "Unmodified source model/texture. Initial humanoid baseline only; vendor-specific details stay behind the visual adapter.",
       "archive_sha256": "a95a02b556735246570549d0c4a1fcd13ea46ede18187c63d463575a56fd6e1d"
+    },
+    {
+      "id": "quaternius-universal-base-superhero-male-v1",
+      "name": "Universal Base Characters Standard / Superhero Male",
+      "author": "Quaternius",
+      "source": "https://quaternius.com/packs/universalbasecharacters.html",
+      "download_page": "https://quaternius.itch.io/universal-base-characters",
+      "license": "CC0-1.0",
+      "commercial_use": true,
+      "model": {
+        "path": "third-party/quaternius/base/Superhero_Male_FullBody.gltf",
+        "sha256": "3b9d428f555626e8b78b7f5fa5269e0bf4593e80e39de7e51f28b64016f1efa9",
+        "binary_path": "third-party/quaternius/base/Superhero_Male_FullBody.bin",
+        "binary_sha256": "459003f9745853ae562a85506a2b94dd56515c1f37728f9fa3d2ce1a3e4cd92f"
+      },
+      "animation_library": {
+        "name": "Universal Animation Library Standard",
+        "source": "https://quaternius.itch.io/universal-animation-library",
+        "path": "third-party/quaternius/animations/UAL1_Standard.glb",
+        "sha256": "69591853d817488edaa8fd9bf8fc1d821eaeaf789f8627b3cd23b41c4ed67997",
+        "clips": 43,
+        "root_motion": false
+      },
+      "license_files": [
+        {
+          "path": "third-party/quaternius/BASE-LICENSE.txt",
+          "sha256": "c232257c8a2545520aa120cda96acb23d00a355d2e3339cba20b7ebf56f28a09"
+        },
+        {
+          "path": "third-party/quaternius/ANIMATION-LICENSE.txt",
+          "sha256": "67e65a88def1ce573211f5cac3f514014abeface8fe48309c010491186b3a89a"
+        }
+      ],
+      "textures": [
+        {
+          "path": "third-party/quaternius/base/T_Eye_Brown.png",
+          "sha256": "d08e3356a83211bc6ca21fe3a8e39f4b5c1a3b8f85457fc2c0fb57be09935025"
+        },
+        {
+          "path": "third-party/quaternius/base/T_Superhero_Male_Ligh.png",
+          "sha256": "419f96dbb8811511e2d515bcdabc085ff2f219ec7b8b4e91050a84cba6888fe9"
+        }
+      ],
+      "format": "glTF 2.0 + external BIN/PNG; animation GLB 2.0",
+      "rig": "65-joint humanoid; exact joint-name match with UAL Standard",
+      "notes": "A/B candidate. Runtime-normalized glTF is intentionally derived from the CC0 Standard archive; see runtime_normalization. Animation scale tracks are filtered so CharacterDNA remains proportion authority.",
+      "base_archive_sha256": "fdbf1804c90dfc1ea03e992bff7da2dfd1a79318e13270a660180f9308455f40",
+      "animation_archive_sha256": "cc73fc4e495b82958207316596317a3f40b9fa38065bde1027937452da537724",
+      "runtime_normalization": {
+        "upstream_uri_fixes": [
+          "T_Hair_1_Normal_png.png -> T_Hair_1_Normal.png",
+          "T_Eye_Normal_png.png -> T_Eye_Normal.png"
+        ],
+        "body_base_color": "Switched upstream dark body base-color to shipped light variant for DNA tinting.",
+        "material_simplification": "Runtime copy removes unused 2K normal/roughness/hair texture dependencies; eyebrows use a flat tintable material, eyes keep Brown base-color, body keeps Light base-color. Original archives remain identified by SHA256.",
+        "reason": "Reduce prototype payload and avoid baked normal detail overpowering the stylized restaurant camera while preserving source provenance.",
+        "license_text": "Bundled CC0 license/readme text normalized to LF line endings; wording unchanged."
+      }
     }
   ],
   "runtime_support": {
