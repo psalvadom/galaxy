@@ -1,0 +1,51 @@
+{
+  "la-casa-de-yum-kaax": {
+    "id": "yum-kaax-quick-01",
+    "cover": "./assets/yum-kaax-cover.jpg",
+    "simulation": {
+      "tables": 4,
+      "loadout": {
+        "portableTerminal": true,
+        "serviceTray": true,
+        "serviceBusser": true,
+        "extraTable1": false
+      },
+      "simulatedVariableCostRatio": 0.37,
+      "disclaimer": "Precios y productos provienen del menú conectado. Demanda, tiempos, costos y personal son simulación."
+    },
+    "logo": "./assets/yum-kaax-logo.jpg"
+  },
+  "la-petita-en-la-playita": {
+    "id": "la-petita-quick-01",
+    "cover": "./assets/la-petita-cover.png",
+    "simulation": {
+      "tables": 4,
+      "loadout": {
+        "portableTerminal": true,
+        "serviceTray": true,
+        "serviceBusser": true,
+        "extraTable1": false
+      },
+      "simulatedVariableCostRatio": 0.37,
+      "orderModel": {
+        "type": "generic_ticket",
+        "tickets": [
+          {
+            "label": "PEDIDO SIMPLE",
+            "total": 280
+          },
+          {
+            "label": "PEDIDO PRINCIPAL",
+            "total": 420
+          },
+          {
+            "label": "PEDIDO GRANDE",
+            "total": 610
+          }
+        ]
+      },
+      "disclaimer": "Identidad, ubicación, categorías y medios provienen de la ficha RPM. Pedidos, tickets, demanda, tiempos, costos y personal son simulación; no representan el menú del restaurante."
+    },
+    "logo": "./assets/la-petita-logo.png"
+  }
+}

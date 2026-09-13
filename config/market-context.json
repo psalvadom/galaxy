@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "model": "rpm-market-context-v1",
+  "source": "rpm-directory-geography",
+  "datasetPolicy": "snapshot-ready",
+  "reference": {
+    "coastLng": -86.874,
+    "highwayLng": -86.8965
+  },
+  "zoneThresholds": {
+    "coastalMaxKm": 0.65,
+    "townMaxKm": 5.5
+  },
+  "zoneLabels": {
+    "coastal": "COSTA",
+    "pueblo": "PUEBLO",
+    "inland": "INTERIOR"
+  },
+  "radiiKm": [0.3, 0.8, 1.5],
+  "nearestLimit": 5,
+  "competitionBands": [
+    {"max": 3, "label": "BAJA"},
+    {"max": 8, "label": "MEDIA"},
+    {"max": 999, "label": "ALTA"}
+  ],
+  "note": "Contexto derivado de geografía y fichas RPM. En P0.35.0 informa al jugador pero todavía no modifica demanda, precios ni ventas."
+}

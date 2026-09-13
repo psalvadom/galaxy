@@ -1,0 +1,227 @@
+{
+  "version": 2,
+  "generatedAt": "2026-09-09T00:28:14.620Z",
+  "source": {
+    "environment": "staging",
+    "api": "RPMX /api/v1/establishments",
+    "baseRedacted": true
+  },
+  "scenarios": [
+    {
+      "id": "yum-kaax-quick-01",
+      "mode": "quick_operation",
+      "capabilities": {
+        "identity": true,
+        "menu": true,
+        "connectedMenu": true,
+        "liveAvailability": false
+      },
+      "restaurant": {
+        "id": 36,
+        "slug": "la-casa-de-yum-kaax",
+        "name": "La Casa de Yum Kaax",
+        "description": "La Casa de Yum Kaax en Puerto Morelos. Tradicional Mexicana y propuestas fusionadas con comida Internacional",
+        "cover": "./assets/yum-kaax-cover.jpg",
+        "logo": "./assets/yum-kaax-logo.jpg",
+        "rating": 4.9,
+        "ratingCount": 74,
+        "categories": [
+          "Alitas",
+          "Café",
+          "Cómida Rápida",
+          "Ensalada",
+          "Fusión",
+          "Hamburguesas",
+          "Internacionales",
+          "Mexicana"
+        ],
+        "geo": {
+          "lat": "20.8563599",
+          "lng": "-86.9027548"
+        }
+      },
+      "menu": {
+        "source": "connected_snapshot",
+        "providerName": "Experiencia KAAK | XUKULEN | 2026",
+        "providerUrl": "https://experienciakaak.rest",
+        "products": [
+          {
+            "id": 68081,
+            "name": "COSTILLAS BBQ",
+            "price": 285,
+            "image": "https://experienciakaak.rest/wp-content/uploads/2025/09/DSC02993-169x300.jpg",
+            "description": "COSTILLAS DE CERDO, ELOTES A LA MANTEQUILLA Y PAPAS A LA FRANCESA",
+            "inStock": true
+          },
+          {
+            "id": 68173,
+            "name": "BAGUETTE DE ARRACHERA",
+            "price": 225,
+            "image": "https://experienciakaak.rest/wp-content/uploads/2025/09/BAGUETTE-DE-ARRACHERA-1-1-200x300.jpg",
+            "description": "",
+            "inStock": true
+          },
+          {
+            "id": 68327,
+            "name": "BONELESS",
+            "price": 179,
+            "image": "https://experienciakaak.rest/wp-content/uploads/2025/09/DSC03597-200x300.jpg",
+            "description": "Boneless de Pechuga de pollo acompañadas de papas a la francesa y ranch",
+            "inStock": true
+          },
+          {
+            "id": 68189,
+            "name": "PAQUETE PAREJA",
+            "price": 480,
+            "image": "https://experienciakaak.rest/wp-content/uploads/2024/10/Paquete-Parrillero-300x300.jpg",
+            "description": "Ccostilla de res, mini hamburguesa, chistorra, papas y elote",
+            "inStock": true
+          },
+          {
+            "id": 68049,
+            "name": "HAMBURGUESA BRASA",
+            "price": 185,
+            "image": "https://experienciakaak.rest/wp-content/uploads/2024/10/Hamburguesa-Brasa-300x300.jpg",
+            "description": "",
+            "inStock": true
+          },
+          {
+            "id": 68105,
+            "name": "TRILOGÍA YUM KAAX",
+            "price": 150,
+            "image": "https://experienciakaak.rest/wp-content/uploads/2025/09/DSC05886-240x300.jpg",
+            "description": "",
+            "inStock": true
+          },
+          {
+            "id": 68131,
+            "name": "ORDEN DE CAMPECHANO",
+            "price": 180,
+            "image": "https://experienciakaak.rest/wp-content/uploads/2025/09/DSC06119-300x300.jpg",
+            "description": "",
+            "inStock": true
+          },
+          {
+            "id": 68061,
+            "name": "ALITAS",
+            "price": 195,
+            "image": "https://experienciakaak.rest/wp-content/uploads/2025/09/DSC05288-240x300.jpg",
+            "description": "ACOMPAÑADAS DE JICAMA, APIO, PAPAS A LA FRANCESA Y ADEREZO RANCH",
+            "inStock": true
+          },
+          {
+            "id": 68107,
+            "name": "TACOS DE ARRACHERA",
+            "price": 189,
+            "image": "https://experienciakaak.rest/wp-content/uploads/2025/09/DSC05604-240x300.jpg",
+            "description": "",
+            "inStock": true
+          },
+          {
+            "id": 68264,
+            "name": "ORDEN DE ENCHILADA",
+            "price": 165,
+            "image": "https://experienciakaak.rest/wp-content/uploads/2025/09/DSC05886-240x300.jpg",
+            "description": "",
+            "inStock": true
+          },
+          {
+            "id": 68060,
+            "name": "COMBO DE HAMBURGUESAS",
+            "price": 199,
+            "image": "https://experienciakaak.rest/wp-content/uploads/2024/10/Combo-Hamburguesas-300x300.jpg",
+            "description": "",
+            "inStock": true
+          },
+          {
+            "id": 68077,
+            "name": "HAMBURGUESA DE ARRACHERA",
+            "price": 245,
+            "image": "https://experienciakaak.rest/wp-content/uploads/2024/10/Hamburguesa-Arrachera-300x300.jpg",
+            "description": "arrachera en el término que elijas, con guacamole y chile toreado, con queso amarillo, lechuga, jitomate, pepinillos y cebolla caramelizada. Acompañada de papas a la francesa.",
+            "inStock": true
+          }
+        ]
+      },
+      "simulation": {
+        "tables": 4,
+        "loadout": {
+          "portableTerminal": true,
+          "serviceTray": true,
+          "serviceBusser": true,
+          "extraTable1": false
+        },
+        "simulatedVariableCostRatio": 0.37,
+        "disclaimer": "Precios y productos provienen del menú conectado. Demanda, tiempos, costos y personal son simulación."
+      }
+    },
+    {
+      "id": "la-petita-quick-01",
+      "mode": "quick_operation",
+      "capabilities": {
+        "identity": true,
+        "menu": false,
+        "connectedMenu": false,
+        "liveAvailability": false
+      },
+      "restaurant": {
+        "id": 108,
+        "slug": "la-petita-en-la-playita",
+        "name": "La Petita en la Playita",
+        "description": "La Petita nen la Playita Puerto Morelos. Restaurante de Mariscos en Puerto Morelos. Pescados, ceviches, camarones...",
+        "cover": "./assets/la-petita-cover.png",
+        "logo": "./assets/la-petita-logo.png",
+        "rating": 4.3,
+        "ratingCount": 2534,
+        "categories": [
+          "Cerveza",
+          "Ceviche",
+          "Cocktails",
+          "Desayunos",
+          "Frente al mar",
+          "Mariscos",
+          "Pescados",
+          "Todo"
+        ],
+        "geo": {
+          "lat": "20.8497975",
+          "lng": "-86.8742894"
+        }
+      },
+      "menu": {
+        "source": "none",
+        "providerName": "",
+        "providerUrl": "",
+        "products": []
+      },
+      "simulation": {
+        "tables": 4,
+        "loadout": {
+          "portableTerminal": true,
+          "serviceTray": true,
+          "serviceBusser": true,
+          "extraTable1": false
+        },
+        "simulatedVariableCostRatio": 0.37,
+        "orderModel": {
+          "type": "generic_ticket",
+          "tickets": [
+            {
+              "label": "PEDIDO SIMPLE",
+              "total": 280
+            },
+            {
+              "label": "PEDIDO PRINCIPAL",
+              "total": 420
+            },
+            {
+              "label": "PEDIDO GRANDE",
+              "total": 610
+            }
+          ]
+        },
+        "disclaimer": "Identidad, ubicación, categorías y medios provienen de la ficha RPM. Pedidos, tickets, demanda, tiempos, costos y personal son simulación; no representan el menú del restaurante."
+      }
+    }
+  ]
+}

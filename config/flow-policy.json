@@ -1,0 +1,23 @@
+{
+  "stableThreshold": 1.15,
+  "weights": {
+    "entrance": 1.35,
+    "orders": 1.05,
+    "kitchen": 1.2,
+    "pass": 1.65,
+    "checkout": 1.1,
+    "turnover": 1.55,
+    "dishes": 1.25
+  },
+  "blockedCapacityBonus": 2.4,
+  "impatienceWeight": 2.2,
+  "labels": {
+    "entrance": "ENTRADA",
+    "orders": "PEDIDOS",
+    "kitchen": "COCINA",
+    "pass": "SERVICIO / PASE",
+    "checkout": "COBRO",
+    "turnover": "ROTACIÓN DE MESAS",
+    "dishes": "LAVADO"
+  }
+}

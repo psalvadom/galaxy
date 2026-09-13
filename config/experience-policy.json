@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "momentum": {
+    "enabled": true,
+    "smoothingPerSecond": 2.8,
+    "pressureCeiling": 9,
+    "weights": {"flow": 0.34, "guests": 0.22, "waiter": 0.18, "cook": 0.16, "busser": 0.10},
+    "workerWeights": {"energy": 0.48, "stress": 0.28, "morale": 0.16, "emotion": 0.08},
+    "emotionFactors": {"FELIZ": 1, "NEUTRAL": 0.76, "MOLESTO": 0.46}
+  },
+  "urgency": {
+    "ageTargetSeconds": {"needsOrder": 3.2, "takingOrder": 4, "ready": 1.35, "serving": 2, "needsBill": 2.6, "gettingBill": 3.4, "billPresented": 2.5, "needsPayment": 2.2, "processingPayment": 3, "dirty": 1.6, "cleaning": 2.4},
+    "stateBase": {"needsOrder": 0.16, "takingOrder": 0.10, "ready": 0.30, "serving": 0.16, "needsBill": 0.16, "gettingBill": 0.10, "billPresented": 0.12, "needsPayment": 0.22, "processingPayment": 0.12, "dirty": 0.24, "cleaning": 0.12},
+    "ageWeight": 0.48,
+    "lowSatisfactionWeight": 0.22,
+    "waitingBlockBonus": 0.26,
+    "thresholds": {"low": 0.28, "medium": 0.52, "high": 0.76}
+  },
+  "tip": {
+    "momentumMinMultiplier": 0.90,
+    "momentumMaxMultiplier": 1.18,
+    "roundTo": 5
+  }
+}

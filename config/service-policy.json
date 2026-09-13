@@ -1,0 +1,30 @@
+{
+  "basePriority": {
+    "serve": 95,
+    "payment": 88,
+    "bill": 80,
+    "order": 72,
+    "clean": 50
+  },
+  "agingPerSecond": {
+    "serve": 6,
+    "payment": 7,
+    "bill": 7,
+    "order": 8,
+    "clean": 10
+  },
+  "manualBoost": 75,
+  "manualBoostSeconds": 10,
+  "cleanPerWaiting": 14,
+  "cleanBlockedCapacityBonus": 55,
+  "paymentPerWaiting": 5,
+  "billPerWaiting": 3,
+  "maxAgeBonus": 120,
+  "taskLabels": {
+    "serve": "Servir plato",
+    "payment": "Procesar pago",
+    "bill": "Llevar cuenta",
+    "order": "Tomar pedido",
+    "clean": "Limpiar mesa"
+  }
+}

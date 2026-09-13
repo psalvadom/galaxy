@@ -1,0 +1,50 @@
+{
+  "version": 2,
+  "model": "p0-local-tangent-context",
+  "coastReferenceLng": -86.874,
+  "coastalMaxKm": 0.65,
+  "townMaxKm": 5.5,
+  "nearbyKm": 0.8,
+  "sceneUnitsPerKm": 4.0,
+  "zones": {
+    "coastal": {
+      "label": "COSTA",
+      "water": true,
+      "sand": true,
+      "urban": false
+    },
+    "pueblo": {
+      "label": "PUEBLO",
+      "water": false,
+      "sand": false,
+      "urban": true
+    },
+    "inland": {
+      "label": "INTERIOR",
+      "water": false,
+      "sand": false,
+      "urban": false
+    }
+  },
+  "world": {
+    "mode": "puerto-morelos-urban-data-driven",
+    "center": {
+      "lat": 20.8525,
+      "lng": -86.889
+    },
+    "degreesPerKm": 6.0,
+    "scopeKm": {
+      "eastWest": 6.0,
+      "northSouth": 6.8
+    },
+    "coastReferenceLng": -86.874,
+    "highwayApproxLng": -86.8965,
+    "note": "P0.30 preserves local metric offsets and derives urban mass from current geolocated restaurant density. Coast and Federal 307 are simplified reference axes; building masses are a gameplay density proxy, not surveyed footprints.",
+    "urbanDensity": {
+      "source": "playable restaurant lat/lng",
+      "cellKm": 0.34,
+      "clusterSplit": "largest east-west gap >= 0.48 km",
+      "rendering": "density proxy, not cadastral footprints"
+    }
+  }
+}

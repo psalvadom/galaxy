@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#071b25" />
+  <title>Puerto Morelos — Mapa Operativo P0.35.31</title>
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="./vendor/cesium/Widgets/widgets.css?v=1145" />
+  <link rel="stylesheet" href="./styles.css?v=70" />
+</head>
+<body class="mode-choice">
+  <div id="app">
+    <div id="geoWorld" aria-label="Mapa 3D geoespacial de Puerto Morelos"></div>
+    <canvas id="world" aria-label="Simulador 3D de Puerto Morelos"></canvas>
+    <div class="sceneFade" id="sceneFade" aria-hidden="true"></div>
+    <header class="hud topbar">
+      <div class="brand"><span class="dot"></span><strong id="brandName">PUERTO MORELOS</strong><small id="modeLabel">ELIGE MODO · P0.35.31</small></div>
+      <div class="stats">
+        <div><span>Caja</span><b id="cash">$182,000</b></div>
+        <div><span>Runway</span><b id="runway">2.3 meses</b></div>
+        <div><span>Temporada</span><b id="season">Baja</b></div>
+        <div><span>Riesgo</span><b id="risk">Medio</b></div>
+      </div>
+    </header>
+    <section class="modeSelect hud" id="modeSelect" aria-hidden="false">
+      <div class="modeSelectHeader">
+        <p class="eyebrow">ELIGE CÓMO JUGAR</p>
+        <h1>Entra a operar o construye tu propio restaurante.</h1>
+        <p class="modeLead">Mi Restaurante es tu historia. Operación Rápida usa fichas y escenarios separados sin modificar tu negocio.</p>
+        <div class="modeTabs" role="tablist" aria-label="Modos de juego">
+          <button class="modeTab" id="quickModeTab" type="button" role="tab" aria-selected="false" aria-controls="quickModePane">OPERACIÓN RÁPIDA</button>
+          <button class="modeTab active" id="careerModeTab" type="button" role="tab" aria-selected="true" aria-controls="careerModePane">MI RESTAURANTE</button>
+        </div>
+      </div>
+      <div class="modePane" id="quickModePane" role="tabpanel" aria-labelledby="quickModeTab" hidden>
+        <div class="quickScenarioHeading"><span>ESCENARIO ACTIVO</span><b id="quickScenarioCount">Cargando restaurantes…</b></div>
+        <div class="quickSliderShell">
+          <button class="quickNav quickPrev" id="quickPrev" type="button" aria-label="Restaurante anterior">‹</button>
+          <div class="quickRestaurantStage" id="quickRestaurantStack" role="list" aria-live="polite"></div>
+          <button class="quickNav quickNext" id="quickNext" type="button" aria-label="Restaurante siguiente">›</button>
+        </div>
+        <div class="quickSliderFooter">
+          <div class="quickScenarioDots" id="quickScenarioDots" aria-label="Posición del escenario"></div>
+          <b class="quickScenarioPosition" id="quickScenarioPosition">—</b>
+          <button class="quickSearchToggle" id="quickSearchToggle" type="button">⌕ BUSCAR</button>
+        </div>
+        <label class="quickScenarioSearch" id="quickScenarioSearchWrap" hidden><span>BUSCAR RESTAURANTE</span><input id="quickScenarioSearch" type="search" inputmode="search" autocomplete="off" placeholder="Nombre o categoría" aria-label="Buscar restaurante" /></label>
+      </div>
+      <div class="modePane active" id="careerModePane" role="tabpanel" aria-labelledby="careerModeTab">
+        <article class="modeCard careerModeCard careerHero">
+          <div><span class="modeBadge">MI RESTAURANTE · MODO HISTORIA</span><h2>Construye tu negocio</h2><p>Tu partida es privada y está separada de las fichas reales y de los escenarios creados por la comunidad.</p><small>Tu partida REALISTA conserva caja, día, equipo, personal, bienestar y mejoras entre recargas. El balance de apertura sigue siendo provisional.</small><button id="careerModeBtn" type="button">ENTRAR A MI RESTAURANTE</button></div>
+        </article>
+        <div class="identityLegend" aria-label="Tipos de identidad del producto">
+          <div><b>FICHA REAL</b><span>Directorio RPM. Administrarla requiere reclamación y verificación.</span></div>
+          <div><b>COMUNIDAD / FICTICIO</b><span>Contenido jugable y compartible. Nunca modifica una ficha real.</span></div>
+          <div><b>MI RESTAURANTE</b><span>Tu negocio persistente del modo historia.</span></div>
+        </div>
+      </div>
+    </section>
+    <section class="intro hud hidden" id="intro">
+      <p class="eyebrow">PUERTO MORELOS · MUNDO VIVO</p>
+      <h1>Tu restaurante depende del destino que lo rodea.</h1>
+      <p>Explora la costa, la 307, la Ruta de los Cenotes y Leona Vicario. Luego entra al restaurante.</p>
+      <div class="introMarket" id="introMarket" aria-live="polite"><span>CONTEXTO DE MERCADO</span><b id="introMarketTitle">Calculando contexto…</b><small id="introMarketMeta">La geografía todavía no modifica la demanda.</small></div>
+      <button id="focusRestaurant">ENTRAR AL RESTAURANTE</button>
+    </section>
+    <section class="operation hud" id="operationHud" aria-hidden="true">
+      <div class="timeMetric"><span>HORA</span><b id="opTime">13:00</b></div>
+      <div><span>MESAS</span><b id="opTables">0/4</b></div>
+      <div><span>EN ESPERA</span><b id="opCovers">0</b></div>
+      <div class="lostMetric"><span>PERDIDOS</span><b id="opLost">0</b></div>
+      <div><span>PEDIDOS</span><b id="opOrders">0</b></div>
+      <div class="moneyMetric"><span>VENTAS</span><b id="opSales">$0</b></div>
+      <div class="moneyMetric costMetric"><span>COSTO VAR.</span><b id="opCosts">$0</b></div>
+      <div class="moneyMetric marginMetric"><span>MARGEN</span><b id="opDayCash">$0</b></div>
+    </section>
+    <section class="taskHud hud" id="operationTask" aria-hidden="true">
+      <span class="taskKicker">JORNADA EN CURSO</span>
+      <b id="taskText">Toca un cliente en espera y luego una mesa libre.</b>
+      <small id="taskProgress">13:00 · 0 atendidos · 0 perdidos</small>
+      <button class="closeDayBtn" id="closeDayBtn" type="button" hidden>CERRAR DÍA</button>
+    </section>
+    <div class="commandAck hud" id="commandAck" aria-live="polite" aria-hidden="true">
+      <span id="commandAckKicker">ORDEN RECIBIDA</span>
+      <b id="commandAckText">Prioridad aplicada</b>
+      <small id="commandAckMeta">La tarea quedó en la cola.</small>
+      <i class="commandAckProgress" aria-hidden="true"></i>
+    </div>
+    <section class="dayClose hud hidden" id="dayCloseCard" aria-hidden="true">
+      <button class="close" id="dismissDayClose" aria-label="Cerrar">×</button>
+      <p class="eyebrow" id="dayCloseEyebrow">CIERRE · DÍA 18</p>
+      <h2 id="dayCloseTitle">¿El restaurante ganó dinero hoy?</h2>
+      <button class="mobileCloseAdvance" id="mobileNextDayBtn" type="button">PREPARAR SIGUIENTE DÍA</button>
+      <div class="closeHero">
+        <div><span>ATENDIDOS</span><b id="closeServed">0/18</b></div>
+        <div class="lost"><span>PERDIDOS</span><b id="closeLost">0</b></div>
+        <div class="quickCloseOnly" id="quickCloseSalesCard" hidden><span>VENTAS</span><b id="quickCloseSales">$0</b></div>
+        <div class="quickCloseOnly" id="quickCloseTipsCard" hidden><span>PROPINAS</span><b id="quickCloseTips">$0</b></div>
+      </div>
+      <div class="serviceClose"><span>CLIENTES AL SALIR</span><b id="closeCustomerMood">0 felices · 0 neutrales · 0 molestos</b></div>
+      <div class="teamClose">
+        <span class="teamCloseLabel">EQUIPO AL CIERRE</span>
+        <div class="teamCloseGrid">
+          <div><span>MESERO</span><b id="closeWaiterEmotion">FELIZ</b><small id="closeWaiterEnergy">100% energía</small></div>
+          <div><span>COCINERO</span><b id="closeCookEmotion">FELIZ</b><small id="closeCookEnergy">100% energía</small></div>
+          <div id="closeBusserCard" hidden><span>GARROTERO</span><b id="closeBusserEmotion">FELIZ</b><small id="closeBusserEnergy">100% energía</small></div>
+          <div id="closeDishwasherCard" hidden><span>LAVAPLATOS</span><b id="closeDishwasherEmotion">FELIZ</b><small id="closeDishwasherEnergy">100% energía</small></div>
+        </div>
+        <div class="tipClose"><span>PROPINAS DEL TURNO</span><b id="closeTips">$0</b><small id="closeTipCount">0 mesas dejaron propina</small></div>
+      </div>
+      <details class="financeDetails">
+        <summary>VER DETALLE FINANCIERO</summary>
+        <div class="ledger">
+          <div><span>Ventas</span><b id="closeSales">$0</b></div>
+          <div><span>− Costos variables</span><b id="closeVariable">$0</b></div>
+          <div><span>= Margen contribución</span><b id="closeMargin">$0</b></div>
+          <div><span>− Costos fijos / día</span><b id="closeFixed">$0</b></div>
+          <div><span>− Extraordinarios</span><b id="closeExtra">$0</b></div>
+          <div><span>− Personal adicional</span><b id="closeStaffCost">$0</b></div>
+          <div><span>− Inversión en equipo</span><b id="closeInvestment">$0</b></div>
+        </div>
+      </details>
+      <div class="dayLearning">
+        <span>LECTURA DEL TURNO</span>
+        <b id="closeBottleneck">Sin cuello dominante.</b>
+        <small id="closeComparison">Primera jornada registrada.</small>
+      </div>
+      <p class="closeNote" id="closeNote"></p>
+      <div class="closeActions">
+        <button class="nextDayBtn" id="nextDayBtn" type="button">PREPARAR DÍA 19</button>
+        <button class="secondaryCloseBtn" id="quickModesBtn" type="button" hidden>VOLVER A MODOS</button>
+      </div>
+    </section>
+    <section class="dayBrief hud hidden" id="dayBrief" aria-hidden="true">
+      <p class="eyebrow" id="dayBriefEyebrow">ANTES DE ABRIR · DÍA 19</p>
+      <h2 id="dayBriefTitle">¿Qué vas a corregir hoy?</h2>
+      <div class="dayBriefGrid">
+        <div><span>AYER</span><b id="briefYesterday">11 atendidos · 7 perdidos</b></div>
+        <div><span>CAPACIDAD</span><b id="briefCapacity">4 mesas</b></div>
+        <div><span>OBJETIVO</span><b id="briefGoal">Perder 5 clientes o menos</b></div>
+      </div>
+      <div class="marketBrief" id="marketBrief"><span>CONTEXTO DE MERCADO</span><b id="briefMarketTitle">Calculando contexto…</b><small id="briefMarketMeta">El contexto describe el entorno inmediato del negocio.</small><div class="demandSignal"><span>DEMANDA POTENCIAL</span><b id="briefDemandSignal">—</b><small id="briefDemandReason">Esperando contexto…</small></div></div>
+      <p id="briefCarry">Tu equipo y mejoras compradas se conservan.</p>
+      <div class="prepBrief" id="prepBrief">
+        <div class="prepBriefStatus"><span>MISE EN PLACE</span><b id="briefPrepStatus">0/12 porciones listas</b><small id="briefPrepActor">1 estación · prep lista acelera cocina</small></div>
+        <div class="prepBriefActions">
+          <button type="button" id="briefOwnerPrep">TÚ · HACER +3</button>
+          <button type="button" id="briefCookPrep">COCINERO · HACER +3</button>
+        </div>
+      </div>
+      <button class="nextDayBtn" id="openDayBtn" type="button">ABRIR DÍA 19</button>
+    </section>
+    <section class="workerPanel hud hidden" id="workerPanel" aria-hidden="true">
+      <div class="workerPanelTop"><button class="workerBack" id="closeWorkerPanelPrimary" type="button">← VOLVER AL JUEGO</button><button class="close" id="closeWorkerPanel" aria-label="Cerrar detalle">×</button></div>
+      <p class="eyebrow" id="workerRole">PERSONAL</p>
+      <h2 id="workerName">TRABAJADOR</h2>
+      <div class="workerEmotion"><span id="workerEmotion">🙂 FELIZ · 3/3</span></div>
+      <div class="workerGauge"><div><span>ENERGÍA</span><b id="workerEnergyText">100%</b></div><div class="gaugeTrack"><i id="workerEnergyBar"></i></div></div>
+      <div class="workerGauge"><div><span>ESTRÉS</span><b id="workerStressText">0%</b></div><div class="gaugeTrack stress"><i id="workerStressBar"></i></div></div>
+      <div class="workerGauge"><div><span>FATIGA</span><b id="workerFatigueText">0%</b></div><div class="gaugeTrack fatigue"><i id="workerFatigueBar"></i></div></div>
+      <p class="workerState" id="workerState">Disponible</p>
+      <div class="workerQueue" id="workerQueue">
+        <span class="workerQueueLabel">AHORA</span>
+        <b id="workerCurrentTask">Disponible</b>
+        <small id="workerNextTasks">Sin tareas pendientes</small>
+        <div class="flowPressure">
+          <span>PRESIÓN</span>
+          <b id="workerFlowPressure">FLUJO ESTABLE</b>
+          <small id="workerFlowReason">Sin acumulaciones relevantes.</small>
+        </div>
+      </div>
+      <button class="workerPrepBtn" id="prepWorkerBtn" type="button" hidden>PREPARAR MISE EN PLACE</button>
+      <button class="restBtn" id="restWorkerBtn" type="button">PAUSA ~15 MIN</button>
+    </section>
+    <section class="upgradePanel hud hidden" id="upgradePanel" aria-hidden="true">
+      <button class="close" id="closeUpgradePanel" aria-label="Cerrar">×</button>
+      <p class="eyebrow" id="upgradeStation">EQUIPO · CAJA</p>
+      <h2 id="upgradeName">TERMINAL PORTÁTIL</h2>
+      <p id="upgradeDescription">Reduce recorridos de cobro.</p>
+      <div class="upgradeEffect"><span>CAMBIO EN EL FLUJO</span><b id="upgradeEffect">Pago en mesa</b></div>
+      <div class="upgradeMeta"><span id="upgradeRequirement">Disponible</span><b id="upgradeCost">$4,500</b></div>
+      <button class="upgradeBuy" id="upgradeBuy" type="button">COMPRAR</button>
+    </section>
+    <section class="orderPanel hud hidden" id="orderPanel" aria-hidden="true">
+      <button class="close" id="closeOrderPanel" aria-label="Cerrar">×</button>
+      <p class="eyebrow" id="orderEyebrow">COMANDA · M1</p>
+      <h2 id="orderRestaurant">LA CASA DE YUM KAAX</h2>
+      <div class="orderItems" id="orderItems"></div>
+      <div class="orderTotal"><span>TOTAL</span><b id="orderTotal">$0</b></div>
+      <small id="orderNote">Productos y precios del menú conectado.</small>
+    </section>
+    <section class="event hud hidden" id="eventCard">
+      <button class="close" id="closeEvent" aria-label="Cerrar">×</button>
+      <p class="eyebrow" id="eventTag">OPERACIÓN · DÍA 18</p>
+      <h2 id="eventTitle">Protección Civil solicita una corrección.</h2>
+      <p id="eventBody">Puedes resolverla ahora y proteger continuidad, o posponerla para conservar caja.</p>
+      <div class="choiceRow">
+        <button data-choice="fix">CORREGIR · $8,500</button>
+        <button data-choice="delay" class="secondary">POSPONER</button>
+      </div>
+      <div id="outcome" class="outcome"></div>
+    </section>
+    <aside class="legend hud" id="legend">
+      <span><i class="restaurant"></i> restaurante activo</span>
+      <span><i class="tourism"></i> otros restaurantes</span>
+      <span><i class="warning"></i> calles / tejido real</span>
+      <span><i class="nature"></i> manglar / áreas verdes</span>
+    </aside>
+    <div class="mapControls hud" id="mapControls" aria-label="Controles del mapa">
+      <button id="dioramaMode" type="button" aria-pressed="false" title="Vista de maqueta navegable alrededor del restaurante seleccionado">DIORAMA</button>
+      <button id="rotateMode" type="button" aria-pressed="false" title="Alterna entre desplazar y girar el mapa">VISTA LIBRE</button>
+      <button id="resetNorth" type="button" title="Volver a norte arriba">N ↑</button>
+    </div>
+    <button class="worldMode hud" id="worldMode" type="button">← MUNDO</button>
+    <button class="helpBtn hud" id="helpBtn" type="button" aria-label="Ayuda">?</button>
+    <div class="roomCamControls hud" id="roomCamControls" aria-hidden="true" aria-label="Vista del restaurante">
+      <button id="roomBuildMode" class="buildModeButton" type="button">CONSTRUIR</button>
+      <button id="roomFrontView" type="button" class="active">FRONTAL</button>
+      <button id="roomTopView" type="button">CENITAL</button>
+      <span class="roomZoomGroup" aria-label="Zoom"><button id="roomZoomOut" type="button" aria-label="Alejar">−</button><output id="roomZoomLabel">100%</output><button id="roomZoomIn" type="button" aria-label="Acercar">+</button></span>
+    </div>
+    <div class="buildStaffPalette hud" id="buildStaffPalette" aria-hidden="true" aria-label="Mover inicio del personal">
+      <span>INICIO</span>
+      <button type="button" data-build-staff-key="owner">TÚ</button>
+      <button type="button" data-build-staff-key="waiter">MES</button>
+      <button type="button" data-build-staff-key="cook">COC</button>
+      <button type="button" data-build-staff-key="busser">GAR</button>
+      <button type="button" data-build-staff-key="dishwasher">LAV</button>
+    </div>
+    <section class="staffStrip hud" id="staffStrip" aria-hidden="true" aria-label="Equipo del restaurante">
+      <button type="button" class="staffChip owner" data-staff-key="owner"><span>TÚ</span><b id="staffOwnerEnergy">100%</b><small id="staffOwnerState">LIBRE</small></button>
+      <button type="button" class="staffChip" data-staff-key="waiter"><span>MESERO</span><b id="staffWaiterEnergy">100%</b><small id="staffWaiterState">LIBRE</small></button>
+      <button type="button" class="staffChip" data-staff-key="cook"><span>COCINERO</span><b id="staffCookEnergy">100%</b><small id="staffCookState">LIBRE</small></button>
+      <button type="button" class="staffChip" id="staffBusserChip" data-staff-key="busser"><span>GARROTERO</span><b id="staffBusserEnergy">100%</b><small id="staffBusserState">LIBRE</small></button>
+      <button type="button" class="staffChip" id="staffDishwasherChip" data-staff-key="dishwasher"><span>LAVAPLATOS</span><b id="staffDishwasherEnergy">100%</b><small id="staffDishwasherState">LIBRE</small></button>
+    </section>
+    <section class="mobileOwnerBar hud" id="mobileOwnerBar" aria-hidden="true">
+      <div class="mobileResourceLine"><span>PREP <b id="mobilePrepStock">0/12</b></span><span>PLATOS <b id="mobileCleanPlates">10/10</b></span><span>LAVAR <b id="mobileDirtyPlates">0</b></span></div>
+      <div class="mobileOwnerActions">
+        <button type="button" data-mobile-owner-task="service">SERVICIO</button>
+        <button type="button" data-mobile-owner-task="kitchen">COCINA</button>
+        <button type="button" data-mobile-owner-task="clean">LIMPIAR</button>
+        <button type="button" id="mobileOwnerMore" aria-expanded="false">MÁS</button>
+      </div>
+    </section>
+    <section class="ownerDock hud" id="ownerDock" aria-hidden="true">
+      <div class="ownerOperatorCard">
+        <button class="ownerDockMobileClose" id="closeOwnerDockMobile" type="button" aria-label="Cerrar acciones del propietario">×</button>
+        <div class="ownerHeader"><span>OPERADOR</span><b>TÚ</b><small id="ownerTaskLabel">Disponible</small></div>
+        <div class="ownerMetrics">
+          <div><span>ENERGÍA</span><b id="ownerEnergy">100%</b></div>
+          <div><span>FATIGA</span><b id="ownerFatigue">8%</b></div>
+          <div><span>ESTRÉS</span><b id="ownerStress">16%</b></div>
+        </div>
+        <div class="ownerResources" aria-label="Recursos operativos">
+          <div><span>PREP</span><b id="ownerPrepStock">0/12</b></div>
+          <div><span>LIMPIOS</span><b id="ownerCleanPlates">10/10</b></div>
+          <div><span>LAVAR</span><b id="ownerDirtyPlates">0</b></div>
+        </div>
+        <div class="ownerActions" aria-label="Acciones operativas del propietario">
+          <button type="button" data-owner-task="prep">PREPARAR +3</button>
+          <button type="button" data-owner-task="service">SERVICIO · SIN TAREAS</button>
+          <button type="button" data-owner-task="kitchen">COCINA · SIN COMANDAS</button>
+          <button type="button" data-owner-task="clean">LIMPIAR · SIN MESAS</button>
+          <button type="button" data-owner-task="wash">LAVAR · SIN PLATOS</button>
+          <button type="button" data-owner-task="rest">DESCANSAR</button>
+        </div>
+        <small class="ownerNote" id="ownerActionHint">Sin tareas urgentes.</small>
+        <button class="managementBtn" id="managementBtn" type="button" aria-expanded="false"><span class="managementBtnLabel" id="managementBtnLabel">VER GESTIÓN</span><span id="managementBadge" hidden>0</span></button>
+      </div>
+    </section>
+    <section class="kdsPanel hud" id="kdsPanel" aria-hidden="true" aria-label="Comandas de cocina">
+      <div class="kdsHeader"><span>COCINA · KDS</span><b id="kdsCount">0</b></div>
+      <div class="kdsQueue" id="kdsQueue"><div class="kdsEmpty">SIN COMANDAS</div></div>
+    </section>
+    <section class="managementPanel hud hidden" id="managementPanel" aria-hidden="true">
+      <button class="close" id="closeManagementPanel" aria-label="Cerrar">×</button>
+      <p class="eyebrow">MI RESTAURANTE · DECISIONES</p>
+      <h2>GESTIÓN</h2>
+      <p class="managementLead">Compra · contrata · amplía. La operación sigue en el salón.</p>
+      <div class="managementCatalog" id="managementCatalog"></div>
+    </section>
+    <section class="guidePanel hud hidden" id="guidePanel" aria-hidden="true">
+      <button class="close" id="closeGuidePanel" aria-label="Cerrar">×</button>
+      <p class="eyebrow">AYUDA</p>
+      <h2>CONTROLES</h2>
+      <div class="guideGoal"><span>OBJETIVO</span><b>Sirve · cobra · cuida la caja.</b></div>
+      <div class="guideSteps">
+        <p><b>SELECCIONA</b><span>Persona → objetivo.</span></p>
+        <p><b>ORDENA</b><span>Toca una tarea válida.</span></p>
+        <p><b>CÁMARA</b><span>Frontal ↔ cenital.</span></p>
+        <p><b>GESTIÓN</b><span>Compra · contrata · amplía.</span></p>
+      </div>
+      <button class="guideTourBtn" id="startTourBtn" type="button">INICIAR TOUR</button>
+      <small>Aro = selección · flecha = objetivo.</small>
+    </section>
+    <div class="osmAttribution" id="osmAttribution"><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></div>
+    <div class="localScale hud" id="localScale" aria-label="Escala aproximada visible"><span id="localScaleLabel">500 m</span><i id="localScaleBar"></i></div>
+    <div class="hint hud" id="hint">Arrastra para desplazar · Shift+arrastra para girar · rueda/pellizca para zoom · escala 1 km</div>
+  </div>
+  <script src="./cesium-base.js?v=18" defer></script>
+  <script src="./vendor/cesium/Cesium.js?v=1145" defer></script>
+  <script src="./geo.js?v=38" defer></script>
+  <script src="./boot.js?v=34" defer></script>
+  <script type="module" src="./app.js?v=129"></script>
+</body>
+</html>

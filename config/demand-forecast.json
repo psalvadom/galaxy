@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "model": "rpm-demand-forecast-v1",
+  "source": "market-context-v1-heuristic",
+  "confidence": "MEDIA",
+  "zoneWeights": {
+    "coastal": 0.12,
+    "pueblo": 0.00,
+    "inland": -0.08
+  },
+  "competitionWeights": {
+    "BAJA": 0.04,
+    "MEDIA": 0.00,
+    "ALTA": -0.06
+  },
+  "thresholds": {"low": 0.94, "high": 1.06},
+  "indexClamp": {"min": 0.75, "max": 1.25},
+  "labels": {"low": "BAJA", "medium": "MEDIA", "high": "ALTA"},
+  "note": "Señal experimental y explicable. P0.35.2 no altera llegadas, ventas ni precios; primero valida comunicación y estabilidad del modelo."
+}

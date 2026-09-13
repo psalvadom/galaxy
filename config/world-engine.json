@@ -1,0 +1,201 @@
+{
+  "version": 1,
+  "product": "Puerto Morelos World Engine",
+  "balanceStatus": "provisional",
+  "economies": {
+    "MXN": {
+      "scope": "story_business",
+      "spendable": true
+    },
+    "XP": {
+      "scope": "player_profile",
+      "spendable": false
+    },
+    "RPM_CREDIT": {
+      "scope": "player_profile",
+      "spendable": true,
+      "convertibleToMXN": false
+    }
+  },
+  "modes": {
+    "quick": {
+      "persistence": "session",
+      "runKind": "quick"
+    },
+    "rally": {
+      "persistence": "run",
+      "runKind": "rally"
+    },
+    "story": {
+      "persistence": "campaign",
+      "runKind": "story_day",
+      "savePolicy": "checkpoint",
+      "checkpoints": [
+        "initial_migration",
+        "day_prepared",
+        "day_closed"
+      ],
+      "midTurnReload": "restore_last_checkpoint"
+    }
+  },
+  "difficultyProfiles": {
+    "primer_negocio": {
+      "label": "PRIMER NEGOCIO",
+      "guidance": "full",
+      "complianceDepth": "guided",
+      "failureTolerance": "high"
+    },
+    "realista": {
+      "label": "REALISTA",
+      "guidance": "contextual",
+      "complianceDepth": "standard",
+      "failureTolerance": "standard",
+      "recommended": true
+    },
+    "pro": {
+      "label": "PRO",
+      "guidance": "minimal",
+      "complianceDepth": "full",
+      "failureTolerance": "strict"
+    }
+  },
+  "reviewPolicy": {
+    "real_listing": {
+      "allowedSources": [
+        "human"
+      ],
+      "simulatedAwards": false
+    },
+    "community": {
+      "allowedSources": [
+        "simulated_customer",
+        "player_scenario_rating"
+      ]
+    },
+    "fictional": {
+      "allowedSources": [
+        "simulated_customer",
+        "player_scenario_rating"
+      ]
+    },
+    "story": {
+      "allowedSources": [
+        "simulated_customer"
+      ]
+    }
+  },
+  "storyRuntime": {
+    "managementSurface": {
+      "source": "upgradeCatalog",
+      "discoverability": "persistent",
+      "physicalShortcuts": true
+    },
+    "ownerOperator": {
+      "persistence": "checkpoint",
+      "concurrentTasks": 1,
+      "implementedTasks": [
+        "direct_service",
+        "kitchen_support",
+        "table_cleaning",
+        "rest",
+        "preopen_prep",
+        "dishwashing",
+        "prep_station_work"
+      ],
+      "deferredTasks": [
+        "delivery"
+      ],
+      "frontOfHouseTasks": [
+        "take_order",
+        "serve_food",
+        "present_bill",
+        "collect_payment"
+      ]
+    },
+    "humanState": [
+      "energy",
+      "fatigue",
+      "stress",
+      "morale",
+      "experience"
+    ],
+    "humanCapacity": {
+      "criticalEnergy": 18,
+      "exhaustedEnergy": 0.4,
+      "resumeEnergy": 28,
+      "forcedRestSeconds": 5.1,
+      "manualRestSeconds": 2.7,
+      "recoveryEnergyPerSecond": 8.5,
+      "recoveryFatiguePerSecond": 0.35,
+      "recoveryStressPerSecond": 6,
+      "fatiguePenaltyMax": 0.3,
+      "stressPenaltyMax": 0.18,
+      "behavior": "capacity_degrades_then_forced_recovery",
+      "jobReleaseOnExhaustion": true
+    },
+    "dishPrepFlow": {
+      "persistence": "checkpoint",
+      "plateCapacity": 10,
+      "prepTarget": 12,
+      "prepBatch": 3,
+      "preparedCookSeconds": 1.35,
+      "scratchCookSeconds": 2.15,
+      "washBatch": 4,
+      "washSecondsPerPlate": 0.42,
+      "prepEnergyCost": 4,
+      "prepFatigueGain": 1.2,
+      "prepStressGain": 0.6,
+      "plateLifecycle": [
+        "clean",
+        "reserved_for_service",
+        "on_table",
+        "dirty_queue",
+        "washed",
+        "clean"
+      ],
+      "closeRequiresDirtyQueueEmpty": true,
+      "prepSecondsPerUnit": 0.62,
+      "stations": {
+        "prep": 1,
+        "cook": 1,
+        "wash": 1
+      },
+      "prepStationPolicy": {
+        "simultaneousActors": 1,
+        "assignableActors": [
+          "owner_operator",
+          "cook"
+        ],
+        "duringService": true,
+        "productionBlocksCookWhilePreparing": true
+      }
+    },
+    "marketContext": {
+      "persistence": "checkpoint",
+      "source": "rpm_directory_geography",
+      "datasetPolicy": "snapshot-ready",
+      "altersDemand": false,
+      "nextMilestone": "demand_forecast"
+    },
+    "staffRoles": {
+      "busser": {
+        "label": "GARROTERO",
+        "role": "ROTACIÓN",
+        "taskCapabilities": [
+          "table_turnover"
+        ],
+        "contract": "per_shift",
+        "idlePolicy": "wait_for_task"
+      },
+      "dishwasher": {
+        "label": "LAVAPLATOS",
+        "role": "LAVADO",
+        "taskCapabilities": [
+          "dishwashing"
+        ],
+        "contract": "per_shift",
+        "idlePolicy": "wait_for_dirty_dishes"
+      }
+    }
+  }
+}

@@ -1,0 +1,87 @@
+{
+  "portableTerminal": {
+    "name": "TERMINAL PORTÁTIL",
+    "station": "cashier",
+    "type": "equipment",
+    "cost": 4500,
+    "unlockBills": 2,
+    "description": "Cobra directamente en la mesa y evita el viaje mesa → caja → mesa durante el pago.",
+    "effect": "Pago: mesa → terminal → cliente sale",
+    "paymentAtTableSeconds": 0.48
+  },
+  "serviceTray": {
+    "name": "CHAROLA DE SERVICIO",
+    "station": "pass",
+    "type": "equipment",
+    "cost": 3200,
+    "unlockBills": 4,
+    "description": "Permite recoger hasta dos platos en una sola visita al pase y repartirlos sin volver a cocina.",
+    "effect": "Pase → M1 → M2",
+    "capacity": 2,
+    "batchWaitSeconds": 0.42,
+    "maxFirstPlateAge": 1.35
+  },
+  "extraTable1": {
+    "name": "MESA ADICIONAL",
+    "station": "floor",
+    "type": "capacity",
+    "cost": 6500,
+    "unlockBills": 5,
+    "description": "Agrega una quinta mesa al salón. Aumenta capacidad, pero también genera más trabajo para cocina y servicio.",
+    "effect": "Capacidad: 4 → 5 mesas",
+    "tablePosition": [
+      1.62,
+      -0.72
+    ]
+  },
+  "serviceBusser": {
+    "name": "GARROTERO",
+    "station": "staff",
+    "type": "staff",
+    "panelLabel": "PERSONAL",
+    "costPerShift": 450,
+    "unlockBills": 6,
+    "description": "Se ocupa de levantar y limpiar mesas para que el mesero se concentre en pedidos, platos y cobros.",
+    "effect": "Mesa sucia → garrotero → mesa libre",
+    "moveSpeed": 1.68,
+    "cleanSeconds": 0.86,
+    "energyDrain": 0.14,
+    "stressGain": 0.05,
+    "roleId": "busser",
+    "taskCapabilities": [
+      "table_turnover"
+    ],
+    "shiftPolicy": {
+      "mode": "per_shift",
+      "renewal": "automatic_while_affordable"
+    }
+  },
+  "serviceDishwasher": {
+    "name": "LAVAPLATOS",
+    "station": "staff",
+    "type": "staff",
+    "panelLabel": "PERSONAL",
+    "roleId": "dishwasher",
+    "costPerShift": 250,
+    "unlockBills": 0,
+    "description": "Se ocupa de la estación de lavado cuando hay vajilla sucia. Libera al propietario, pero el turno se paga aunque la demanda no lo justifique.",
+    "effect": "Vajilla sucia → lavaplatos → platos limpios",
+    "taskCapabilities": [
+      "dishwashing"
+    ],
+    "shiftPolicy": {
+      "mode": "per_shift",
+      "renewal": "automatic_while_affordable"
+    },
+    "moveSpeed": 1.35,
+    "washBatch": 4,
+    "washSecondsPerPlate": 0.42,
+    "energyDrain": 0.12,
+    "stressGain": 0.03,
+    "balanceBasis": {
+      "unitContributionMarginMXN": 290,
+      "pairedAB": "N23 +1 servido; N21 -1 servido",
+      "status": "provisional"
+    }
+  }
+}
