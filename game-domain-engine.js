@@ -81,12 +81,12 @@ export function gameDomainDiagnostics(domain={}){
  return {ok:Object.values(invariants).every(Boolean),invariants};
 }
 export function deriveLegacyGameDomainShadow(input={}){
- const legacyMode=text(input.legacyMode,'chooser'),scenario=input.scenario??null,storyId=text(input.storyId,'story-local');
+ const legacyMode=text(input.legacyMode,'chooser'),scenario=input.scenario??null,storyId=text(input.storyId,'story-local'),quickLevel=QUICK_LEVELS.includes(Number(input.quickLevel))?Number(input.quickLevel):2;
  const definitions=[],instances=[],sessions=[],shifts=[];let restaurantInstanceIds=[];
  if(legacyMode==='quick'&&scenario){
   const sid=text(scenario.id||scenario.slug||scenario.restaurant?.slug,'legacy-scenario'),definitionId=`rpm:${sid}`;
   definitions.push(createRestaurantDefinition({id:definitionId,source:'rpm',name:scenario.restaurant?.name||scenario.name||sid,listingId:scenario.restaurant?.id??null,verifiedOwner:!!scenario.identity?.verifiedOwner,representationMode:'standard'}));
-  sessions.push(createGameSession({id:'legacy-quick-session',mode:'quick',quickLevel:2,restaurantDefinitionId:definitionId}));
+  sessions.push(createGameSession({id:'legacy-quick-session',mode:'quick',quickLevel,restaurantDefinitionId:definitionId}));
  }
  if(legacyMode==='career'){
   const definitionId=`story-definition:${storyId}`,instanceId=`story-instance:${storyId}`;
@@ -95,5 +95,5 @@ export function deriveLegacyGameDomainShadow(input={}){
   sessions.push(createGameSession({id:`legacy-story-session:${storyId}`,mode:'story',restaurantDefinitionId:definitionId,restaurantInstanceId:instanceId}));
  }
  const player=createPlayerProfile({id:'local-player',restaurantInstanceIds});
- return {version:GAME_DOMAIN_VERSION,authority:'legacy-runtime',altersOperation:false,altersCash:false,altersStorySave:false,player,definitions,instances,sessions,shifts,migration:{legacyQuickLevel:2,legacyQuickMapping:'level-2-standard',currentDay:Number(input.currentDay)||null}};
+ return {version:GAME_DOMAIN_VERSION,authority:'legacy-runtime',altersOperation:false,altersCash:false,altersStorySave:false,player,definitions,instances,sessions,shifts,migration:{legacyQuickLevel:quickLevel,legacyQuickMapping:`level-${quickLevel}-ruleset-v1`,currentDay:Number(input.currentDay)||null}};
 }
