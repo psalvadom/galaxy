@@ -9,7 +9,9 @@ const required=[
   "mountExperimentalCharacter({actorRoot:cook,characterId:'cook'",
   'function syncCookCharacterVisual()',
   'tickCharacterVisualRuntime(visualDt)',
-  'window.__rpmxCharacterDebug'
+  'window.__rpmxCharacterDebug',
+  'window.__rpmxPartyRuntimeDebug',
+  'BREAK_EVEN_COVERS'
 ];
 for(const token of required)assert.ok(app.includes(token),`missing ${token}`);
 
@@ -35,5 +37,6 @@ console.log(JSON.stringify({
   stableActorRoot:true,
   primitiveNodesTracked:true,
   runtimeTickWired:true,
-  diagnostics:true
+  diagnostics:true,
+  partyRuntimePreserved:true
 }));
