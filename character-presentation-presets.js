@@ -4,6 +4,8 @@ const freezePreset=input=>Object.freeze({
   version:CHARACTER_PRESENTATION_PRESET_VERSION,
   animationBlend:.16,
   activityProps:Object.freeze({}),
+  propCarryPoses:Object.freeze({}),
+  propGeometry:Object.freeze({}),
   attachments:Object.freeze([]),
   bodyZones:Object.freeze({}),
   hideHair:false,
@@ -27,7 +29,15 @@ const WAITER_V1=freezePreset({
   palette:Object.freeze({top:0x315963,trim:0xd8e4df,apron:0x152f36,accent:0x9bd2c5,trousers:0x202a31,shoe:0x15191d,button:0xcbd9d5,prop:0x88999d,propHandle:0x49362b}),
   bodyZones:Object.freeze({torso:'top',upperArm:'top',forearm:'skin',legs:'trousers',feet:'shoe'}),
   attachments:Object.freeze(['serviceCollar','serviceButtons','waistApron','nameTag']),
-  activityProps:Object.freeze({interact:'tray',serve:'plate',tray:'tray'})
+  activityProps:Object.freeze({interact:'tray',serve:'plate',tray:'tray'}),
+  propCarryPoses:Object.freeze({
+    plate:Object.freeze({rightArmZ:-0.34,stabilize:true}),
+    tray:Object.freeze({rightArmZ:-0.38,stabilize:true})
+  }),
+  propGeometry:Object.freeze({
+    plate:Object.freeze({radius:.064,anchor:Object.freeze([-.285,.035,.018])}),
+    tray:Object.freeze({radius:.096,anchor:Object.freeze([-.285,.052,.020]),cupRadius:.021})
+  })
 });
 const BUSSER_V1=freezePreset({
   id:'busser-v1',roleId:'busser',uniformId:'busser-v1',outfitId:'kenney-busser-v1',label:'Garrotero v1',
@@ -71,6 +81,8 @@ export function validateCharacterPresentationPreset(preset){
   if(preset?.bodyZones!=null&&typeof preset.bodyZones!=='object')errors.push('bodyZones must be object');
   if(!Array.isArray(preset?.attachments))errors.push('attachments must be array');
   if(preset?.activityProps!=null&&typeof preset.activityProps!=='object')errors.push('activityProps must be object');
+  if(preset?.propCarryPoses!=null&&typeof preset.propCarryPoses!=='object')errors.push('propCarryPoses must be object');
+  if(preset?.propGeometry!=null&&typeof preset.propGeometry!=='object')errors.push('propGeometry must be object');
   return {ok:errors.length===0,errors};
 }
 
