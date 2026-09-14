@@ -10,7 +10,7 @@ import {
   loadActiveCharacterVisualProvider,
   normalizeCharacterVisualProvider
 } from './character-system.js?v=2';
-import {humanoidCharacterVisualAdapter} from './character-asset-pipeline.js?v=2';
+import {humanoidCharacterVisualAdapter} from './character-asset-pipeline.js?v=3';
 import {quaterniusCookCharacterVisualAdapter} from './character-outfit-quaternius.js';
 
 const activeMounts=new Set();
@@ -134,6 +134,8 @@ export function characterRuntimeDiagnostics(){
     animation:state.handle?.instance?.animation??null,
     outfitId:state.handle?.instance?.root?.userData?.characterOutfitId??null,
     presentationRole:state.handle?.instance?.root?.userData?.characterPresentationRole??null,
+    presentationPreset:state.handle?.instance?.root?.userData?.characterPresentationPresetId??null,
+    propId:state.handle?.instance?.root?.userData?.characterPresentationProp??null,
     primitiveHidden:primitiveNodes(state.actorRoot).some(node=>node.visible===false),
     error:state.error?String(state.error.message||state.error):null
   }));
