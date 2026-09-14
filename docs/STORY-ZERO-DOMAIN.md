@@ -36,3 +36,11 @@ La ubicación fallback del runtime no cuenta como selección: `setup.locationSel
 Compras de setup pasan por el ledger MXN del restaurante; la UI no crea capacidades directamente.
 PREP está disponible sólo en `preopen`; durante `service` no es una acción válida.
 La apertura se deriva de requisitos data-driven y no de condicionales dispersos en UI.
+
+## Lobby Story Zero v1
+
+La integración visible queda detrás de `?storyzero=1`; el flujo legacy es el default.
+El lobby deriva sus tarjetas del portfolio persistido y no de variables sueltas de UI.
+La migración del save legacy es no destructiva y el restaurante migrado puede continuar desde el portfolio.
+Cuando una sesión Story Zero persiste, actualiza `RestaurantStory.storyState` y guarda por revisión.
+Los restaurantes `setup` no entran todavía al runtime 3D: primero debe existir un cascarón materializable sin falsificar assets.

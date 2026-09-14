@@ -48,14 +48,15 @@
         <label class="quickScenarioSearch" id="quickScenarioSearchWrap" hidden><span>BUSCAR RESTAURANTE</span><input id="quickScenarioSearch" type="search" inputmode="search" autocomplete="off" placeholder="Nombre o categoría" aria-label="Buscar restaurante" /></label>
       </div>
       <div class="modePane active" id="careerModePane" role="tabpanel" aria-labelledby="careerModeTab">
-        <article class="modeCard careerModeCard careerHero">
+        <article class="modeCard careerModeCard careerHero" id="careerLegacyHero">
           <div><span class="modeBadge">MI RESTAURANTE · MODO HISTORIA</span><h2>Construye tu negocio</h2><p>Tu partida. Tus decisiones.</p><small>Caja, equipo y mejoras se conservan.</small><button id="careerModeBtn" type="button">ENTRAR A MI RESTAURANTE</button></div>
         </article>
-        <div class="identityLegend" aria-label="Tipos de identidad del producto">
+        <div class="identityLegend" id="careerLegacyLegend" aria-label="Tipos de identidad del producto">
           <div><b>FICHA REAL</b><span>Ficha real · requiere verificación.</span></div>
           <div><b>COMUNIDAD / FICTICIO</b><span>Jugable · no altera fichas reales.</span></div>
           <div><b>MI RESTAURANTE</b><span>Tu partida persistente.</span></div>
         </div>
+        <section class="storyZeroLobby" id="storyZeroLobby" hidden aria-label="Mis restaurantes"></section>
       </div>
     </section>
     <section class="intro hud hidden" id="intro">
