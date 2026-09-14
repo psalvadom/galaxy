@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+import {CHARACTER_TARGETS_KEY,characterIsTargeted,clearCharacterTargets,loadCharacterTargets,normalizeCharacterTargets,saveCharacterTargets} from './character-targeting.js';
+const values=new Map();const storage={getItem:k=>values.get(k)??null,setItem:(k,v)=>values.set(k,String(v)),removeItem:k=>values.delete(k)};
+assert.deepEqual(normalizeCharacterTargets('["cook","waiter","cook"]'),['cook','waiter']);
+assert.deepEqual(saveCharacterTargets(storage,['cook','waiter','cook']),['cook','waiter']);
+assert.deepEqual(loadCharacterTargets(storage),['cook','waiter']);
+assert.equal(characterIsTargeted(storage,'cook',null),true);
+assert.equal(characterIsTargeted(storage,'waiter',null),true);
+assert.equal(characterIsTargeted(storage,'dishwasher',null),false);
+clearCharacterTargets(storage);assert.equal(values.has(CHARACTER_TARGETS_KEY),false);
+assert.equal(characterIsTargeted(storage,'cook','cook'),true);
+console.log(JSON.stringify({ok:true,multi:['cook','waiter'],legacy:true}));

@@ -110,3 +110,18 @@ The Character/CharacterDNA identity layer remains independent of Restaurant. A t
 7. Humanoid unavailable => `primitive`.
 8. Existing gameplay works without importing any humanoid implementation.
 9. No DB migration and no cloud persistence.
+
+## Runtime targeting extension v1
+
+`rpmx.character.target.v1` remains the backward-compatible single-target key.
+`rpmx.character.targets.v1` is an additive JSON array of exact actor ids.
+The effective target set is the union of the legacy target and the array.
+The humanoid feature flag is still required; there is no wildcard or global replace mode.
+
+The first multi-actor runtime slice targets only `cook` and `waiter`.
+`busser`, `dishwasher`, owner, guests, gameplay state and navigation remain unchanged.
+Each actor keeps its existing `THREE.Group` authority/root and primitive fallback.
+
+Presentation now separates `activity` (animation) from `propActivity` (contextual prop).
+This permits a waiter to use `walk` while carrying the `tray` presentation prop.
+`emotionLevel` remains transient presentation state and is not CharacterDNA.

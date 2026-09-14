@@ -2,11 +2,13 @@ import assert from 'node:assert/strict';
 import * as THREE from './vendor/three.module.js';
 import {generateCharacterDNA,CHARACTER_FEATURE_KEY,CHARACTER_TARGET_KEY} from './character-contracts.js';
 import {CHARACTER_ACTIVE_PROVIDER_KEY} from './character-system.js';
+import {CHARACTER_TARGETS_KEY} from './character-targeting.js';
 import {characterRuntimeDiagnostics,disposeExperimentalCharacter,mountExperimentalCharacter,tickCharacterVisualRuntime,updateExperimentalCharacter} from './character-runtime.js';
 
-const storageFor=(feature,target,provider=null)=>{
+const storageFor=(feature,target,provider=null,targets=null)=>{
   const values=new Map([[CHARACTER_FEATURE_KEY,feature],[CHARACTER_TARGET_KEY,target]]);
   if(provider)values.set(CHARACTER_ACTIVE_PROVIDER_KEY,provider);
+  if(targets)values.set(CHARACTER_TARGETS_KEY,JSON.stringify(targets));
   return {getItem:key=>values.get(key)??null,setItem:(key,value)=>values.set(key,value)};
 };
 const actor=()=>{
@@ -33,6 +35,12 @@ tickCharacterVisualRuntime(.016);assert.equal(tickCount,1);
 updateExperimentalCharacter(stateD,{presentation:{roleId:'cook',activity:'interact'}});assert.equal(updateCount,1);
 assert.equal(characterRuntimeDiagnostics()[0].characterId,'cook');
 assert.equal(disposeExperimentalCharacter(stateD),true);assert.equal(d.body.visible,true);assert.equal(disposeCount,1);
+
+const multi=actor();
+const stateMulti=await mountExperimentalCharacter({actorRoot:multi.root,characterId:'waiter',dna,storage:storageFor('true','cook','kenney',['cook','waiter']),adapter:fakeAdapter,presentation:{roleId:'waiter',uniformId:'waiter-v1',activity:'walk',propActivity:'interact',emotion:'NEUTRAL',emotionLevel:2}});
+assert.equal(stateMulti.mode,'humanoid');assert.equal(multi.body.visible,false);
+assert.equal(stateMulti.presentation.propActivity,'interact');assert.equal(stateMulti.presentation.emotionLevel,2);
+assert.equal(disposeExperimentalCharacter(stateMulti),true);assert.equal(multi.body.visible,true);
 
 const throwing={contractVersion:1,mode:'humanoid',async mount(){throw new Error('expected mount failure')},update(){},dispose(){}};
 const e=actor();

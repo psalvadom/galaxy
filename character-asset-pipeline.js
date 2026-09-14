@@ -2,8 +2,8 @@ import * as THREE from './vendor/three.module.js';
 import {GLTFLoader} from './character-assets/vendor/loaders/GLTFLoader.js';
 import {clone as cloneSkeleton} from './character-assets/vendor/utils/SkeletonUtils.js';
 import {characterDNAFingerprint,validateCharacterDNA} from './character-contracts.js';
-import {CHARACTER_VISUAL_ADAPTER_VERSION,validateCharacterVisualMount} from './character-visual-adapter.js';
-import {resolveCharacterPresentationPreset} from './character-presentation-presets.js?v=3';
+import {CHARACTER_VISUAL_ADAPTER_VERSION,validateCharacterVisualMount} from './character-visual-adapter.js?v=2';
+import {resolveCharacterPresentationPreset} from './character-presentation-presets.js?v=4';
 import {characterEmotionPose,normalizeCharacterEmotion} from './character-emotion.js?v=1';
 
 export const HUMANOID_ASSET_ID='kenney-mini-character-male-a-v1';
@@ -252,6 +252,8 @@ function buildActivityProp(refs,preset,activity){
     const blade=addBox(refs.propRightGroup,[.070,.082,.010],[-.445,0,-.012],metal);blade.rotation.x=.08;
   }else if(prop==='tray'){
     const tray=addCylinder(refs.propRightGroup,.115,.115,.012,[-.345,.038,.025],metal,18);addCylinder(refs.propRightGroup,.024,.024,.040,[-.345,.064,.010],presentationMaterial(0xe7e0d4,.9),10);
+  }else if(prop==='plate'){
+    addCylinder(refs.propRightGroup,.078,.078,.010,[-.345,.026,.020],presentationMaterial(0xeee8dc,.84),16);
   }else if(prop==='towel'){
     addBox(refs.propRightGroup,[.060,.120,.012],[-.355,-.040,.010],metal,[0,0,.12]);
   }else if(prop==='dishBrush'){
@@ -260,7 +262,7 @@ function buildActivityProp(refs,preset,activity){
   }
 }
 function applyCharacterPresentation(root,presentation={}){
-  const refs=ensurePresentationOverlay(root),preset=resolveCharacterPresentationPreset(presentation),activity=String(presentation?.activity||'idle').toLowerCase();
+  const refs=ensurePresentationOverlay(root),preset=resolveCharacterPresentationPreset(presentation),activity=String(presentation?.activity||'idle').toLowerCase(),propActivity=String(presentation?.propActivity||activity).toLowerCase();
   const emotion=String(presentation?.emotion||'NEUTRAL').toUpperCase(),presetChanged=root.userData.characterPresentationPresetId!==preset.id;
   if(presetChanged){
     for(const [key,group] of Object.entries(refs))if(key.endsWith('Group'))disposeOwnedGroup(group);
@@ -272,9 +274,10 @@ function applyCharacterPresentation(root,presentation={}){
     }else{root.userData.characterPresentationRole=null;root.userData.characterPresentationUniform=null;root.userData.characterOutfitId=null}
     root.userData.characterPresentationPresetId=preset.id;root.userData.characterAnimationBlend=preset.animationBlend||.14;
   }
-  if(presetChanged||root.userData.characterPresentationActivity!==activity){
-    buildActivityProp(refs,preset,activity);root.userData.characterPresentationActivity=activity;
+  if(presetChanged||root.userData.characterPresentationPropActivity!==propActivity){
+    buildActivityProp(refs,preset,propActivity);root.userData.characterPresentationPropActivity=propActivity;
   }
+  root.userData.characterPresentationActivity=activity;
   const emotionState=normalizeCharacterEmotion(emotion,presentation?.emotionLevel);
   if(root.userData.characterPresentationEmotion!==emotionState.id||root.userData.characterPresentationEmotionLevel!==emotionState.level){
     root.userData.characterPresentationEmotion=emotionState.id;root.userData.characterPresentationEmotionLevel=emotionState.level;

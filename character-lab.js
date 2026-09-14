@@ -1,10 +1,11 @@
 import * as THREE from './vendor/three.module.js';
 import {CHARACTER_FEATURE_KEY,CHARACTER_TARGET_KEY,CHARACTER_TRAITS,customizeCharacterDNA,generateCharacterDNA} from './character-contracts.js';
-import {applyHumanoidDNA as applyKenneyDNA,applyHumanoidPresentation as applyKenneyPresentation,createHumanoidInstance as createKenneyInstance} from './character-asset-pipeline.js?v=6';
+import {applyHumanoidDNA as applyKenneyDNA,applyHumanoidPresentation as applyKenneyPresentation,createHumanoidInstance as createKenneyInstance} from './character-asset-pipeline.js?v=7';
 import {applyQuaterniusCookDNA,applyQuaterniusCookPresentation,createQuaterniusCookCapableInstance} from './character-outfit-quaternius.js';
-import {presentationForPresetId} from './character-presentation-presets.js?v=3';
+import {presentationForPresetId} from './character-presentation-presets.js?v=4';
 import {CHARACTER_CAST} from './character-cast.js?v=2';
 import {loadCharacterLabState,randomizeCharacterDNA,saveActiveCharacterDNA,saveActiveCharacterVisualProvider,saveCharacterLabState} from './character-system.js?v=2';
+import {clearCharacterTargets,saveCharacterTargets} from './character-targeting.js?v=1';
 
 const $=id=>document.getElementById(id);
 const canvas=$('characterCanvas'),controls=$('traitControls'),status=$('labStatus');
@@ -167,11 +168,15 @@ $('loadBtn').addEventListener('click',()=>{
   catch(error){setStatus(error.message,'error')}
 });
 $('activeBtn').addEventListener('click',()=>{
-  try{if(!currentProvider().runtimeReady)return setStatus('Provider todavía no disponible en runtime','error');saveActiveCharacterDNA(localStorage,dna);saveActiveCharacterVisualProvider(localStorage,assetId);localStorage.setItem(CHARACTER_FEATURE_KEY,'true');localStorage.setItem(CHARACTER_TARGET_KEY,'cook');setStatus(`${currentProvider().label} activo para COCINERO · abre o recarga el juego`)}
+  try{if(!currentProvider().runtimeReady)return setStatus('Provider todavía no disponible en runtime','error');saveActiveCharacterDNA(localStorage,dna);saveActiveCharacterVisualProvider(localStorage,assetId);localStorage.setItem(CHARACTER_FEATURE_KEY,'true');localStorage.setItem(CHARACTER_TARGET_KEY,'cook');saveCharacterTargets(localStorage,['cook']);setStatus(`${currentProvider().label} activo para COCINERO · abre o recarga el juego`)}
+  catch(error){setStatus(error.message,'error')}
+});
+$('activeDuoBtn')?.addEventListener('click',()=>{
+  try{if(assetId!=='kenney'||!currentProvider().runtimeReady)return setStatus('El dúo runtime usa Kenney en esta iteración','error');saveActiveCharacterDNA(localStorage,dna);saveActiveCharacterVisualProvider(localStorage,'kenney');localStorage.setItem(CHARACTER_FEATURE_KEY,'true');localStorage.setItem(CHARACTER_TARGET_KEY,'cook');saveCharacterTargets(localStorage,['cook','waiter']);setStatus('KENNEY activo para COCINERO + MESERO · abre o recarga el juego')}
   catch(error){setStatus(error.message,'error')}
 });
 $('primitiveBtn').addEventListener('click',()=>{
-  try{localStorage.setItem(CHARACTER_FEATURE_KEY,'false');localStorage.removeItem(CHARACTER_TARGET_KEY);setStatus('Experimento desactivado · el juego volverá a primitive')}
+  try{localStorage.setItem(CHARACTER_FEATURE_KEY,'false');localStorage.removeItem(CHARACTER_TARGET_KEY);clearCharacterTargets(localStorage);setStatus('Experimento desactivado · el juego volverá a primitive')}
   catch(error){setStatus(error.message,'error')}
 });
 $('resetBtn').addEventListener('click',()=>{
