@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#071b25" />
-  <title>Puerto Morelos — Mapa Operativo P0.35.37.1</title>
+  <title>Puerto Morelos — Mapa Operativo P0.35.37.2</title>
   <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
   <link rel="stylesheet" href="./vendor/cesium/Widgets/widgets.css?v=1145" />
   <link rel="stylesheet" href="./styles.css?v=73" />
@@ -15,7 +15,7 @@
     <canvas id="world" aria-label="Simulador 3D de Puerto Morelos"></canvas>
     <div class="sceneFade" id="sceneFade" aria-hidden="true"></div>
     <header class="hud topbar">
-      <div class="brand"><span class="dot"></span><strong id="brandName">PUERTO MORELOS</strong><small id="modeLabel">ELIGE MODO · P0.35.37.1</small></div>
+      <div class="brand"><span class="dot"></span><strong id="brandName">PUERTO MORELOS</strong><small id="modeLabel">ELIGE MODO · P0.35.37.2</small></div>
       <div class="stats">
         <div><span>Caja</span><b id="cash">$182,000</b></div>
         <div><span>Runway</span><b id="runway">2.3 meses</b></div>
@@ -26,8 +26,8 @@
     <section class="modeSelect hud" id="modeSelect" aria-hidden="false">
       <div class="modeSelectHeader">
         <p class="eyebrow">ELIGE CÓMO JUGAR</p>
-        <h1>Entra a operar o construye tu propio restaurante.</h1>
-        <p class="modeLead">Mi Restaurante es tu historia. Operación Rápida usa fichas y escenarios separados sin modificar tu negocio.</p>
+        <h1>Opera o construye tu restaurante.</h1>
+        <p class="modeLead">Elige un turno rápido o continúa tu historia.</p>
         <div class="modeTabs" role="tablist" aria-label="Modos de juego">
           <button class="modeTab" id="quickModeTab" type="button" role="tab" aria-selected="false" aria-controls="quickModePane">OPERACIÓN RÁPIDA</button>
           <button class="modeTab active" id="careerModeTab" type="button" role="tab" aria-selected="true" aria-controls="careerModePane">MI RESTAURANTE</button>
@@ -49,19 +49,19 @@
       </div>
       <div class="modePane active" id="careerModePane" role="tabpanel" aria-labelledby="careerModeTab">
         <article class="modeCard careerModeCard careerHero">
-          <div><span class="modeBadge">MI RESTAURANTE · MODO HISTORIA</span><h2>Construye tu negocio</h2><p>Tu partida es privada y está separada de las fichas reales y de los escenarios creados por la comunidad.</p><small>Tu partida REALISTA conserva caja, día, equipo, personal, bienestar y mejoras entre recargas. El balance de apertura sigue siendo provisional.</small><button id="careerModeBtn" type="button">ENTRAR A MI RESTAURANTE</button></div>
+          <div><span class="modeBadge">MI RESTAURANTE · MODO HISTORIA</span><h2>Construye tu negocio</h2><p>Tu partida. Tus decisiones.</p><small>Caja, equipo y mejoras se conservan.</small><button id="careerModeBtn" type="button">ENTRAR A MI RESTAURANTE</button></div>
         </article>
         <div class="identityLegend" aria-label="Tipos de identidad del producto">
-          <div><b>FICHA REAL</b><span>Directorio RPM. Administrarla requiere reclamación y verificación.</span></div>
-          <div><b>COMUNIDAD / FICTICIO</b><span>Contenido jugable y compartible. Nunca modifica una ficha real.</span></div>
-          <div><b>MI RESTAURANTE</b><span>Tu negocio persistente del modo historia.</span></div>
+          <div><b>FICHA REAL</b><span>Ficha real · requiere verificación.</span></div>
+          <div><b>COMUNIDAD / FICTICIO</b><span>Jugable · no altera fichas reales.</span></div>
+          <div><b>MI RESTAURANTE</b><span>Tu partida persistente.</span></div>
         </div>
       </div>
     </section>
     <section class="intro hud hidden" id="intro">
       <p class="eyebrow">PUERTO MORELOS · MUNDO VIVO</p>
       <h1>Tu restaurante depende del destino que lo rodea.</h1>
-      <p>Explora la costa, la 307, la Ruta de los Cenotes y Leona Vicario. Luego entra al restaurante.</p>
+      <p>Explora el destino y entra a operar.</p>
       <div class="introMarket" id="introMarket" aria-live="polite"><span>CONTEXTO DE MERCADO</span><b id="introMarketTitle">Calculando contexto…</b><small id="introMarketMeta">La geografía todavía no modifica la demanda.</small></div>
       <button id="focusRestaurant">ENTRAR AL RESTAURANTE</button>
     </section>
@@ -141,7 +141,7 @@
         <div><span>OBJETIVO</span><b id="briefGoal">Perder 5 clientes o menos</b></div>
       </div>
       <div class="marketBrief" id="marketBrief"><span>CONTEXTO DE MERCADO</span><b id="briefMarketTitle">Calculando contexto…</b><small id="briefMarketMeta">El contexto describe el entorno inmediato del negocio.</small><div class="demandSignal"><span>DEMANDA POTENCIAL</span><b id="briefDemandSignal">—</b><small id="briefDemandReason">Esperando contexto…</small></div></div>
-      <p id="briefCarry">Tu equipo y mejoras compradas se conservan.</p>
+      <p id="briefCarry">Equipo y mejoras se conservan.</p>
       <div class="prepBrief" id="prepBrief">
         <div class="prepBriefStatus"><span>MISE EN PLACE</span><b id="briefPrepStatus">0/12 porciones listas</b><small id="briefPrepActor">1 estación · prep lista acelera cocina</small></div>
         <div class="prepBriefActions">
@@ -194,7 +194,7 @@
       <button class="close" id="closeEvent" aria-label="Cerrar">×</button>
       <p class="eyebrow" id="eventTag">OPERACIÓN · DÍA 18</p>
       <h2 id="eventTitle">Protección Civil solicita una corrección.</h2>
-      <p id="eventBody">Puedes resolverla ahora y proteger continuidad, o posponerla para conservar caja.</p>
+      <p id="eventBody">Corrige ahora o conserva caja.</p>
       <div class="choiceRow">
         <button data-choice="fix">CORREGIR · $8,500</button>
         <button data-choice="delay" class="secondary">POSPONER</button>
@@ -278,7 +278,7 @@
       <button class="close" id="closeManagementPanel" aria-label="Cerrar">×</button>
       <p class="eyebrow">MI RESTAURANTE · DECISIONES</p>
       <h2>GESTIÓN</h2>
-      <p class="managementLead">Compra · contrata · amplía. La operación sigue en el salón.</p>
+      <p class="managementLead">Compra · contrata · amplía.</p>
       <div class="managementCatalog" id="managementCatalog"></div>
     </section>
     <section class="guidePanel hud hidden" id="guidePanel" aria-hidden="true">
@@ -297,12 +297,12 @@
     </section>
     <div class="osmAttribution" id="osmAttribution"><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></div>
     <div class="localScale hud" id="localScale" aria-label="Escala aproximada visible"><span id="localScaleLabel">500 m</span><i id="localScaleBar"></i></div>
-    <div class="hint hud" id="hint">Arrastra para desplazar · Shift+arrastra para girar · rueda/pellizca para zoom · escala 1 km</div>
+    <div class="hint hud" id="hint">Arrastra · Shift+arrastra gira · rueda/pellizca zoom</div>
   </div>
   <script src="./cesium-base.js?v=18" defer></script>
   <script src="./vendor/cesium/Cesium.js?v=1145" defer></script>
   <script src="./geo.js?v=38" defer></script>
   <script src="./boot.js?v=34" defer></script>
-  <script type="module" src="./app.js?v=137"></script>
+  <script type="module" src="./app.js?v=138"></script>
 </body>
 </html>
