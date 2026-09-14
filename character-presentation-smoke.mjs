@@ -9,7 +9,8 @@ for(const id of ids){
   const preset=CHARACTER_PRESENTATION_PRESETS[id];
   assert.equal(resolveCharacterPresentationPreset({roleId:preset.roleId}).id,id);
   assert.equal(resolveCharacterPresentationPreset({uniformId:id}).id,id);
-  assert.equal(presentationForPresetId(id,'interact','FELIZ').uniformId,id);
+  assert.equal(presentationForPresetId(id,'interact','FELIZ',3).uniformId,id);
+  assert.equal(presentationForPresetId(id,'interact','FELIZ',3).emotionLevel,3);
   assert.ok(preset.outfitId.startsWith('kenney-'));
   assert.ok(preset.activityProps.interact);
 }

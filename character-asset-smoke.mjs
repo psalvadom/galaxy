@@ -95,8 +95,15 @@ for(const [role,uniform,prop] of [['waiter','waiter-v1','tray'],['busser','busse
   assert.equal(first.userData.characterPresentationProp,prop);
   assert.equal(first.userData.characterFaceExpression,'FELIZ');
 }
-pipeline.applyHumanoidPresentation({root:first},{roleId:'cook',uniformId:'cook-v4',activity:'idle',emotion:'MOLESTO'});
+pipeline.applyHumanoidPresentation({root:first},{roleId:'cook',uniformId:'cook-v4',activity:'idle',emotion:'MOLESTO',emotionLevel:1});
 assert.equal(first.userData.characterFaceExpression,'MOLESTO');
+assert.equal(first.userData.characterEmotionLevel,1);
+assert.ok(first.userData.characterEmotionPose.torsoX>0);
+pipeline.applyHumanoidPresentation({root:first},{roleId:'cook',uniformId:'cook-v4',activity:'idle',emotion:'FELIZ',emotionLevel:3});
+assert.equal(first.userData.characterFaceExpression,'FELIZ');
+assert.equal(first.userData.characterEmotionLevel,3);
+assert.ok(first.userData.characterEmotionPose.torsoX<0);
+pipeline.applyHumanoidPresentation({root:first},{roleId:'cook',uniformId:'cook-v4',activity:'idle',emotion:'MOLESTO',emotionLevel:1});
 assert.equal(pipeline.HUMANOID_SUPPORTED_TRAITS.length,8);
 const dna=customizeCharacterDNA(initialDNA,{skin:'#623d2c',hairStyle:'bun',hairColor:'#171412'});
 pipeline.applyHumanoidDNA({root:first},dna);

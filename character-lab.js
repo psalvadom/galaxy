@@ -1,9 +1,9 @@
 import * as THREE from './vendor/three.module.js';
 import {CHARACTER_FEATURE_KEY,CHARACTER_TARGET_KEY,CHARACTER_TRAITS,customizeCharacterDNA,generateCharacterDNA} from './character-contracts.js';
-import {applyHumanoidDNA as applyKenneyDNA,applyHumanoidPresentation as applyKenneyPresentation,createHumanoidInstance as createKenneyInstance} from './character-asset-pipeline.js?v=5';
+import {applyHumanoidDNA as applyKenneyDNA,applyHumanoidPresentation as applyKenneyPresentation,createHumanoidInstance as createKenneyInstance} from './character-asset-pipeline.js?v=6';
 import {applyQuaterniusCookDNA,applyQuaterniusCookPresentation,createQuaterniusCookCapableInstance} from './character-outfit-quaternius.js';
-import {presentationForPresetId} from './character-presentation-presets.js?v=2';
-import {CHARACTER_CAST} from './character-cast.js?v=1';
+import {presentationForPresetId} from './character-presentation-presets.js?v=3';
+import {CHARACTER_CAST} from './character-cast.js?v=2';
 import {loadCharacterLabState,randomizeCharacterDNA,saveActiveCharacterDNA,saveActiveCharacterVisualProvider,saveCharacterLabState} from './character-system.js?v=2';
 
 const $=id=>document.getElementById(id);
@@ -44,7 +44,13 @@ function setStatus(message,kind='ok'){
   status.textContent=message;status.dataset.kind=kind;
 }
 function currentProvider(){return assetProviders[assetId]}
-function currentPresentation(){const activity=$('animationSelect').value||'idle',emotion=$('emotionSelect')?.value||'FELIZ';if(assetId==='quaternius')return presentationId==='base'?{activity,emotion}:{roleId:'cook',uniformId:'cook',activity,emotion};return presentationForPresetId(presentationId,activity,emotion)}
+const EMOTION_LEVEL_BY_ID=Object.freeze({FELIZ:3,NEUTRAL:2,MOLESTO:1});
+function emotionSelection(member=null){
+  const selected=$('emotionSelect')?.value||'FELIZ';
+  if(selected==='MIXTO'&&member?.previewEmotion)return member.previewEmotion;
+  const emotion=selected==='MIXTO'?'NEUTRAL':selected;return {emotion,level:EMOTION_LEVEL_BY_ID[emotion]??2};
+}
+function currentPresentation(){const activity=$('animationSelect').value||'idle',{emotion,level}=emotionSelection();if(assetId==='quaternius')return presentationId==='base'?{activity,emotion,emotionLevel:level}:{roleId:'cook',uniformId:'cook',activity,emotion,emotionLevel:level};return presentationForPresetId(presentationId,activity,emotion,level)}
 function updateAssetMeta(){
   const provider=currentProvider();
   if(assetId==='quaternius'&&!['base','cook-v4'].includes(presentationId))presentationId='cook-v4';
@@ -118,9 +124,9 @@ function disposeCast(){
 }
 async function mountCast(){
   const token=++mountToken;disposeCast();$('loadingState').hidden=false;$('loadingState').textContent='CARGANDO ELENCO…';
-  const activity=$('animationSelect').value||'idle',emotion=$('emotionSelect')?.value||'FELIZ';
+  const activity=$('animationSelect').value||'idle';
   for(let i=0;i<CHARACTER_CAST.length;i++){
-    const member=CHARACTER_CAST[i],castDNA=generateCharacterDNA(member.seed),presentation=presentationForPresetId(member.presentationId,activity,emotion);
+    const member=CHARACTER_CAST[i],castDNA=generateCharacterDNA(member.seed),emotionState=emotionSelection(member),presentation=presentationForPresetId(member.presentationId,activity,emotionState.emotion,emotionState.level);
     const castInstance=await createKenneyInstance({dna:castDNA,presentation});
     if(token!==mountToken){castInstance.mixer?.stopAllAction?.();castInstance.root?.removeFromParent?.();return}
     castInstance.root.position.set((i-(CHARACTER_CAST.length-1)/2)*.58,0,0);castInstance.play(activity);castPivot.add(castInstance.root);
@@ -171,9 +177,10 @@ $('primitiveBtn').addEventListener('click',()=>{
 $('resetBtn').addEventListener('click',()=>{
   locks.clear();$('seedInput').value='42';setDNA(generateCharacterDNA('42'),{message:'Laboratorio restablecido a seed 42'})
 });
-$('studioViewBtn').addEventListener('click',()=>{view='studio';applyView()});
-$('gameViewBtn').addEventListener('click',()=>{view='game';applyView()});
-$('castViewBtn')?.addEventListener('click',async()=>{view='cast';assetId='kenney';$('assetSelect').value='kenney';updateAssetMeta();try{await mountCast()}catch(error){console.error(error);setStatus(error.message,'error')}});
+const leaveCast=next=>{if($('emotionSelect')?.value==='MIXTO')$('emotionSelect').value='NEUTRAL';view=next;applyView()};
+$('studioViewBtn').addEventListener('click',()=>leaveCast('studio'));
+$('gameViewBtn').addEventListener('click',()=>leaveCast('game'));
+$('castViewBtn')?.addEventListener('click',async()=>{view='cast';assetId='kenney';$('assetSelect').value='kenney';if($('emotionSelect'))$('emotionSelect').value='MIXTO';updateAssetMeta();try{await mountCast()}catch(error){console.error(error);setStatus(error.message,'error')}});
 $('angleSelect')?.addEventListener('change',event=>{studioYaw=STUDIO_ANGLES[event.target.value]??STUDIO_ANGLES.threeQuarter;if(view!=='studio')view='studio';applyView();setStatus(`Vista ${event.target.options[event.target.selectedIndex]?.textContent||event.target.value}`)});
 $('assetSelect').addEventListener('change',async event=>{
   assetId=event.target.value;if(view==='cast')view='studio';history.replaceState(null,'',`${location.pathname}?asset=${encodeURIComponent(assetId)}&presentation=${encodeURIComponent(presentationId)}`);
@@ -207,8 +214,8 @@ function frame(now){
 window.__rpmxCharacterLabDebug=()=>({
   version:2,assetId,presentationId,view,angle:$('angleSelect')?.value||null,
   activity:$('animationSelect')?.value||'idle',emotion:$('emotionSelect')?.value||null,dna:JSON.parse(JSON.stringify(dna)),
-  visual:{presetId:instance?.root?.userData?.characterPresentationPresetId??null,outfitId:instance?.root?.userData?.characterOutfitId??null,propId:instance?.root?.userData?.characterPresentationProp??null,faceExpression:instance?.root?.userData?.characterFaceExpression??null,animation:instance?.animation??null},
-  cast:castInstances.map(entry=>({characterId:entry.member.characterId,roleId:entry.member.roleId,seed:entry.member.seed,presetId:entry.instance?.root?.userData?.characterPresentationPresetId??null,fingerprint:entry.instance?.root?.userData?.characterDNAFingerprint??null,faceVariant:entry.instance?.root?.userData?.characterFaceVariant??null})),
+  visual:{presetId:instance?.root?.userData?.characterPresentationPresetId??null,outfitId:instance?.root?.userData?.characterOutfitId??null,propId:instance?.root?.userData?.characterPresentationProp??null,faceExpression:instance?.root?.userData?.characterFaceExpression??null,emotionLevel:instance?.root?.userData?.characterEmotionLevel??null,emotionIntensity:instance?.root?.userData?.characterEmotionIntensity??null,emotionPose:instance?.root?.userData?.characterEmotionPose??null,animation:instance?.animation??null},
+  cast:castInstances.map(entry=>({characterId:entry.member.characterId,roleId:entry.member.roleId,seed:entry.member.seed,presetId:entry.instance?.root?.userData?.characterPresentationPresetId??null,fingerprint:entry.instance?.root?.userData?.characterDNAFingerprint??null,faceVariant:entry.instance?.root?.userData?.characterFaceVariant??null,emotion:entry.instance?.root?.userData?.characterFaceExpression??null,emotionLevel:entry.instance?.root?.userData?.characterEmotionLevel??null,emotionPose:entry.instance?.root?.userData?.characterEmotionPose??null})),
   camera:{fov:+camera.fov.toFixed(2),position:camera.position.toArray().map(v=>+v.toFixed(3))}
 });
 
