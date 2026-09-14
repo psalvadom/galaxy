@@ -53,3 +53,11 @@ Objetos no adquiridos no participan en navegación ni raycast porque sus grupos/
 La persistencia de `setup` conserva el catálogo de assets y empleados; nunca lo reemplaza por el inventario legacy del runtime.
 El layout de las mesas visibles se guarda en `business.setup.layout`.
 Historia I exige 4 mesas en la primera apertura mientras el runtime operativo base tenga capacidad inicial fija de cuatro.
+
+## Ubicación Story Zero v1
+
+La ubicación se elige explícitamente sobre el mapa; ninguna coordenada fallback satisface apertura.
+La selección es de dos pasos: candidato visual y confirmación, para no confundir arrastre/zoom con colocación.
+La transformación geográfica usa un único contrato métrico reversible (`story-zero-location-engine.js`).
+La coordenada confirmada se guarda en `business.location` con `setup.locationSelected=true`.
+Cancelar regresa al origen; confirmar lleva al cascarón del restaurante.
