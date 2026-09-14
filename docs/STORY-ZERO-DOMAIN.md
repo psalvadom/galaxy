@@ -44,3 +44,12 @@ El lobby deriva sus tarjetas del portfolio persistido y no de variables sueltas 
 La migración del save legacy es no destructiva y el restaurante migrado puede continuar desde el portfolio.
 Cuando una sesión Story Zero persiste, actualiza `RestaurantStory.storyState` y guarda por revisión.
 Los restaurantes `setup` no entran todavía al runtime 3D: primero debe existir un cascarón materializable sin falsificar assets.
+
+## Cascarón 3D v1
+
+El estado `setup` materializa sólo assets realmente adquiridos; piso y paredes son estructura permanente.
+Cocina, cobro, mesas y personal son fixtures derivados del StoryState, no decoración siempre presente.
+Objetos no adquiridos no participan en navegación ni raycast porque sus grupos/mesas quedan fuera de la escena activa.
+La persistencia de `setup` conserva el catálogo de assets y empleados; nunca lo reemplaza por el inventario legacy del runtime.
+El layout de las mesas visibles se guarda en `business.setup.layout`.
+Historia I exige 4 mesas en la primera apertura mientras el runtime operativo base tenga capacidad inicial fija de cuatro.

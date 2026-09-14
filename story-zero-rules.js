@@ -27,7 +27,7 @@ export function createFirstBusinessStory({id,profileId,name,location=null,config
  validateStoryZeroConfig(config);const tier=config.tiers.I;
  const story=createRestaurantStory({id,profileId,name,tierId:'I',status:tier.initialStatus||'setup',currency:config.currency,initialCash:tier.initialCapital,source:'story-zero-first-business'});
  story.storyState.assets=[];story.storyState.employees=[];
- story.storyState.business={...(story.storyState.business??{}),location:location?clone(location):null,setup:{locationSelected:!!location,services:{power:false,water:false,internet:false},permits:{operation:false}},shell:{empty:true,version:1}};
+ story.storyState.business={...(story.storyState.business??{}),dayPreparing:true,dayClosed:false,location:location?clone(location):null,setup:{locationSelected:!!location,services:{power:false,water:false,internet:false},permits:{operation:false}},shell:{empty:true,version:1}};
  story.storyState.business.kitchenFlow={...(story.storyState.business.kitchenFlow??{}),cleanPlates:0,dirtyPlates:0,prepStock:0,prepMadeToday:0};
  return story;
 }
