@@ -92,3 +92,8 @@ Cancelar regresa al origen; confirmar lleva al cascarón del restaurante.
 - Los hitos viven en `RestaurantStory.milestones`; no alteran caja y sólo se convierten en puntos al liquidar la historia.
 - El cierre terminal no concede hitos nuevos: liquida únicamente valor ganado en cierres anteriores.
 - El lobby muestra valor recuperable antes de quiebra y puntos efectivamente recuperados después.
+
+## Story Zero end-to-end gate
+El gate `story-zero-e2e-smoke.mjs` prueba en una sola secuencia: crear Historia I, equipar con capital propio del restaurante, abrir, liquidar obligaciones por jornadas simuladas, acumular hitos recuperables, caer en insolvencia y quiebra, conservar snapshot Quick read-only, recibir puntos, crear un segundo RestaurantStory, reinvertir puntos sin tocar su caja y persistir/releer el portfolio.
+
+Este checkpoint define **Zero** como circuito mínimo de dominio; no implica despliegue ni sustituye QA visual/manual del flujo `?storyzero=1`.
