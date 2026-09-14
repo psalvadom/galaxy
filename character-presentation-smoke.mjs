@@ -1,19 +1,23 @@
 import assert from 'node:assert/strict';
-import {CHARACTER_PRESENTATION_PRESET_VERSION,CHARACTER_PRESENTATION_PRESETS,resolveCharacterPresentationPreset,validateCharacterPresentationPreset} from './character-presentation-presets.js';
+import {CHARACTER_PRESENTATION_PRESET_VERSION,CHARACTER_PRESENTATION_PRESETS,presentationForPresetId,resolveCharacterPresentationPreset,validateCharacterPresentationPreset} from './character-presentation-presets.js';
 import {generateCharacterDNA} from './character-contracts.js';
 
 assert.equal(CHARACTER_PRESENTATION_PRESET_VERSION,1);
-assert.equal(validateCharacterPresentationPreset(CHARACTER_PRESENTATION_PRESETS.base).ok,true);
-assert.equal(validateCharacterPresentationPreset(CHARACTER_PRESENTATION_PRESETS['cook-v3']).ok,true);
-const cook=resolveCharacterPresentationPreset({roleId:'cook',uniformId:'cook-v3',activity:'interact'});
-assert.equal(cook.id,'cook-v3');
-assert.equal(cook.roleId,'cook');
-assert.equal(cook.activityProps.interact,'spatula');
-assert.ok(cook.attachments.includes('apronBib'));
-assert.ok(cook.attachments.includes('apronSkirt'));
-assert.equal(resolveCharacterPresentationPreset({roleId:'waiter'}).id,'base');
+for(const preset of Object.values(CHARACTER_PRESENTATION_PRESETS))assert.equal(validateCharacterPresentationPreset(preset).ok,true,preset.id);
+const ids=['cook-v4','waiter-v1','busser-v1','dishwasher-v1'];
+for(const id of ids){
+  const preset=CHARACTER_PRESENTATION_PRESETS[id];
+  assert.equal(resolveCharacterPresentationPreset({roleId:preset.roleId}).id,id);
+  assert.equal(resolveCharacterPresentationPreset({uniformId:id}).id,id);
+  assert.equal(presentationForPresetId(id,'interact','FELIZ').uniformId,id);
+  assert.ok(preset.outfitId.startsWith('kenney-'));
+  assert.ok(preset.activityProps.interact);
+}
+assert.equal(CHARACTER_PRESENTATION_PRESETS['cook-v4'].activityProps.interact,'spatula');
+assert.equal(CHARACTER_PRESENTATION_PRESETS['waiter-v1'].activityProps.interact,'tray');
+assert.equal(CHARACTER_PRESENTATION_PRESETS['busser-v1'].activityProps.interact,'towel');
+assert.equal(CHARACTER_PRESENTATION_PRESETS['dishwasher-v1'].activityProps.interact,'dishBrush');
+assert.equal(CHARACTER_PRESENTATION_PRESETS['cook-v4'].hideHair,true);
 const dna=generateCharacterDNA('presentation-separation');
-assert.equal('roleId' in dna,false);
-assert.equal('uniformId' in dna,false);
-assert.equal('presentation' in dna,false);
-console.log(JSON.stringify({ok:true,version:CHARACTER_PRESENTATION_PRESET_VERSION,cookPreset:cook.id,prop:cook.activityProps.interact,dnaEmploymentFree:true}));
+assert.equal('roleId' in dna,false);assert.equal('uniformId' in dna,false);assert.equal('presentation' in dna,false);
+console.log(JSON.stringify({ok:true,version:1,presets:ids,props:Object.fromEntries(ids.map(id=>[id,CHARACTER_PRESENTATION_PRESETS[id].activityProps.interact])),dnaEmploymentFree:true}));

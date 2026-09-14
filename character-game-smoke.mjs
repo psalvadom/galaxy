@@ -3,12 +3,12 @@ import fs from 'node:fs';
 
 const app=fs.readFileSync('./app.js','utf8');
 const required=[
-  "from './character-runtime.js?v=5'",
+  "from './character-runtime.js?v=6'",
   "g.userData.primitiveVisualNodes=[body,head]",
   "person.userData.primitiveVisualNodes.push(m)",
   "mountExperimentalCharacter({actorRoot:cook,characterId:'cook'",
   'function syncCookCharacterVisual()',
-  "uniformId:'cook-v3'",
+  "uniformId:'cook-v4'",
   'tickCharacterVisualRuntime(visualDt)',
   'window.__rpmxCharacterDebug',
   'window.__rpmxPartyRuntimeDebug',

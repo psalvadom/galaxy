@@ -1,7 +1,8 @@
 import * as THREE from './vendor/three.module.js';
 import {CHARACTER_FEATURE_KEY,CHARACTER_TARGET_KEY,CHARACTER_TRAITS,customizeCharacterDNA,generateCharacterDNA} from './character-contracts.js';
-import {applyHumanoidDNA as applyKenneyDNA,applyHumanoidPresentation as applyKenneyPresentation,createHumanoidInstance as createKenneyInstance} from './character-asset-pipeline.js?v=3';
+import {applyHumanoidDNA as applyKenneyDNA,applyHumanoidPresentation as applyKenneyPresentation,createHumanoidInstance as createKenneyInstance} from './character-asset-pipeline.js?v=4';
 import {applyQuaterniusCookDNA,applyQuaterniusCookPresentation,createQuaterniusCookCapableInstance} from './character-outfit-quaternius.js';
+import {presentationForPresetId} from './character-presentation-presets.js?v=2';
 import {loadCharacterLabState,randomizeCharacterDNA,saveActiveCharacterDNA,saveActiveCharacterVisualProvider,saveCharacterLabState} from './character-system.js?v=2';
 
 const $=id=>document.getElementById(id);
@@ -30,7 +31,9 @@ const assetProviders=Object.freeze({
 });
 const requestedAsset=new URLSearchParams(location.search).get('asset');
 let assetId=assetProviders[requestedAsset]?requestedAsset:'kenney';
-let presentationId=new URLSearchParams(location.search).get('presentation')==='base'?'base':'cook';
+const PRESENTATION_IDS=new Set(['base','cook-v4','waiter-v1','busser-v1','dishwasher-v1']);
+const requestedPresentation=new URLSearchParams(location.search).get('presentation');
+let presentationId=PRESENTATION_IDS.has(requestedPresentation)?requestedPresentation:'cook-v4';
 let dna=generateCharacterDNA('42'),locks=new Set(),instance=null,view='studio',mountToken=0;
 const STUDIO_ANGLES=Object.freeze({front:0,threeQuarter:.72,side:Math.PI/2,back:Math.PI});
 let studioYaw=STUDIO_ANGLES.threeQuarter,lastFrame=performance.now(),dragging=false,lastX=0;
@@ -39,11 +42,13 @@ function setStatus(message,kind='ok'){
   status.textContent=message;status.dataset.kind=kind;
 }
 function currentProvider(){return assetProviders[assetId]}
-function currentPresentation(){return presentationId==='cook'?{roleId:'cook',uniformId:'cook-v3',activity:$('animationSelect').value||'idle'}:{activity:$('animationSelect').value||'idle'}}
+function currentPresentation(){const activity=$('animationSelect').value||'idle',emotion=$('emotionSelect')?.value||'FELIZ';if(assetId==='quaternius')return presentationId==='base'?{activity,emotion}:{roleId:'cook',uniformId:'cook',activity,emotion};return presentationForPresetId(presentationId,activity,emotion)}
 function updateAssetMeta(){
   const provider=currentProvider();
+  if(assetId==='quaternius'&&!['base','cook-v4'].includes(presentationId))presentationId='cook-v4';
   $('assetSelect').value=assetId;$('presentationSelect').value=presentationId;$('assetName').textContent=provider.label;$('assetBadge').textContent=provider.badge;
-  $('activeBtn').disabled=!provider.runtimeReady;$('activeBtn').title=provider.runtimeReady?'Activar este DNA en el cocinero experimental':'Quaternius sigue aislado hasta aprobar el A/B';
+  for(const option of $('presentationSelect').options)option.disabled=assetId==='quaternius'&&!['base','cook-v4'].includes(option.value);
+  const cookRuntimeReady=provider.runtimeReady&&assetId==='kenney'&&presentationId==='cook-v4';$('activeBtn').disabled=!cookRuntimeReady;$('activeBtn').title=cookRuntimeReady?'Activar este DNA en el cocinero experimental':'Este preset permanece sólo en Character Lab';
 }
 function applyView(){
   $('studioViewBtn').classList.toggle('active',view==='studio');
@@ -151,9 +156,10 @@ $('assetSelect').addEventListener('change',async event=>{
   try{await mountCharacter()}catch(error){console.error(error);$('loadingState').textContent='NO SE PUDO CARGAR EL HUMANOIDE';setStatus(error.message,'error')}
 });
 $('presentationSelect').addEventListener('change',event=>{
-  presentationId=event.target.value==='base'?'base':'cook';history.replaceState(null,'',`${location.pathname}?asset=${encodeURIComponent(assetId)}&presentation=${encodeURIComponent(presentationId)}`);
-  try{currentProvider().present(instance,currentPresentation());setStatus(presentationId==='cook'?'Presentación COCINERO V3 aplicada':'Presentación base aplicada')}catch(error){setStatus(error.message,'error')}
+  presentationId=PRESENTATION_IDS.has(event.target.value)?event.target.value:'base';if(assetId==='quaternius'&&!['base','cook-v4'].includes(presentationId))presentationId='cook-v4';$('presentationSelect').value=presentationId;history.replaceState(null,'',`${location.pathname}?asset=${encodeURIComponent(assetId)}&presentation=${encodeURIComponent(presentationId)}`);
+  try{currentProvider().present(instance,currentPresentation());updateAssetMeta();setStatus(`Presentación ${event.target.options[event.target.selectedIndex]?.textContent||presentationId} aplicada`)}catch(error){setStatus(error.message,'error')}
 });
+$('emotionSelect')?.addEventListener('change',event=>{try{currentProvider().present(instance,currentPresentation());setStatus(`Emoción ${event.target.value}`)}catch(error){setStatus(error.message,'error')}});
 $('animationSelect').addEventListener('change',event=>{
   try{currentProvider().present(instance,currentPresentation())}catch{}
   const ok=instance?.play(event.target.value);setStatus(ok?`Animación ${event.target.value}`:`Animación no disponible` ,ok?'ok':'error');
@@ -174,9 +180,9 @@ function frame(now){
 }
 
 window.__rpmxCharacterLabDebug=()=>({
-  version:1,assetId,presentationId,view,angle:$('angleSelect')?.value||null,
-  activity:$('animationSelect')?.value||'idle',dna:JSON.parse(JSON.stringify(dna)),
-  visual:{presetId:instance?.root?.userData?.characterPresentationPresetId??null,outfitId:instance?.root?.userData?.characterOutfitId??null,propId:instance?.root?.userData?.characterPresentationProp??null,animation:instance?.animation??null},
+  version:2,assetId,presentationId,view,angle:$('angleSelect')?.value||null,
+  activity:$('animationSelect')?.value||'idle',emotion:$('emotionSelect')?.value||null,dna:JSON.parse(JSON.stringify(dna)),
+  visual:{presetId:instance?.root?.userData?.characterPresentationPresetId??null,outfitId:instance?.root?.userData?.characterOutfitId??null,propId:instance?.root?.userData?.characterPresentationProp??null,faceExpression:instance?.root?.userData?.characterFaceExpression??null,animation:instance?.animation??null},
   camera:{fov:+camera.fov.toFixed(2),position:camera.position.toArray().map(v=>+v.toFixed(3))}
 });
 
