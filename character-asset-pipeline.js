@@ -80,22 +80,108 @@ function applyDNAAppearance(root,traits){
 
 function ensurePresentationOverlay(root){
   const cached=root.userData.characterPresentationOverlay;if(cached)return cached;
-  const head=boneByName(root,'head'),torso=boneByName(root,'torso');
-  const headGroup=new THREE.Group(),torsoGroup=new THREE.Group();
-  headGroup.name='character-presentation-head';torsoGroup.name='character-presentation-torso';
-  head?.add(headGroup);torso?.add(torsoGroup);
-  const refs={headGroup,torsoGroup};root.userData.characterPresentationOverlay=refs;return refs;
+  const bind=(boneName,groupName)=>{
+    const group=new THREE.Group();group.name=groupName;
+    boneByName(root,boneName)?.add(group);return group;
+  };
+  const refs={
+    headGroup:bind('head','character-presentation-head'),
+    torsoGroup:bind('torso','character-presentation-torso'),
+    armLeftGroup:bind('arm-left','character-presentation-arm-left'),
+    armRightGroup:bind('arm-right','character-presentation-arm-right'),
+    legLeftGroup:bind('leg-left','character-presentation-leg-left'),
+    legRightGroup:bind('leg-right','character-presentation-leg-right')
+  };
+  root.userData.characterPresentationOverlay=refs;return refs;
+}
+
+const COOK_V2_PALETTE=Object.freeze({
+  jacket:0xf0efe8,trim:0xd4d9d4,apron:0x234b53,apronAccent:0x9ccfbe,
+  trousers:0x27323a,shoe:0x171b20,button:0x2a4048
+});
+function presentationMaterial(color,roughness=.9){return new THREE.MeshStandardMaterial({color,roughness,metalness:0})}
+function addBox(group,size,pos,material,rotation=null){
+  const mesh=new THREE.Mesh(new THREE.BoxGeometry(...size),material.clone());mesh.position.set(...pos);
+  if(rotation)mesh.rotation.set(...rotation);group.add(mesh);return mesh;
+}
+function addCylinder(group,rTop,rBottom,height,pos,material,segments=10){
+  const mesh=new THREE.Mesh(new THREE.CylinderGeometry(rTop,rBottom,height,segments),material.clone());mesh.position.set(...pos);group.add(mesh);return mesh;
+}
+function addSphere(group,radius,pos,material,sx=1,sy=1,sz=1){
+  const mesh=new THREE.Mesh(new THREE.SphereGeometry(radius,10,7),material.clone());mesh.position.set(...pos);mesh.scale.set(sx,sy,sz);group.add(mesh);return mesh;
+}
+function addApron(group,material){
+  const shape=new THREE.Shape();shape.moveTo(-.095,.115);shape.lineTo(.095,.115);shape.lineTo(.125,-.105);shape.lineTo(-.125,-.105);shape.closePath();
+  const mesh=new THREE.Mesh(new THREE.ExtrudeGeometry(shape,{depth:.018,bevelEnabled:false}),material.clone());mesh.position.set(0,.015,-.132);group.add(mesh);return mesh;
+}
+function dominantBoneName(mesh,index){
+  const skinIndex=mesh.geometry.attributes.skinIndex,skinWeight=mesh.geometry.attributes.skinWeight;
+  let best=-1,boneIndex=0;
+  for(let slot=0;slot<4;slot++){
+    const weight=skinWeight.getComponent(index,slot);
+    if(weight>best){best=weight;boneIndex=skinIndex.getComponent(index,slot)}
+  }
+  return mesh.skeleton.bones[boneIndex]?.name||'';
+}
+function ensureCookBodyPalette(root,refs){
+  const body=root.getObjectByName('body-mesh');if(!body?.isSkinnedMesh)return null;
+  if(!refs.bodyOriginalGeometry){refs.bodyOriginalGeometry=body.geometry;refs.bodyOriginalMaterial=body.material}
+  if(!refs.cookGeometry){
+    refs.cookGeometry=body.geometry.clone();
+    refs.cookGeometry.setAttribute('color',new THREE.Float32BufferAttribute(new Float32Array(body.geometry.attributes.position.count*3),3));
+    refs.cookMaterial=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.9,metalness:0});
+  }
+  body.geometry=refs.cookGeometry;body.material=refs.cookMaterial;return body;
+}
+function updateCookBodyPalette(root,skinColor){
+  const refs=ensurePresentationOverlay(root),body=ensureCookBodyPalette(root,refs);if(!body)return;
+  const source=refs.bodyOriginalGeometry,position=source.attributes.position,color=refs.cookGeometry.attributes.color;
+  const jacket=new THREE.Color(COOK_V2_PALETTE.jacket),trousers=new THREE.Color(COOK_V2_PALETTE.trousers),shoe=new THREE.Color(COOK_V2_PALETTE.shoe),skin=new THREE.Color(skinColor);
+  for(let i=0;i<position.count;i++){
+    const bone=dominantBoneName(body,i),x=position.getX(i),y=position.getY(i);let c=skin;
+    if(bone==='torso')c=jacket;
+    else if(bone==='arm-left'||bone==='arm-right')c=Math.abs(x)<.235?jacket:skin;
+    else if(bone==='leg-left'||bone==='leg-right')c=y<.045?shoe:trousers;
+    color.setXYZ(i,c.r,c.g,c.b);
+  }
+  color.needsUpdate=true;
+}
+function restoreBaseBodyPalette(root){
+  const refs=root.userData.characterPresentationOverlay,body=root.getObjectByName('body-mesh');
+  if(body&&refs?.bodyOriginalGeometry){body.geometry=refs.bodyOriginalGeometry;body.material=refs.bodyOriginalMaterial}
+}
+function buildCookV2(refs){
+  const white=presentationMaterial(COOK_V2_PALETTE.jacket,.92),trim=presentationMaterial(COOK_V2_PALETTE.trim,.92),
+    apron=presentationMaterial(COOK_V2_PALETTE.apron,.9),accent=presentationMaterial(COOK_V2_PALETTE.apronAccent,.88),button=presentationMaterial(COOK_V2_PALETTE.button,.82);
+
+  const brim=addCylinder(refs.headGroup,.142,.148,.048,[0,.342,0],white,14);brim.scale.z=.92;
+  for(const [x,z,s] of [[-.074,0,1],[0,-.006,1.08],[.074,0,1]])addSphere(refs.headGroup,.071,[x,.404,z],white,s,.95,.92);
+  addBox(refs.headGroup,[.20,.026,.018],[0,.333,-.115],trim);
+
+  addBox(refs.torsoGroup,[.074,.025,.016],[-.038,.155,-.112],trim,[0,0,-.48]);
+  addBox(refs.torsoGroup,[.074,.025,.016],[.038,.155,-.112],trim,[0,0,.48]);
+  addBox(refs.torsoGroup,[.010,.155,.010],[0,.058,-.109],trim);
+  for(const y of [.105,.055,.005,-.045]){
+    addSphere(refs.torsoGroup,.009,[-.029,y,-.116],button,.8,.8,.58);
+    addSphere(refs.torsoGroup,.009,[.029,y,-.116],button,.8,.8,.58);
+  }
+  addApron(refs.torsoGroup,apron);
+  addBox(refs.torsoGroup,[.255,.025,.024],[0,-.081,-.12],accent);
+  addBox(refs.torsoGroup,[.105,.010,.015],[0,-.018,-.151],accent);
+  addBox(refs.torsoGroup,[.095,.052,.014],[0,-.058,-.153],apron);
+
+  for(const armGroup of [refs.armLeftGroup,refs.armRightGroup])addCylinder(armGroup,.062,.058,.022,[0,-.105,0],trim,9);
 }
 
 function applyCharacterPresentation(root,presentation={}){
   const refs=ensurePresentationOverlay(root),role=String(presentation?.roleId||'').toLowerCase();
   if(root.userData.characterPresentationRole===(role||null))return;
-  disposeOwnedGroup(refs.headGroup);disposeOwnedGroup(refs.torsoGroup);root.userData.characterPresentationRole=role||null;
-  if(role!=='cook')return;
-  const white=new THREE.MeshStandardMaterial({color:0xf4f4ef,roughness:.88}),apronMat=new THREE.MeshStandardMaterial({color:0x29434b,roughness:.86});
-  const brim=new THREE.Mesh(new THREE.CylinderGeometry(.13,.14,.055,14),white);brim.position.y=.34;refs.headGroup.add(brim);
-  for(const x of [-.075,0,.075]){const puff=new THREE.Mesh(new THREE.SphereGeometry(.073,10,7),white.clone());puff.position.set(x,.405,0);refs.headGroup.add(puff)}
-  const apron=new THREE.Mesh(new THREE.BoxGeometry(.22,.24,.025),apronMat);apron.position.set(0,.075,-.12);refs.torsoGroup.add(apron);
+  for(const [key,group] of Object.entries(refs))if(key.endsWith('Group'))disposeOwnedGroup(group);
+  root.userData.characterPresentationRole=role||null;root.userData.characterPresentationUniform=null;root.userData.characterOutfitId=null;
+  const dnaHair=root.getObjectByName('character-dna-hair');if(dnaHair)dnaHair.visible=role!=='cook';
+  if(role!=='cook'){restoreBaseBodyPalette(root);return}
+  buildCookV2(refs);updateCookBodyPalette(root,root.userData.characterLastSkin||'#f0c6a4');
+  root.userData.characterPresentationUniform='cook-v2';root.userData.characterOutfitId='kenney-cook-v2';
 }
 
 function applyDNAProportions(root,dna){
@@ -111,6 +197,8 @@ function applyDNAProportions(root,dna){
   if(rightLeg)rightLeg.scale.y=t.legs;
   if(head)head.scale.setScalar(t.head);
   applyDNAAppearance(root,t);
+  root.userData.characterLastSkin=t.skin;
+  if(root.userData.characterPresentationRole==='cook')updateCookBodyPalette(root,t.skin);
   root.userData.characterDNAFingerprint=characterDNAFingerprint(dna);
   root.userData.characterDNATraitsApplied=[...HUMANOID_SUPPORTED_TRAITS];
 }
@@ -180,8 +268,13 @@ export const humanoidCharacterVisualAdapter=Object.freeze({
   },
   dispose(handle){
     if(!handle?.instance)return;
+    const root=handle.instance.root,refs=root.userData.characterPresentationOverlay;
     handle.instance.mixer.stopAllAction();
-    handle.instance.mixer.uncacheRoot(handle.instance.root);
-    handle.instance.root.removeFromParent();
+    handle.instance.mixer.uncacheRoot(root);
+    if(refs){
+      for(const [key,group] of Object.entries(refs))if(key.endsWith('Group'))disposeOwnedGroup(group);
+      refs.cookGeometry?.dispose?.();refs.cookMaterial?.dispose?.();
+    }
+    root.removeFromParent();
   }
 });

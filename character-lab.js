@@ -1,6 +1,6 @@
 import * as THREE from './vendor/three.module.js';
 import {CHARACTER_FEATURE_KEY,CHARACTER_TARGET_KEY,CHARACTER_TRAITS,customizeCharacterDNA,generateCharacterDNA} from './character-contracts.js';
-import {applyHumanoidDNA as applyKenneyDNA,applyHumanoidPresentation as applyKenneyPresentation,createHumanoidInstance as createKenneyInstance} from './character-asset-pipeline.js';
+import {applyHumanoidDNA as applyKenneyDNA,applyHumanoidPresentation as applyKenneyPresentation,createHumanoidInstance as createKenneyInstance} from './character-asset-pipeline.js?v=2';
 import {applyQuaterniusCookDNA,applyQuaterniusCookPresentation,createQuaterniusCookCapableInstance} from './character-outfit-quaternius.js';
 import {loadCharacterLabState,randomizeCharacterDNA,saveActiveCharacterDNA,saveActiveCharacterVisualProvider,saveCharacterLabState} from './character-system.js?v=2';
 
@@ -150,7 +150,7 @@ $('assetSelect').addEventListener('change',async event=>{
 });
 $('presentationSelect').addEventListener('change',event=>{
   presentationId=event.target.value==='base'?'base':'cook';history.replaceState(null,'',`${location.pathname}?asset=${encodeURIComponent(assetId)}&presentation=${encodeURIComponent(presentationId)}`);
-  try{currentProvider().present(instance,currentPresentation());setStatus(presentationId==='cook'?'Presentación COCINERO aplicada':'Presentación base aplicada')}catch(error){setStatus(error.message,'error')}
+  try{currentProvider().present(instance,currentPresentation());setStatus(presentationId==='cook'?'Presentación COCINERO V2 aplicada':'Presentación base aplicada')}catch(error){setStatus(error.message,'error')}
 });
 $('animationSelect').addEventListener('change',event=>{
   try{currentProvider().present(instance,currentPresentation())}catch{}
