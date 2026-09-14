@@ -21,3 +21,9 @@
 ## Fuera de este slice
 Lobby, repositorio persistente multi-restaurante, setup vacío, obligaciones, settlement diario,
 solvencia, catálogo de beneficios, préstamos, venta y UI de Historia II/III.
+## Repository v1
+- La persistencia multi-restaurante vive detrás de `createStoryRepository(storage)`.
+- El key nuevo es `rpmx.story-portfolio.v1`; el save legacy se conserva intacto.
+- La primera carga puede migrar el save actual una sola vez y envolverlo como Historia I.
+- Cada escritura incrementa `revision`; un `expectedRevision` obsoleto falla en vez de pisar datos.
+- El Repository acepta un adapter de storage, por lo que localStorage puede sustituirse después sin cambiar dominio.
