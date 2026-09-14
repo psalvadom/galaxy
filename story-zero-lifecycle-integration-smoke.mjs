@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+const app=fs.readFileSync(new URL('./app.js',import.meta.url),'utf8');
+assert(app.includes('settleRestaurantStoryDay(storyZeroPortfolio'));
+assert(app.includes("if(storyZeroStoryAtClose)lifecycleResult=settleCurrentStoryZeroDay();else storyLedger('fixed_cost'"));
+assert(app.includes("saveStoryZeroPortfolio(lifecycle?.terminal?'story-zero-bankruptcy':'story-zero-day-close')"));
+assert(app.includes("dayCloseTitle.textContent='QUIEBRA · HISTORIA TERMINADA'"));
+assert(app.includes("nextDayBtn.textContent='VOLVER A MIS RESTAURANTES'"));
+const closeStart=app.indexOf('function closeDay(){'),closeEnd=app.indexOf("document.addEventListener('keydown'",closeStart),close=app.slice(closeStart,closeEnd);
+assert.equal((close.match(/storyLedger\('fixed_cost'/g)||[]).length,1);
+assert(close.indexOf("if(storyZeroStoryAtClose)")<close.indexOf("storyLedger('fixed_cost'"));
+assert(!close.includes("persistStoryAuthority('day-close')" )||close.includes("else{ensureStoryAuthority()"));
+console.log('story-zero-lifecycle-integration-smoke PASS',JSON.stringify({singleFixedFallback:true,storyZeroSettlement:true,terminalPortfolioSave:true,terminalUi:true}));

@@ -1,0 +1,343 @@
+{
+  "version": 1,
+  "currency": "MXN",
+  "calibrationStatus": "provisional-v1",
+  "tiers": {
+    "I": {
+      "id": "I",
+      "label": "MI PRIMER NEGOCIO",
+      "locked": false,
+      "initialCapital": 182000,
+      "initialStatus": "setup"
+    },
+    "II": {
+      "id": "II",
+      "label": "HISTORIA II",
+      "locked": true,
+      "initialCapital": null
+    },
+    "III": {
+      "id": "III",
+      "label": "HISTORIA III",
+      "locked": true,
+      "initialCapital": null
+    }
+  },
+  "prep": {
+    "availability": "preopen_only",
+    "target": 12,
+    "openingMinimum": 3
+  },
+  "openingRequirements": [
+    {
+      "id": "identity.name",
+      "kind": "identity",
+      "field": "name",
+      "label": "NOMBRE DEL RESTAURANTE"
+    },
+    {
+      "id": "location.selected",
+      "kind": "location",
+      "label": "UBICACIÓN ELEGIDA"
+    },
+    {
+      "id": "service.power",
+      "kind": "service",
+      "key": "power",
+      "label": "LUZ"
+    },
+    {
+      "id": "service.water",
+      "kind": "service",
+      "key": "water",
+      "label": "AGUA"
+    },
+    {
+      "id": "service.internet",
+      "kind": "service",
+      "key": "internet",
+      "label": "INTERNET"
+    },
+    {
+      "id": "permit.operation",
+      "kind": "permit",
+      "key": "operation",
+      "label": "PERMISO DE OPERACIÓN · SIMULADO"
+    },
+    {
+      "id": "asset.kitchen",
+      "kind": "asset",
+      "definitionId": "kitchen.basic",
+      "minimum": 1,
+      "label": "COCINA"
+    },
+    {
+      "id": "asset.table",
+      "kind": "asset",
+      "definitionId": "dining.table",
+      "minimum": 4,
+      "label": "MESA"
+    },
+    {
+      "id": "asset.payment",
+      "kind": "asset",
+      "definitionId": "payment.basic",
+      "minimum": 1,
+      "label": "COBRO"
+    },
+    {
+      "id": "employee.cook",
+      "kind": "employee",
+      "role": "cook",
+      "minimum": 1,
+      "label": "COCINERO"
+    },
+    {
+      "id": "inventory.plates",
+      "kind": "kitchenFlow",
+      "field": "cleanPlates",
+      "minimum": 4,
+      "label": "PLATOS LIMPIOS"
+    },
+    {
+      "id": "prep.minimum",
+      "kind": "kitchenFlow",
+      "field": "prepStock",
+      "minimum": 3,
+      "label": "PRODUCCIÓN PREAPERTURA"
+    }
+  ],
+  "recurringObligations": [
+    {
+      "id": "rent",
+      "label": "RENTA",
+      "amount": 8500,
+      "currency": "MXN",
+      "cadenceDays": 7,
+      "firstDueDay": 7,
+      "critical": true
+    },
+    {
+      "id": "power",
+      "label": "LUZ",
+      "amount": 650,
+      "currency": "MXN",
+      "cadenceDays": 1,
+      "firstDueDay": 1,
+      "critical": true
+    },
+    {
+      "id": "water",
+      "label": "AGUA",
+      "amount": 180,
+      "currency": "MXN",
+      "cadenceDays": 1,
+      "firstDueDay": 1,
+      "critical": true
+    },
+    {
+      "id": "internet",
+      "label": "INTERNET",
+      "amount": 450,
+      "currency": "MXN",
+      "cadenceDays": 7,
+      "firstDueDay": 7,
+      "critical": false
+    },
+    {
+      "id": "payroll.cook",
+      "label": "NÓMINA COCINERO",
+      "amount": 650,
+      "currency": "MXN",
+      "cadenceDays": 1,
+      "firstDueDay": 2,
+      "critical": true
+    }
+  ],
+  "setupCatalog": [
+    {
+      "id": "permit.operation",
+      "label": "PERMISO DE OPERACIÓN · SIMULADO",
+      "price": 3500,
+      "currency": "MXN",
+      "repeatable": false,
+      "effect": {
+        "kind": "permit",
+        "key": "operation"
+      }
+    },
+    {
+      "id": "service.power",
+      "label": "ACTIVAR LUZ",
+      "price": 1200,
+      "currency": "MXN",
+      "repeatable": false,
+      "effect": {
+        "kind": "service",
+        "key": "power"
+      }
+    },
+    {
+      "id": "service.water",
+      "label": "ACTIVAR AGUA",
+      "price": 900,
+      "currency": "MXN",
+      "repeatable": false,
+      "effect": {
+        "kind": "service",
+        "key": "water"
+      }
+    },
+    {
+      "id": "service.internet",
+      "label": "ACTIVAR INTERNET",
+      "price": 800,
+      "currency": "MXN",
+      "repeatable": false,
+      "effect": {
+        "kind": "service",
+        "key": "internet"
+      }
+    },
+    {
+      "id": "kitchen.basic",
+      "label": "COCINA BÁSICA",
+      "price": 45000,
+      "currency": "MXN",
+      "repeatable": false,
+      "effect": {
+        "kind": "asset",
+        "definitionId": "kitchen.basic",
+        "portfolioRecoveryPoints": 1200,
+        "cleanPlates": 10,
+        "portfolioRecoveryEligible": false
+      }
+    },
+    {
+      "id": "dining.table",
+      "label": "MESA",
+      "price": 6500,
+      "currency": "MXN",
+      "repeatable": true,
+      "effect": {
+        "kind": "asset",
+        "definitionId": "dining.table",
+        "portfolioRecoveryPoints": 180,
+        "portfolioRecoveryEligible": false
+      }
+    },
+    {
+      "id": "payment.basic",
+      "label": "PUNTO DE COBRO",
+      "price": 4500,
+      "currency": "MXN",
+      "repeatable": false,
+      "effect": {
+        "kind": "asset",
+        "definitionId": "payment.basic",
+        "portfolioRecoveryPoints": 120,
+        "portfolioRecoveryEligible": false
+      }
+    },
+    {
+      "id": "staff.cook",
+      "label": "COCINERO · PRIMER TURNO",
+      "price": 650,
+      "currency": "MXN",
+      "repeatable": false,
+      "effect": {
+        "kind": "employee",
+        "role": "cook"
+      }
+    }
+  ],
+  "projectBenefits": [
+    {
+      "id": "opening-admin-kit",
+      "label": "TRÁMITES + SERVICIOS LISTOS",
+      "pointsCost": 600,
+      "setupItems": [
+        "permit.operation",
+        "service.power",
+        "service.water",
+        "service.internet"
+      ]
+    },
+    {
+      "id": "kitchen-start",
+      "label": "COCINA INICIAL",
+      "pointsCost": 900,
+      "setupItems": [
+        "kitchen.basic"
+      ]
+    },
+    {
+      "id": "dining-start",
+      "label": "MOBILIARIO · 2 MESAS",
+      "pointsCost": 500,
+      "setupItems": [
+        "dining.table",
+        "dining.table"
+      ]
+    },
+    {
+      "id": "payment-start",
+      "label": "PUNTO DE COBRO",
+      "pointsCost": 250,
+      "setupItems": [
+        "payment.basic"
+      ]
+    }
+  ],
+  "recoveryMilestones": [
+    {
+      "id": "served-10",
+      "label": "10 CLIENTES ATENDIDOS",
+      "recoveryPoints": 100,
+      "trigger": {
+        "kind": "covers_served_total",
+        "minimum": 10
+      }
+    },
+    {
+      "id": "served-50",
+      "label": "50 CLIENTES ATENDIDOS",
+      "recoveryPoints": 250,
+      "trigger": {
+        "kind": "covers_served_total",
+        "minimum": 50
+      }
+    },
+    {
+      "id": "survived-7",
+      "label": "7 DÍAS OPERADOS",
+      "recoveryPoints": 250,
+      "trigger": {
+        "kind": "day_reached",
+        "minimum": 7
+      }
+    },
+    {
+      "id": "operating-break-even",
+      "label": "PRIMER CIERRE EN EQUILIBRIO",
+      "recoveryPoints": 400,
+      "trigger": {
+        "kind": "operating_break_even"
+      }
+    },
+    {
+      "id": "expanded-5-tables",
+      "label": "PRIMERA EXPANSIÓN",
+      "recoveryPoints": 300,
+      "trigger": {
+        "kind": "table_count",
+        "minimum": 5
+      }
+    }
+  ],
+  "solvencyPolicy": {
+    "reserveHorizonDays": 2,
+    "bankruptAfterInsolventCloses": 2,
+    "assetRecoveryRate": 0.35
+  }
+}

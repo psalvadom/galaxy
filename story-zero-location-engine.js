@@ -1,0 +1,5 @@
+export const STORY_ZERO_LOCATION_VERSION=1;
+const num=(value,label)=>{const n=Number(value);if(!Number.isFinite(n))throw new Error(`STORY_ZERO_LOCATION: ${label} invalid`);return n};
+export function geoToLocalMetric(latValue,lngValue,center){const lat=num(latValue,'lat'),lng=num(lngValue,'lng'),clat=num(center?.lat,'center lat'),clng=num(center?.lng,'center lng'),meanLat=(clat+lat)*.5*Math.PI/180;return {eastKm:(lng-clng)*111.32*Math.cos(meanLat),northKm:(lat-clat)*111.32}}
+export function localMetricToGeo(eastValue,northValue,center){const eastKm=num(eastValue,'eastKm'),northKm=num(northValue,'northKm'),clat=num(center?.lat,'center lat'),clng=num(center?.lng,'center lng'),lat=clat+northKm/111.32,meanLat=(clat+lat)*.5*Math.PI/180,lng=clng+eastKm/(111.32*Math.cos(meanLat));return {lat,lng,eastKm,northKm}}
+export function locationWithinBounds(location,bounds){const lat=num(location?.lat,'lat'),lng=num(location?.lng,'lng'),south=num(bounds?.south,'south'),north=num(bounds?.north,'north'),west=num(bounds?.west,'west'),east=num(bounds?.east,'east');return lat>=south&&lat<=north&&lng>=west&&lng<=east}
