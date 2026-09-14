@@ -72,7 +72,13 @@ function rebuildHair(refs,style,color){
     add(new THREE.SphereGeometry(.072,10,7),0,.325,.045);
   }
 }
-function rebuildFaceFeatures(root,refs,skinColor,hairColor,emotion='NEUTRAL'){
+function faceVariantForKey(key){
+  let h=2166136261;
+  for(const ch of String(key||'character')){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)>>>0}
+  const unit=n=>(((h>>>n)&255)/255)-.5;
+  return Object.freeze({eyeSpacing:.052+unit(0)*.010,eyeScale:1+unit(8)*.14,eyeY:.192+unit(16)*.010,browY:.226+unit(4)*.010,noseScale:1+unit(12)*.18,mouthScale:1+unit(20)*.18});
+}
+function rebuildFaceFeatures(root,refs,skinColor,hairColor,emotion='NEUTRAL',variant=root.userData.characterFaceVariant){
   if(!refs?.features)return;
   disposeOwnedGroup(refs.features);
   const mood=String(emotion||'NEUTRAL').toUpperCase();
@@ -81,28 +87,30 @@ function rebuildFaceFeatures(root,refs,skinColor,hairColor,emotion='NEUTRAL'){
   const skinShade=new THREE.Color(skinColor||'#f0c6a4');skinShade.offsetHSL(0,0,-.07);
   const noseMat=new THREE.MeshStandardMaterial({color:skinShade,roughness:.94});
   const mouthMat=new THREE.MeshStandardMaterial({color:0x6a3b37,roughness:.9});
-  for(const x of [-.052,.052]){
-    const eye=new THREE.Mesh(new THREE.SphereGeometry(.014,8,6),eyeMat.clone());eye.position.set(x,.192,.143);eye.scale.set(.82,1,.38);refs.features.add(eye);
+  const v=variant||faceVariantForKey('character');
+  for(const x of [-v.eyeSpacing,v.eyeSpacing]){
+    const eye=new THREE.Mesh(new THREE.SphereGeometry(.014,8,6),eyeMat.clone());eye.position.set(x,v.eyeY,.143);eye.scale.set(.82*v.eyeScale,v.eyeScale,.38);refs.features.add(eye);
   }
   const browTilt=mood==='MOLESTO'?-.16:0;
-  for(const [x,sign] of [[-.052,1],[.052,-1]]){
-    const brow=new THREE.Mesh(new THREE.BoxGeometry(.038,.006,.006),browMat.clone());brow.position.set(x,.226,.145);brow.rotation.z=browTilt*sign;refs.features.add(brow);
+  for(const [x,sign] of [[-v.eyeSpacing,1],[v.eyeSpacing,-1]]){
+    const brow=new THREE.Mesh(new THREE.BoxGeometry(.038*v.eyeScale,.006,.006),browMat.clone());brow.position.set(x,v.browY,.145);brow.rotation.z=browTilt*sign;refs.features.add(brow);
   }
-  const nose=new THREE.Mesh(new THREE.SphereGeometry(.010,7,5),noseMat);nose.position.set(0,.157,.151);nose.scale.z=.55;refs.features.add(nose);
+  const nose=new THREE.Mesh(new THREE.SphereGeometry(.010,7,5),noseMat);nose.position.set(0,.157,.151);nose.scale.set(v.noseScale,v.noseScale,.55*v.noseScale);refs.features.add(nose);
   const mouthY=.112,mouthTilt=mood==='FELIZ'?-.11:mood==='MOLESTO'?.11:0;
   for(const [x,sign] of [[-.018,1],[.018,-1]]){
-    const lip=new THREE.Mesh(new THREE.BoxGeometry(.037,.006,.005),mouthMat.clone());lip.position.set(x,mouthY,.146);lip.rotation.z=mouthTilt*sign;refs.features.add(lip);
+    const lip=new THREE.Mesh(new THREE.BoxGeometry(.037*v.mouthScale,.006,.005),mouthMat.clone());lip.position.set(x*v.mouthScale,mouthY,.146);lip.rotation.z=mouthTilt*sign;refs.features.add(lip);
   }
   root.userData.characterFaceExpression=mood;
 }
 
-function applyDNAAppearance(root,traits){
+function applyDNAAppearance(root,traits,fingerprint){
   const refs=ensureDNAAppearance(root);
   if(!refs)return;
   refs.skinMaterial.color.set(traits.skin);
   rebuildHair(refs,traits.hairStyle,traits.hairColor);
   root.userData.characterLastHairColor=traits.hairColor;
-  rebuildFaceFeatures(root,refs,traits.skin,traits.hairColor,root.userData.characterPresentationEmotion||'NEUTRAL');
+  root.userData.characterFaceVariant=faceVariantForKey(fingerprint);
+  rebuildFaceFeatures(root,refs,traits.skin,traits.hairColor,root.userData.characterPresentationEmotion||'NEUTRAL',root.userData.characterFaceVariant);
 }
 
 function ensurePresentationOverlay(root){
@@ -283,10 +291,11 @@ function applyDNAProportions(root,dna){
   if(leftLeg)leftLeg.scale.y=t.legs;
   if(rightLeg)rightLeg.scale.y=t.legs;
   if(head)head.scale.setScalar(t.head);
-  applyDNAAppearance(root,t);
+  const fingerprint=characterDNAFingerprint(dna);
+  applyDNAAppearance(root,t,fingerprint);
   root.userData.characterLastSkin=t.skin;
   const activePreset=resolveCharacterPresentationPreset({uniformId:root.userData.characterPresentationPresetId});if(activePreset.id!=='base')updatePresentationBodyPalette(root,activePreset,t.skin);
-  root.userData.characterDNAFingerprint=characterDNAFingerprint(dna);
+  root.userData.characterDNAFingerprint=fingerprint;
   root.userData.characterDNATraitsApplied=[...HUMANOID_SUPPORTED_TRAITS];
 }
 

@@ -10,7 +10,7 @@ import {
   loadActiveCharacterVisualProvider,
   normalizeCharacterVisualProvider
 } from './character-system.js?v=2';
-import {humanoidCharacterVisualAdapter} from './character-asset-pipeline.js?v=4';
+import {humanoidCharacterVisualAdapter} from './character-asset-pipeline.js?v=5';
 import {quaterniusCookCharacterVisualAdapter} from './character-outfit-quaternius.js';
 
 const activeMounts=new Set();

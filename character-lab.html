@@ -31,6 +31,7 @@
           <div class="viewToggle" role="group" aria-label="Vista del personaje">
             <button id="studioViewBtn" class="active">STUDIO</button>
             <button id="gameViewBtn">GAME VIEW</button>
+            <button id="castViewBtn">CAST VIEW</button>
           </div>
           <div class="stageSelectors">
             <label class="animationSelect"><span>ASSET</span><select id="assetSelect"><option value="kenney">Kenney</option><option value="quaternius">Quaternius (ref)</option></select></label>
@@ -47,6 +48,7 @@
           <canvas id="characterCanvas" aria-label="Previsualización 3D del personaje"></canvas>
           <div class="viewBadge" id="viewBadge">STUDIO VIEW</div>
           <div class="loading" id="loadingState">CARGANDO HUMANOIDE…</div>
+          <div class="castLegend" id="castLegend" hidden></div>
         </div>
         <div class="stageMeta">
           <div><span>DNA</span><b id="dnaType">SEEDED</b></div>
@@ -59,6 +61,6 @@
     </section>
     <footer class="labFooter">Laboratorio aislado. No modifica gameplay, jobs, energía, navegación ni economía.</footer>
   </main>
-  <script type="module" src="./character-lab.js?v=8"></script>
+  <script type="module" src="./character-lab.js?v=9"></script>
 </body>
 </html>

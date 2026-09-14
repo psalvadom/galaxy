@@ -1,8 +1,9 @@
 import * as THREE from './vendor/three.module.js';
 import {CHARACTER_FEATURE_KEY,CHARACTER_TARGET_KEY,CHARACTER_TRAITS,customizeCharacterDNA,generateCharacterDNA} from './character-contracts.js';
-import {applyHumanoidDNA as applyKenneyDNA,applyHumanoidPresentation as applyKenneyPresentation,createHumanoidInstance as createKenneyInstance} from './character-asset-pipeline.js?v=4';
+import {applyHumanoidDNA as applyKenneyDNA,applyHumanoidPresentation as applyKenneyPresentation,createHumanoidInstance as createKenneyInstance} from './character-asset-pipeline.js?v=5';
 import {applyQuaterniusCookDNA,applyQuaterniusCookPresentation,createQuaterniusCookCapableInstance} from './character-outfit-quaternius.js';
 import {presentationForPresetId} from './character-presentation-presets.js?v=2';
+import {CHARACTER_CAST} from './character-cast.js?v=1';
 import {loadCharacterLabState,randomizeCharacterDNA,saveActiveCharacterDNA,saveActiveCharacterVisualProvider,saveCharacterLabState} from './character-system.js?v=2';
 
 const $=id=>document.getElementById(id);
@@ -15,6 +16,7 @@ const scene=new THREE.Scene();scene.background=new THREE.Color(0x071820);
 const camera=new THREE.PerspectiveCamera(36,1,.025,40);
 const stage=new THREE.Group();scene.add(stage);
 const characterPivot=new THREE.Group();stage.add(characterPivot);
+const castPivot=new THREE.Group();castPivot.visible=false;stage.add(castPivot);
 scene.add(new THREE.HemisphereLight(0xcaf5ff,0x263327,2.1));
 const sun=new THREE.DirectionalLight(0xffe6b8,3.1);sun.position.set(3,5,4);scene.add(sun);
 const rim=new THREE.DirectionalLight(0x4eb6df,1.4);rim.position.set(-4,2,-3);scene.add(rim);
@@ -34,7 +36,7 @@ let assetId=assetProviders[requestedAsset]?requestedAsset:'kenney';
 const PRESENTATION_IDS=new Set(['base','cook-v4','waiter-v1','busser-v1','dishwasher-v1']);
 const requestedPresentation=new URLSearchParams(location.search).get('presentation');
 let presentationId=PRESENTATION_IDS.has(requestedPresentation)?requestedPresentation:'cook-v4';
-let dna=generateCharacterDNA('42'),locks=new Set(),instance=null,view='studio',mountToken=0;
+let dna=generateCharacterDNA('42'),locks=new Set(),instance=null,castInstances=[],view='studio',mountToken=0;
 const STUDIO_ANGLES=Object.freeze({front:0,threeQuarter:.72,side:Math.PI/2,back:Math.PI});
 let studioYaw=STUDIO_ANGLES.threeQuarter,lastFrame=performance.now(),dragging=false,lastX=0;
 
@@ -53,11 +55,15 @@ function updateAssetMeta(){
 function applyView(){
   $('studioViewBtn').classList.toggle('active',view==='studio');
   $('gameViewBtn').classList.toggle('active',view==='game');
-  $('viewBadge').textContent=view==='game'?'GAME VIEW · CÁMARA REAL':'STUDIO VIEW';
+  $('castViewBtn')?.classList.toggle('active',view==='cast');
+  characterPivot.visible=view!=='cast';castPivot.visible=view==='cast';$('castLegend').hidden=view!=='cast';table.visible=view!=='cast';legA.visible=view!=='cast';legB.visible=view!=='cast';
+  $('viewBadge').textContent=view==='game'?'GAME VIEW · CÁMARA REAL':view==='cast'?'CAST VIEW · 4 EMPLEADOS':'STUDIO VIEW';
   if(view==='game'){
     const theta=-1.05,phi=.92,radius=7.15,target=new THREE.Vector3(0,.50,.14);
     camera.fov=47;camera.position.set(target.x+radius*Math.sin(phi)*Math.cos(theta),target.y+radius*Math.cos(phi),target.z+radius*Math.sin(phi)*Math.sin(theta));camera.lookAt(target);
     characterPivot.rotation.y=0;
+  }else if(view==='cast'){
+    camera.fov=36;camera.position.set(0,1.05,3.25);camera.lookAt(0,.43,0);castPivot.rotation.y=0;
   }else{
     camera.fov=36;
     if(assetId==='quaternius'){camera.position.set(2.8,1.35,3.35);camera.lookAt(0,.92,0)}
@@ -106,6 +112,23 @@ function updateTrait(key,value){
   try{setDNA(customizeCharacterDNA(dna,{[key]:value}),{message:`${CHARACTER_TRAITS[key].label} actualizado`})}
   catch(error){setStatus(error.message,'error')}
 }
+function disposeCast(){
+  for(const entry of castInstances){entry.instance?.mixer?.stopAllAction?.();entry.instance?.root?.removeFromParent?.()}
+  castInstances=[];castPivot.clear();$('castLegend').replaceChildren();
+}
+async function mountCast(){
+  const token=++mountToken;disposeCast();$('loadingState').hidden=false;$('loadingState').textContent='CARGANDO ELENCO…';
+  const activity=$('animationSelect').value||'idle',emotion=$('emotionSelect')?.value||'FELIZ';
+  for(let i=0;i<CHARACTER_CAST.length;i++){
+    const member=CHARACTER_CAST[i],castDNA=generateCharacterDNA(member.seed),presentation=presentationForPresetId(member.presentationId,activity,emotion);
+    const castInstance=await createKenneyInstance({dna:castDNA,presentation});
+    if(token!==mountToken){castInstance.mixer?.stopAllAction?.();castInstance.root?.removeFromParent?.();return}
+    castInstance.root.position.set((i-(CHARACTER_CAST.length-1)/2)*.58,0,0);castInstance.play(activity);castPivot.add(castInstance.root);
+    castInstances.push({member,dna:castDNA,instance:castInstance});
+    const tag=document.createElement('span');tag.textContent=member.label;const small=document.createElement('small');small.textContent=member.seed.replace('rpmx:','').replace(':v1','');tag.append(small);$('castLegend').append(tag);
+  }
+  $('loadingState').hidden=true;applyView();setStatus('Character Cast v1 · 4 identidades deterministas');
+}
 async function mountCharacter(){
   const token=++mountToken,provider=currentProvider(),activity=$('animationSelect').value||'idle';
   $('loadingState').hidden=false;$('loadingState').textContent='CARGANDO HUMANOIDE…';updateAssetMeta();
@@ -150,17 +173,19 @@ $('resetBtn').addEventListener('click',()=>{
 });
 $('studioViewBtn').addEventListener('click',()=>{view='studio';applyView()});
 $('gameViewBtn').addEventListener('click',()=>{view='game';applyView()});
+$('castViewBtn')?.addEventListener('click',async()=>{view='cast';assetId='kenney';$('assetSelect').value='kenney';updateAssetMeta();try{await mountCast()}catch(error){console.error(error);setStatus(error.message,'error')}});
 $('angleSelect')?.addEventListener('change',event=>{studioYaw=STUDIO_ANGLES[event.target.value]??STUDIO_ANGLES.threeQuarter;if(view!=='studio')view='studio';applyView();setStatus(`Vista ${event.target.options[event.target.selectedIndex]?.textContent||event.target.value}`)});
 $('assetSelect').addEventListener('change',async event=>{
-  assetId=event.target.value;history.replaceState(null,'',`${location.pathname}?asset=${encodeURIComponent(assetId)}&presentation=${encodeURIComponent(presentationId)}`);
+  assetId=event.target.value;if(view==='cast')view='studio';history.replaceState(null,'',`${location.pathname}?asset=${encodeURIComponent(assetId)}&presentation=${encodeURIComponent(presentationId)}`);
   try{await mountCharacter()}catch(error){console.error(error);$('loadingState').textContent='NO SE PUDO CARGAR EL HUMANOIDE';setStatus(error.message,'error')}
 });
 $('presentationSelect').addEventListener('change',event=>{
   presentationId=PRESENTATION_IDS.has(event.target.value)?event.target.value:'base';if(assetId==='quaternius'&&!['base','cook-v4'].includes(presentationId))presentationId='cook-v4';$('presentationSelect').value=presentationId;history.replaceState(null,'',`${location.pathname}?asset=${encodeURIComponent(assetId)}&presentation=${encodeURIComponent(presentationId)}`);
   try{currentProvider().present(instance,currentPresentation());updateAssetMeta();setStatus(`Presentación ${event.target.options[event.target.selectedIndex]?.textContent||presentationId} aplicada`)}catch(error){setStatus(error.message,'error')}
 });
-$('emotionSelect')?.addEventListener('change',event=>{try{currentProvider().present(instance,currentPresentation());setStatus(`Emoción ${event.target.value}`)}catch(error){setStatus(error.message,'error')}});
-$('animationSelect').addEventListener('change',event=>{
+$('emotionSelect')?.addEventListener('change',async event=>{try{if(view==='cast')await mountCast();else currentProvider().present(instance,currentPresentation());setStatus(`Emoción ${event.target.value}`)}catch(error){setStatus(error.message,'error')}});
+$('animationSelect').addEventListener('change',async event=>{
+  if(view==='cast'){try{await mountCast()}catch(error){setStatus(error.message,'error')}return}
   try{currentProvider().present(instance,currentPresentation())}catch{}
   const ok=instance?.play(event.target.value);setStatus(ok?`Animación ${event.target.value}`:`Animación no disponible` ,ok?'ok':'error');
 });
@@ -176,13 +201,14 @@ function resize(){
 function frame(now){
   requestAnimationFrame(frame);resize();
   const dt=Math.min(.05,Math.max(0,(now-lastFrame)/1000));lastFrame=now;
-  instance?.tick(dt);renderer.render(scene,camera);
+  instance?.tick(dt);for(const entry of castInstances)entry.instance?.tick(dt);renderer.render(scene,camera);
 }
 
 window.__rpmxCharacterLabDebug=()=>({
   version:2,assetId,presentationId,view,angle:$('angleSelect')?.value||null,
   activity:$('animationSelect')?.value||'idle',emotion:$('emotionSelect')?.value||null,dna:JSON.parse(JSON.stringify(dna)),
   visual:{presetId:instance?.root?.userData?.characterPresentationPresetId??null,outfitId:instance?.root?.userData?.characterOutfitId??null,propId:instance?.root?.userData?.characterPresentationProp??null,faceExpression:instance?.root?.userData?.characterFaceExpression??null,animation:instance?.animation??null},
+  cast:castInstances.map(entry=>({characterId:entry.member.characterId,roleId:entry.member.roleId,seed:entry.member.seed,presetId:entry.instance?.root?.userData?.characterPresentationPresetId??null,fingerprint:entry.instance?.root?.userData?.characterDNAFingerprint??null,faceVariant:entry.instance?.root?.userData?.characterFaceVariant??null})),
   camera:{fov:+camera.fov.toFixed(2),position:camera.position.toArray().map(v=>+v.toFixed(3))}
 });
 
