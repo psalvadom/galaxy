@@ -572,3 +572,17 @@ Checkpoint: `backups/20260908-192732-p0242-restaurant-identity`
 - Accepting an owner task switches the signal to `EN CAMINO / EN CURSO` in the same interaction frame and reuses the existing mint actor halo, target ring, arrow and dashed route.
 - Criticality remains secondary metadata/static emphasis; it does not replace the action color or create a separate permanent alarm state.
 - Discriminating five-pressure fixture and all existing Node smoke suites PASS. Server has no headless browser, so pixel-level desktop/mobile visual QA remains external/device-based.
+
+## P0.35.37.1 — Guest Exit Intervention v1 (2026-09-13)
+
+- Adds deterministic per-guest service walkout intent only while a seated table is still waiting for its order to be taken.
+- Uses a pure `guest-exit-intervention-engine.js` policy layer; no `Math.random()` runtime decisions.
+- A recoverable walkout is coral `#e74745` and pulses only while `REGRESAR A M#` is actionable.
+- Selection remains mint; selecting the guest exposes `REGRESAR A M# · TOCA M#`.
+- The guest walks toward the exit and hesitates at the exit approach until the recoverable window closes.
+- Clicking the original table changes the guest to `returning`; the existing navigation system physically returns them to the reserved seat.
+- Once committed, the pulse stops and the guest can no longer be recalled.
+- Paid departures remain non-actionable and show `✓ PAGÓ · SE RETIRA` without a warning halo.
+- V1 deliberately limits walkouts to pre-order service pressure. Cooking, eating, billing and payment are unchanged.
+- If a walkout completes, only the departing cover is lost; remaining table members continue service and future workload derives from active members.
+- `guest-exit-intervention-smoke.mjs` protects deterministic profile, pressure trigger, phase scope, recoverable pulse, returning, committed and paid-exit contracts.
