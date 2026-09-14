@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+const app=fs.readFileSync(new URL('./app.js',import.meta.url),'utf8');
+const lobby=fs.readFileSync(new URL('./story-zero-lobby.js',import.meta.url),'utf8');
+assert(lobby.includes("handlers.onSelectSetup"));
+assert(app.includes("onSelectSetup:storyId=>{storyZeroSelectedStoryId=storyId"));
+assert(app.includes("setTopbarStat(0,'Capital'"));
+assert(app.includes("setTopbarStat(1,'Gastado'"));
+assert(app.includes("setTopbarStat(2,'Disponible'"));
+assert(app.includes("setTopbarStat(3,'Estado','Configuración')"));
+assert(app.includes("setTopbarStat(0,'Patrimonio'"));
+assert(app.includes("portfolioPointsBalance(storyZeroPortfolio)"));
+assert(app.includes("if(!chosen||!Number.isFinite(lat)||!Number.isFinite(lng)){restaurant.visible=false"));
+assert(app.includes("target=selected?.name?String(selected.name).trim().toUpperCase():'MI RESTAURANTE'"));
+assert(!app.includes("updateMoneyUI();ui.risk.textContent=risk<35"));
+console.log('story-zero-context-authority-smoke PASS',JSON.stringify({selectedStoryAuthority:true,setupHud:true,portfolioHud:true,markerIsolation:true}));
