@@ -2,7 +2,7 @@ import * as THREE from './vendor/three.module.js';
 import {CHARACTER_FEATURE_KEY,CHARACTER_TARGET_KEY,CHARACTER_TRAITS,customizeCharacterDNA,generateCharacterDNA} from './character-contracts.js';
 import {applyHumanoidDNA as applyKenneyDNA,applyHumanoidPresentation as applyKenneyPresentation,createHumanoidInstance as createKenneyInstance} from './character-asset-pipeline.js';
 import {applyQuaterniusCookDNA,applyQuaterniusCookPresentation,createQuaterniusCookCapableInstance} from './character-outfit-quaternius.js';
-import {loadCharacterLabState,randomizeCharacterDNA,saveActiveCharacterDNA,saveCharacterLabState} from './character-system.js';
+import {loadCharacterLabState,randomizeCharacterDNA,saveActiveCharacterDNA,saveActiveCharacterVisualProvider,saveCharacterLabState} from './character-system.js';
 
 const $=id=>document.getElementById(id);
 const canvas=$('characterCanvas'),controls=$('traitControls'),status=$('labStatus');
@@ -25,7 +25,7 @@ table.position.set(-1.35,.76,.6);stage.add(table);
 const legA=new THREE.Mesh(new THREE.BoxGeometry(.09,.72,.09),new THREE.MeshStandardMaterial({color:0x415153,roughness:.95}));
 const legB=legA.clone();legA.position.set(-1.85,.38,.6);legB.position.set(-.85,.38,.6);stage.add(legA,legB);
 const assetProviders=Object.freeze({
-  quaternius:{label:'QUATERNIUS MODULAR',badge:'QUATERNIUS · CC0',create:createQuaterniusCookCapableInstance,apply:applyQuaterniusCookDNA,present:applyQuaterniusCookPresentation,runtimeReady:false},
+  quaternius:{label:'QUATERNIUS MODULAR',badge:'QUATERNIUS · CC0',create:createQuaterniusCookCapableInstance,apply:applyQuaterniusCookDNA,present:applyQuaterniusCookPresentation,runtimeReady:true},
   kenney:{label:'KENNEY MINI',badge:'KENNEY · CC0',create:createKenneyInstance,apply:applyKenneyDNA,present:applyKenneyPresentation,runtimeReady:true}
 });
 const requestedAsset=new URLSearchParams(location.search).get('asset');
@@ -132,7 +132,7 @@ $('loadBtn').addEventListener('click',()=>{
   catch(error){setStatus(error.message,'error')}
 });
 $('activeBtn').addEventListener('click',()=>{
-  try{if(!currentProvider().runtimeReady)return setStatus('Quaternius sigue en A/B aislado; no se promueve al juego todavía','error');saveActiveCharacterDNA(localStorage,dna);localStorage.setItem(CHARACTER_FEATURE_KEY,'true');localStorage.setItem(CHARACTER_TARGET_KEY,'cook');setStatus('Kenney activo para COCINERO · abre o recarga el juego')}
+  try{if(!currentProvider().runtimeReady)return setStatus('Provider todavía no disponible en runtime','error');saveActiveCharacterDNA(localStorage,dna);saveActiveCharacterVisualProvider(localStorage,assetId);localStorage.setItem(CHARACTER_FEATURE_KEY,'true');localStorage.setItem(CHARACTER_TARGET_KEY,'cook');setStatus(`${currentProvider().label} activo para COCINERO · abre o recarga el juego`)}
   catch(error){setStatus(error.message,'error')}
 });
 $('primitiveBtn').addEventListener('click',()=>{

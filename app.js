@@ -13,7 +13,7 @@ import {OPERATIONAL_TASK_ENGINE_VERSION,deriveOperationalActionStates,deriveKdsQ
 import {SEAT_TOPOLOGY_VERSION,deriveSeatTopology,assignPartyToSeatUnit} from './seat-topology-engine.js?v=1';
 import {PARTY_WORKLOAD_VERSION,derivePartyWorkload} from './party-workload-engine.js?v=1';
 import {PARTY_PRESENTATION_VERSION,partyBadge,tablePartySuffix,kdsPartyPresentation} from './party-presentation-engine.js?v=1';
-import {characterRuntimeDiagnostics,mountExperimentalCharacter,tickCharacterVisualRuntime,updateExperimentalCharacter} from './character-runtime.js?v=1';
+import {characterRuntimeDiagnostics,mountExperimentalCharacter,tickCharacterVisualRuntime,updateExperimentalCharacter} from './character-runtime.js?v=2';
 
 const canvas=document.querySelector('#world');
 const mobileRenderHint=window.matchMedia('(max-width:760px)').matches;

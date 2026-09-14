@@ -4,10 +4,20 @@ import {
   resolveCharacterVisualMode
 } from './character-contracts.js';
 import {createCharacterPresentation} from './character-visual-adapter.js';
-import {loadActiveCharacterDNA} from './character-system.js';
+import {
+  CHARACTER_DEFAULT_PROVIDER,
+  loadActiveCharacterDNA,
+  loadActiveCharacterVisualProvider,
+  normalizeCharacterVisualProvider
+} from './character-system.js';
 import {humanoidCharacterVisualAdapter} from './character-asset-pipeline.js';
+import {quaterniusCookCharacterVisualAdapter} from './character-outfit-quaternius.js';
 
 const activeMounts=new Set();
+const defaultAdapters=Object.freeze({
+  kenney:humanoidCharacterVisualAdapter,
+  quaternius:quaterniusCookCharacterVisualAdapter
+});
 function primitiveNodes(actorRoot){
   const nodes=actorRoot?.userData?.primitiveVisualNodes;
   return Array.isArray(nodes)?nodes.filter(Boolean):[];
@@ -15,9 +25,19 @@ function primitiveNodes(actorRoot){
 function setPrimitiveVisible(actorRoot,visible){
   for(const node of primitiveNodes(actorRoot))node.visible=!!visible;
 }
-function primitiveState(input,reason=null,error=null){
+function primitiveState(input,reason=null,error=null,meta={}){
   setPrimitiveVisible(input.actorRoot,true);
-  return {mode:'primitive',characterId:String(input.characterId),actorRoot:input.actorRoot,reason,error,adapter:null,handle:null,presentation:input.presentation};
+  return {
+    mode:'primitive',
+    characterId:String(input.characterId),
+    actorRoot:input.actorRoot,
+    reason,error,
+    adapter:null,handle:null,
+    presentation:input.presentation,
+    providerRequested:meta.providerRequested??null,
+    providerResolved:meta.providerResolved??null,
+    fallbackFrom:meta.fallbackFrom??null
+  };
 }
 function readStorage(storage,key){
   try{return storage?.getItem?.(key)??null}catch{return null}
@@ -26,35 +46,67 @@ function resolveDNA(storage,provided){
   if(provided)return provided;
   try{return loadActiveCharacterDNA(storage)}catch{return null}
 }
+function resolveProvider(storage,provided){
+  if(provided!=null)return normalizeCharacterVisualProvider(provided);
+  try{return loadActiveCharacterVisualProvider(storage)}catch{return CHARACTER_DEFAULT_PROVIDER}
+}
+function adapterCandidates({provider,adapter,adapters}){
+  if(adapter===null)return [];
+  if(adapter!==undefined)return [{provider:adapter.providerId||'explicit',adapter}];
+  const registry=adapters||defaultAdapters;
+  const primary=registry[provider]||registry[CHARACTER_DEFAULT_PROVIDER]||null;
+  const candidates=[];
+  if(primary)candidates.push({provider:provider in registry?provider:CHARACTER_DEFAULT_PROVIDER,adapter:primary});
+  if(provider!=='kenney'&&registry.kenney&&registry.kenney!==primary)candidates.push({provider:'kenney',adapter:registry.kenney});
+  return candidates;
+}
+
 export async function mountExperimentalCharacter({
   actorRoot,characterId,dna=null,presentation=null,storage=globalThis.localStorage,
-  adapter=humanoidCharacterVisualAdapter
+  provider=null,adapter=undefined,adapters=null
 }={}){
   const normalizedPresentation=createCharacterPresentation(presentation||{});
   const input={actorRoot,characterId:String(characterId??''),presentation:normalizedPresentation};
   const resolvedDNA=resolveDNA(storage,dna);
+  const providerRequested=resolveProvider(storage,provider);
+  const candidates=adapterCandidates({provider:providerRequested,adapter,adapters});
   const visualMode=resolveCharacterVisualMode({
     featureEnabled:readStorage(storage,CHARACTER_FEATURE_KEY),
     targetCharacterId:readStorage(storage,CHARACTER_TARGET_KEY),
     characterId:input.characterId,
-    humanoidAvailable:!!resolvedDNA&&!!adapter
+    humanoidAvailable:!!resolvedDNA&&candidates.length>0
   });
-  if(visualMode!=='humanoid')return primitiveState(input,'feature-off-or-not-targeted');
-  try{
-    const handle=await adapter.mount({...input,dna:resolvedDNA});
-    setPrimitiveVisible(actorRoot,false);
-    const state={mode:'humanoid',characterId:input.characterId,actorRoot,adapter,handle,dna:resolvedDNA,presentation:normalizedPresentation,reason:null,error:null};
-    activeMounts.add(state);return state;
-  }catch(error){
-    return primitiveState(input,'humanoid-mount-failed',error);
+  if(visualMode!=='humanoid')return primitiveState(input,'feature-off-or-not-targeted',null,{providerRequested});
+  let firstError=null,fallbackFrom=null;
+  for(let i=0;i<candidates.length;i++){
+    const candidate=candidates[i];
+    try{
+      const handle=await candidate.adapter.mount({...input,dna:resolvedDNA});
+      setPrimitiveVisible(actorRoot,false);
+      const state={
+        mode:'humanoid',characterId:input.characterId,actorRoot,
+        adapter:candidate.adapter,handle,dna:resolvedDNA,presentation:normalizedPresentation,
+        providerRequested,providerResolved:candidate.provider,
+        fallbackFrom:i>0?fallbackFrom:null,reason:i>0?'provider-fallback':null,
+        error:firstError
+      };
+      activeMounts.add(state);return state;
+    }catch(error){
+      if(!firstError)firstError=error;
+      if(i===0)fallbackFrom=candidate.provider;
+    }
   }
+  return primitiveState(input,'humanoid-mount-failed',firstError,{
+    providerRequested,providerResolved:null,fallbackFrom
+  });
 }
 
 export function updateExperimentalCharacter(state,{dna=null,presentation=null}={}){
   if(!state||state.mode!=='humanoid'||!state.adapter||!state.handle)return state;
   const nextPresentation=presentation?createCharacterPresentation(presentation):null;
   state.adapter.update(state.handle,{dna,presentation:nextPresentation});
-  if(dna)state.dna=dna;if(nextPresentation)state.presentation=nextPresentation;
+  if(dna)state.dna=dna;
+  if(nextPresentation)state.presentation=nextPresentation;
   return state;
 }
 export function tickCharacterVisualRuntime(dt){
@@ -75,7 +127,13 @@ export function characterRuntimeDiagnostics(){
   return [...activeMounts].map(state=>({
     characterId:state.characterId,
     mode:state.mode,
+    providerRequested:state.providerRequested??null,
+    providerResolved:state.providerResolved??null,
+    fallbackFrom:state.fallbackFrom??null,
+    reason:state.reason??null,
     animation:state.handle?.instance?.animation??null,
+    outfitId:state.handle?.instance?.root?.userData?.characterOutfitId??null,
+    presentationRole:state.handle?.instance?.root?.userData?.characterPresentationRole??null,
     primitiveHidden:primitiveNodes(state.actorRoot).some(node=>node.visible===false),
     error:state.error?String(state.error.message||state.error):null
   }));
