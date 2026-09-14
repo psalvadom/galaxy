@@ -27,3 +27,12 @@ solvencia, catálogo de beneficios, préstamos, venta y UI de Historia II/III.
 - La primera carga puede migrar el save actual una sola vez y envolverlo como Historia I.
 - Cada escritura incrementa `revision`; un `expectedRevision` obsoleto falla en vez de pisar datos.
 - El Repository acepta un adapter de storage, por lo que localStorage puede sustituirse después sin cambiar dominio.
+## Historia I · configuración v1
+
+`config/story-zero.json` concentra capital, catálogo de setup, requisitos de apertura, PREP y obligaciones.
+Los montos son calibración provisional; cambiar balance no requiere cambiar el dominio.
+Historia I inicia como `setup`, con cascarón vacío y MXN propios del restaurante.
+La ubicación fallback del runtime no cuenta como selección: `setup.locationSelected` debe ser verdadero.
+Compras de setup pasan por el ledger MXN del restaurante; la UI no crea capacidades directamente.
+PREP está disponible sólo en `preopen`; durante `service` no es una acción válida.
+La apertura se deriva de requisitos data-driven y no de condicionales dispersos en UI.
