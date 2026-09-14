@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+const app=fs.readFileSync(new URL('./app.js',import.meta.url),'utf8');
+assert(app.includes("import {deriveStoryQuickScenario} from './story-zero-quick-snapshot.js?v=1'"));
+assert(app.includes('const scenario=deriveStoryQuickScenario(story,{fallbackSimulation:DEFAULT_DYNAMIC_SIMULATION});startQuickScenario(scenario)'));
+assert(!app.includes('ADAPTADOR QUICK PLAY PENDIENTE'));
+assert(app.includes("function storyLedger(kind,amount,reference='',meta={}){if(gameMode!=='career')return null"));
+const resetStart=app.indexOf('function resetQuickTurnState(){'),resetEnd=app.indexOf('function startQuickScenario',resetStart),reset=app.slice(resetStart,resetEnd);assert(reset.includes('normalizeQuickScenarioTables(currentScenario)'));assert(reset.includes('workers.waiter.hired=true;workers.cook.hired=true'));
+assert(app.includes("if(normalizeScenarioIdentity(scenario.identity).scenarioKind==='story'&&!scenarioWorldEntities.has(scenario.id))makeScenarioWorldEntity(scenario)"));
+console.log('story-zero-quick-integration-smoke PASS',JSON.stringify({adapter:true,readOnly:true,tableNormalization:true,baseStaff:true,worldMarker:true}));

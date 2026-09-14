@@ -70,3 +70,10 @@ Cancelar regresa al origen; confirmar lleva al cascarón del restaurante.
 - Activos comprados con capital patrocinado nacen `portfolioRecoveryEligible:false`; no pueden fabricar puntos al quebrar.
 - El cierre terminal se guarda directamente al StoryPortfolio y nunca vuelve a atravesar el sincronizador legacy.
 - `PREP` de Story Zero sólo es ejecutable en preapertura.
+
+## Quick snapshot adapter v1
+- Una historia terminal conserva un snapshot inmutable y puede derivarse a un escenario `quick_operation`.
+- El adaptador copia identidad, ubicación, layout y loadout; no entrega referencias mutables al `RestaurantStory`.
+- Operación Rápida sigue siendo read-only respecto al portfolio porque el ledger sólo acepta escrituras en `career`.
+- Al iniciar Quick se normalizan mesas y fixtures para no heredar estado visual de otro restaurante.
+- Mesero y cocinero base se restauran explícitamente antes del turno Quick.
