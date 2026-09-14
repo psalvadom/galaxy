@@ -22,6 +22,8 @@ export function validateCharacterPresentation(presentation={}){
   if(presentation.uniformId!==null&&presentation.uniformId!==undefined&&typeof presentation.uniformId!=='string')errors.push('presentation uniformId must be string or null');
   if(presentation.activity!==null&&presentation.activity!==undefined&&typeof presentation.activity!=='string')errors.push('presentation activity must be string or null');
   if(presentation.emotion!==null&&presentation.emotion!==undefined&&typeof presentation.emotion!=='string')errors.push('presentation emotion must be string or null');
+  if(presentation.emotionLevel!==null&&presentation.emotionLevel!==undefined&&(!Number.isFinite(Number(presentation.emotionLevel))||Number(presentation.emotionLevel)<1||Number(presentation.emotionLevel)>3))errors.push('presentation emotionLevel must be 1..3 or null');
+  if(presentation.propActivity!==null&&presentation.propActivity!==undefined&&typeof presentation.propActivity!=='string')errors.push('presentation propActivity must be string or null');
   return {ok:errors.length===0,errors};
 }
 
@@ -31,7 +33,9 @@ export function createCharacterPresentation(input={}){
     roleId:input.roleId==null?null:String(input.roleId),
     uniformId:input.uniformId==null?null:String(input.uniformId),
     activity:input.activity==null?null:String(input.activity),
-    emotion:input.emotion==null?null:String(input.emotion)
+    propActivity:input.propActivity==null?null:String(input.propActivity),
+    emotion:input.emotion==null?null:String(input.emotion),
+    emotionLevel:input.emotionLevel==null?null:Number(input.emotionLevel)
   };
   const check=validateCharacterPresentation(presentation);
   if(!check.ok)throw new Error(check.errors.join('; '));
