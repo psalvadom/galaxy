@@ -562,3 +562,13 @@ Checkpoint: `backups/20260908-192732-p0242-restaurant-identity`
 - Real RPM listings render as `FICHA RPM · ESCENARIO SIMULADO` with an explicit non-endorsement note. Community/fictitious/story labels are reserved by the same contract.
 - Story entry now explains the boundaries between real listings, community/fictitious scenarios and the private Story restaurant. The existing career runtime is explicitly labeled as a demo until Story Core persistence/economy lands.
 - Debug contracts: `window.__rpmxIdentityContract`, `window.__rpmxStoryIdentity`, `window.__rpmxEntryDebug()`.
+
+## P0.35.37 — Action-First Signal System v1 (2026-09-13)
+- `Operational Task Engine` remains the task authority; presentation is derived through the additive `action-signal-engine.js` layer.
+- Executable owner actions use RPM coral `#e74745`; accepted/in-progress intent remains mint; covered/blocked work is neutral and does not pulse.
+- Repeating attention animations are removed from owner actions. Only the current primary newly-available action gets a short transition burst.
+- Concrete labels are derived from real candidates (`TOMAR PEDIDO M#`, `SERVIR N · M#`, `LLEVAR CUENTA M#`, `COBRAR M#`, `LIMPIAR M#`, `LAVAR N`); aggregation appears only when multiple executable candidates exist.
+- Party seating is surfaced through the action-first task HUD as `SENTAR PARTY ×N` when a fitting table is actually available.
+- Accepting an owner task switches the signal to `EN CAMINO / EN CURSO` in the same interaction frame and reuses the existing mint actor halo, target ring, arrow and dashed route.
+- Criticality remains secondary metadata/static emphasis; it does not replace the action color or create a separate permanent alarm state.
+- Discriminating five-pressure fixture and all existing Node smoke suites PASS. Server has no headless browser, so pixel-level desktop/mobile visual QA remains external/device-based.

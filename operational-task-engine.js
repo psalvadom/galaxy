@@ -1,4 +1,4 @@
-export const OPERATIONAL_TASK_ENGINE_VERSION=2;
+export const OPERATIONAL_TASK_ENGINE_VERSION=3;
 
 const SERVICE_PENDING={needsOrder:'order',ready:'serve',needsBill:'bill',needsPayment:'payment'};
 const SERVICE_WORKING={takingOrder:'order',serving:'serve',gettingBill:'bill',processingPayment:'payment'};
@@ -19,8 +19,9 @@ export function deriveOperationalTasks(snapshot={}){
  tables.forEach((table,index)=>{
   const state=String(table?.state??''),id=tableId(table,index),taskAge=age(now,table?.taskSince);
   const pendingKind=SERVICE_PENDING[state],workingKind=SERVICE_WORKING[state];
-  if(pendingKind)tasks.push({id:`${id}:service:${pendingKind}`,group:'service',kind:pendingKind,tableIndex:index,status:'pending',age:taskAge,urgency:clamp(taskAge/12),label:`M${index+1} · ${SERVICE_LABEL[pendingKind]}`});
-  if(workingKind)tasks.push({id:`${id}:service:${workingKind}`,group:'service',kind:workingKind,tableIndex:index,status:'claimed',assignee:serviceAssignee(snapshot,workingKind,index),age:taskAge,urgency:clamp(taskAge/12),label:`M${index+1} · ${SERVICE_LABEL[workingKind]}`});
+  const serviceMeta={partyId:table?.partyId??null,partySize:Math.max(1,Number(table?.partySize)||1),serviceUnits:Math.max(1,Number(table?.serviceUnits)||1),serviceDelivered:Math.max(0,Number(table?.serviceDelivered)||0)};
+  if(pendingKind)tasks.push({id:`${id}:service:${pendingKind}`,group:'service',kind:pendingKind,tableIndex:index,status:'pending',age:taskAge,urgency:clamp(taskAge/12),label:`M${index+1} · ${SERVICE_LABEL[pendingKind]}`,...serviceMeta});
+  if(workingKind)tasks.push({id:`${id}:service:${workingKind}`,group:'service',kind:workingKind,tableIndex:index,status:'claimed',assignee:serviceAssignee(snapshot,workingKind,index),age:taskAge,urgency:clamp(taskAge/12),label:`M${index+1} · ${SERVICE_LABEL[workingKind]}`,...serviceMeta});
   if(state==='cooking')tasks.push({id:`${id}:kitchen`,group:'kitchen',kind:'cook',tableIndex:index,status:'active',assignee:'cook',age:taskAge,urgency:clamp(taskAge/14),remaining:Math.max(0,Number(table?.cookRemaining)||0),label:`M${index+1} · EN COCINA`,order:table?.order??null,partyId:table?.partyId??null,partySize:Math.max(1,Number(table?.partySize)||1),productionUnits:Math.max(1,Number(table?.productionUnits)||1),serviceUnits:Math.max(1,Number(table?.serviceUnits)||1),serviceDelivered:Math.max(0,Number(table?.serviceDelivered)||0)});
   if(state==='ready')tasks.push({id:`${id}:kds-ready`,group:'kds',kind:'ready',tableIndex:index,status:'pending',age:taskAge,urgency:clamp(.62+taskAge/18),label:`M${index+1} · LISTO`,order:table?.order??null,partyId:table?.partyId??null,partySize:Math.max(1,Number(table?.partySize)||1),productionUnits:Math.max(1,Number(table?.productionUnits)||1),serviceUnits:Math.max(1,Number(table?.serviceUnits)||1),serviceDelivered:Math.max(0,Number(table?.serviceDelivered)||0)});
   if(state==='dirty')tasks.push({id:`${id}:clean`,group:'clean',kind:'clean',tableIndex:index,status:'pending',age:taskAge,urgency:clamp(taskAge/12),label:`M${index+1} · LIMPIAR`});
