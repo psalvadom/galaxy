@@ -3,6 +3,7 @@ import {GLTFLoader} from './character-assets/vendor/loaders/GLTFLoader.js';
 import {clone as cloneSkeleton} from './character-assets/vendor/utils/SkeletonUtils.js';
 import {characterDNAFingerprint,validateCharacterDNA} from './character-contracts.js';
 import {CHARACTER_VISUAL_ADAPTER_VERSION,validateCharacterVisualMount} from './character-visual-adapter.js';
+import {resolveCharacterPresentationPreset} from './character-presentation-presets.js?v=1';
 
 export const HUMANOID_ASSET_ID='kenney-mini-character-male-a-v1';
 export const HUMANOID_MODEL_URL=new URL('./character-assets/third-party/kenney-mini/character-male-a.glb',import.meta.url).href;
@@ -90,15 +91,12 @@ function ensurePresentationOverlay(root){
     armLeftGroup:bind('arm-left','character-presentation-arm-left'),
     armRightGroup:bind('arm-right','character-presentation-arm-right'),
     legLeftGroup:bind('leg-left','character-presentation-leg-left'),
-    legRightGroup:bind('leg-right','character-presentation-leg-right')
+    legRightGroup:bind('leg-right','character-presentation-leg-right'),
+    propRightGroup:bind('arm-right','character-presentation-prop-right')
   };
   root.userData.characterPresentationOverlay=refs;return refs;
 }
 
-const COOK_V2_PALETTE=Object.freeze({
-  jacket:0xf0efe8,trim:0xd4d9d4,apron:0x234b53,apronAccent:0x9ccfbe,
-  trousers:0x27323a,shoe:0x171b20,button:0x2a4048
-});
 function presentationMaterial(color,roughness=.9){return new THREE.MeshStandardMaterial({color,roughness,metalness:0})}
 function addBox(group,size,pos,material,rotation=null){
   const mesh=new THREE.Mesh(new THREE.BoxGeometry(...size),material.clone());mesh.position.set(...pos);
@@ -110,10 +108,6 @@ function addCylinder(group,rTop,rBottom,height,pos,material,segments=10){
 function addSphere(group,radius,pos,material,sx=1,sy=1,sz=1){
   const mesh=new THREE.Mesh(new THREE.SphereGeometry(radius,10,7),material.clone());mesh.position.set(...pos);mesh.scale.set(sx,sy,sz);group.add(mesh);return mesh;
 }
-function addApron(group,material){
-  const shape=new THREE.Shape();shape.moveTo(-.095,.115);shape.lineTo(.095,.115);shape.lineTo(.125,-.105);shape.lineTo(-.125,-.105);shape.closePath();
-  const mesh=new THREE.Mesh(new THREE.ExtrudeGeometry(shape,{depth:.018,bevelEnabled:false}),material.clone());mesh.position.set(0,.015,-.132);group.add(mesh);return mesh;
-}
 function dominantBoneName(mesh,index){
   const skinIndex=mesh.geometry.attributes.skinIndex,skinWeight=mesh.geometry.attributes.skinWeight;
   let best=-1,boneIndex=0;
@@ -123,24 +117,24 @@ function dominantBoneName(mesh,index){
   }
   return mesh.skeleton.bones[boneIndex]?.name||'';
 }
-function ensureCookBodyPalette(root,refs){
+function ensurePresentationBodyPalette(root,refs){
   const body=root.getObjectByName('body-mesh');if(!body?.isSkinnedMesh)return null;
   if(!refs.bodyOriginalGeometry){refs.bodyOriginalGeometry=body.geometry;refs.bodyOriginalMaterial=body.material}
-  if(!refs.cookGeometry){
-    refs.cookGeometry=body.geometry.clone();
-    refs.cookGeometry.setAttribute('color',new THREE.Float32BufferAttribute(new Float32Array(body.geometry.attributes.position.count*3),3));
-    refs.cookMaterial=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.9,metalness:0});
+  if(!refs.presentationGeometry){
+    refs.presentationGeometry=body.geometry.clone();
+    refs.presentationGeometry.setAttribute('color',new THREE.Float32BufferAttribute(new Float32Array(body.geometry.attributes.position.count*3),3));
+    refs.presentationMaterial=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.9,metalness:0});
   }
-  body.geometry=refs.cookGeometry;body.material=refs.cookMaterial;return body;
+  body.geometry=refs.presentationGeometry;body.material=refs.presentationMaterial;return body;
 }
-function updateCookBodyPalette(root,skinColor){
-  const refs=ensurePresentationOverlay(root),body=ensureCookBodyPalette(root,refs);if(!body)return;
-  const source=refs.bodyOriginalGeometry,position=source.attributes.position,color=refs.cookGeometry.attributes.color;
-  const jacket=new THREE.Color(COOK_V2_PALETTE.jacket),trousers=new THREE.Color(COOK_V2_PALETTE.trousers),shoe=new THREE.Color(COOK_V2_PALETTE.shoe),skin=new THREE.Color(skinColor);
+function updatePresentationBodyPalette(root,preset,skinColor){
+  const refs=ensurePresentationOverlay(root),body=ensurePresentationBodyPalette(root,refs);if(!body||!preset?.palette)return;
+  const source=refs.bodyOriginalGeometry,position=source.attributes.position,color=refs.presentationGeometry.attributes.color,p=preset.palette;
+  const jacket=new THREE.Color(p.jacket),trousers=new THREE.Color(p.trousers),shoe=new THREE.Color(p.shoe),skin=new THREE.Color(skinColor);
   for(let i=0;i<position.count;i++){
     const bone=dominantBoneName(body,i),x=position.getX(i),y=position.getY(i);let c=skin;
     if(bone==='torso')c=jacket;
-    else if(bone==='arm-left'||bone==='arm-right')c=Math.abs(x)<.235?jacket:skin;
+    else if(bone==='arm-left'||bone==='arm-right')c=Math.abs(x)<.232?jacket:skin;
     else if(bone==='leg-left'||bone==='leg-right')c=y<.045?shoe:trousers;
     color.setXYZ(i,c.r,c.g,c.b);
   }
@@ -150,38 +144,55 @@ function restoreBaseBodyPalette(root){
   const refs=root.userData.characterPresentationOverlay,body=root.getObjectByName('body-mesh');
   if(body&&refs?.bodyOriginalGeometry){body.geometry=refs.bodyOriginalGeometry;body.material=refs.bodyOriginalMaterial}
 }
-function buildCookV2(refs){
-  const white=presentationMaterial(COOK_V2_PALETTE.jacket,.92),trim=presentationMaterial(COOK_V2_PALETTE.trim,.92),
-    apron=presentationMaterial(COOK_V2_PALETTE.apron,.9),accent=presentationMaterial(COOK_V2_PALETTE.apronAccent,.88),button=presentationMaterial(COOK_V2_PALETTE.button,.82);
+function buildCookV3(refs,preset){
+  const p=preset.palette,white=presentationMaterial(p.jacket,.93),trim=presentationMaterial(p.trim,.93),
+    apron=presentationMaterial(p.apron,.9),accent=presentationMaterial(p.apronAccent,.88),button=presentationMaterial(p.button,.84);
 
-  const brim=addCylinder(refs.headGroup,.142,.148,.048,[0,.342,0],white,14);brim.scale.z=.92;
-  for(const [x,z,s] of [[-.074,0,1],[0,-.006,1.08],[.074,0,1]])addSphere(refs.headGroup,.071,[x,.404,z],white,s,.95,.92);
-  addBox(refs.headGroup,[.20,.026,.018],[0,.333,-.115],trim);
+  const brim=addCylinder(refs.headGroup,.128,.134,.036,[0,.337,0],white,14);brim.scale.z=.9;
+  for(const [x,z,s] of [[-.062,0,1],[0,-.004,1.04],[.062,0,1]])addSphere(refs.headGroup,.061,[x,.389,z],white,s,.88,.92);
 
-  addBox(refs.torsoGroup,[.074,.025,.016],[-.038,.155,-.112],trim,[0,0,-.48]);
-  addBox(refs.torsoGroup,[.074,.025,.016],[.038,.155,-.112],trim,[0,0,.48]);
-  addBox(refs.torsoGroup,[.010,.155,.010],[0,.058,-.109],trim);
-  for(const y of [.105,.055,.005,-.045]){
-    addSphere(refs.torsoGroup,.009,[-.029,y,-.116],button,.8,.8,.58);
-    addSphere(refs.torsoGroup,.009,[.029,y,-.116],button,.8,.8,.58);
+  addBox(refs.torsoGroup,[.065,.020,.012],[-.034,.151,.111],trim,[0,0,-.45]);
+  addBox(refs.torsoGroup,[.065,.020,.012],[.034,.151,.111],trim,[0,0,.45]);
+  for(const y of [.096,.050,.004,-.042]){
+    addSphere(refs.torsoGroup,.0075,[-.027,y,.119],button,.82,.82,.55);
+    addSphere(refs.torsoGroup,.0075,[.027,y,.119],button,.82,.82,.55);
   }
-  addApron(refs.torsoGroup,apron);
-  addBox(refs.torsoGroup,[.255,.025,.024],[0,-.081,-.12],accent);
-  addBox(refs.torsoGroup,[.105,.010,.015],[0,-.018,-.151],accent);
-  addBox(refs.torsoGroup,[.095,.052,.014],[0,-.058,-.153],apron);
 
-  for(const armGroup of [refs.armLeftGroup,refs.armRightGroup])addCylinder(armGroup,.062,.058,.022,[0,-.105,0],trim,9);
+  addBox(refs.torsoGroup,[.145,.090,.008],[0,.050,.137],apron);
+  addBox(refs.torsoGroup,[.238,.015,.010],[0,-.002,.134],accent);
+  addBox(refs.torsoGroup,[.218,.108,.008],[0,-.066,.136],apron);
+  addBox(refs.torsoGroup,[.082,.038,.006],[0,-.055,.142],accent);
+  for(const armGroup of [refs.armLeftGroup,refs.armRightGroup])addCylinder(armGroup,.057,.055,.014,[0,-.105,0],trim,9);
 }
-
+function buildActivityProp(refs,preset,activity){
+  disposeOwnedGroup(refs.propRightGroup);
+  const prop=preset?.activityProps?.[activity]||null;
+  refs.propRightGroup.userData.presentationProp=prop;
+  if(prop!=='spatula')return;
+  const handle=presentationMaterial(preset.palette.propHandle,.82),metal=presentationMaterial(preset.palette.prop,.62);
+  addBox(refs.propRightGroup,[.145,.014,.014],[-.345,0,-.012],handle,[0,0,.03]);
+  const blade=addBox(refs.propRightGroup,[.070,.082,.010],[-.445,0,-.012],metal);blade.rotation.x=.08;
+}
 function applyCharacterPresentation(root,presentation={}){
-  const refs=ensurePresentationOverlay(root),role=String(presentation?.roleId||'').toLowerCase();
-  if(root.userData.characterPresentationRole===(role||null))return;
-  for(const [key,group] of Object.entries(refs))if(key.endsWith('Group'))disposeOwnedGroup(group);
-  root.userData.characterPresentationRole=role||null;root.userData.characterPresentationUniform=null;root.userData.characterOutfitId=null;
-  const dnaHair=root.getObjectByName('character-dna-hair');if(dnaHair)dnaHair.visible=role!=='cook';
-  if(role!=='cook'){restoreBaseBodyPalette(root);return}
-  buildCookV2(refs);updateCookBodyPalette(root,root.userData.characterLastSkin||'#f0c6a4');
-  root.userData.characterPresentationUniform='cook-v2';root.userData.characterOutfitId='kenney-cook-v2';
+  const refs=ensurePresentationOverlay(root),preset=resolveCharacterPresentationPreset(presentation),activity=String(presentation?.activity||'idle').toLowerCase();
+  const presetChanged=root.userData.characterPresentationPresetId!==preset.id;
+  if(presetChanged){
+    for(const [key,group] of Object.entries(refs))if(key.endsWith('Group'))disposeOwnedGroup(group);
+    restoreBaseBodyPalette(root);
+    const dnaHair=root.getObjectByName('character-dna-hair');if(dnaHair)dnaHair.visible=preset.id==='base';
+    if(preset.id==='cook-v3'){
+      buildCookV3(refs,preset);updatePresentationBodyPalette(root,preset,root.userData.characterLastSkin||'#f0c6a4');
+      root.userData.characterPresentationRole='cook';root.userData.characterPresentationUniform='cook-v3';root.userData.characterOutfitId='kenney-cook-v3';
+    }else{
+      root.userData.characterPresentationRole=null;root.userData.characterPresentationUniform=null;root.userData.characterOutfitId=null;
+    }
+    root.userData.characterPresentationPresetId=preset.id;
+    root.userData.characterAnimationBlend=preset.animationBlend||.14;
+  }
+  if(presetChanged||root.userData.characterPresentationActivity!==activity){
+    buildActivityProp(refs,preset,activity);root.userData.characterPresentationActivity=activity;
+  }
+  root.userData.characterPresentationProp=refs.propRightGroup.userData.presentationProp||null;
 }
 
 function applyDNAProportions(root,dna){
@@ -198,7 +209,7 @@ function applyDNAProportions(root,dna){
   if(head)head.scale.setScalar(t.head);
   applyDNAAppearance(root,t);
   root.userData.characterLastSkin=t.skin;
-  if(root.userData.characterPresentationRole==='cook')updateCookBodyPalette(root,t.skin);
+  if(root.userData.characterPresentationPresetId==='cook-v3')updatePresentationBodyPalette(root,resolveCharacterPresentationPreset({roleId:'cook',uniformId:'cook-v3'}),t.skin);
   root.userData.characterDNAFingerprint=characterDNAFingerprint(dna);
   root.userData.characterDNATraitsApplied=[...HUMANOID_SUPPORTED_TRAITS];
 }
@@ -223,8 +234,9 @@ export async function createHumanoidInstance({dna,presentation=null}={}){
     if(!clip||currentAlias===alias)return !!clip;
     const next=mixer.clipAction(clip);
     next.reset().play();
-    if(currentAction&&currentAction!==next)currentAction.fadeOut(.12);
-    next.fadeIn(.12);
+    const blend=Math.max(.05,Number(root.userData.characterAnimationBlend)||.14);
+    if(currentAction&&currentAction!==next)currentAction.fadeOut(blend);
+    next.fadeIn(blend);
     currentAction=next;currentAlias=alias;
     return true;
   };
