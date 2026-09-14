@@ -10,7 +10,7 @@ import {
   loadActiveCharacterVisualProvider,
   normalizeCharacterVisualProvider
 } from './character-system.js?v=2';
-import {humanoidCharacterVisualAdapter} from './character-asset-pipeline.js?v=7';
+import {humanoidCharacterVisualAdapter} from './character-asset-pipeline.js?v=8';
 import {characterIsTargeted} from './character-targeting.js?v=1';
 import {quaterniusCookCharacterVisualAdapter} from './character-outfit-quaternius.js';
 
@@ -141,6 +141,7 @@ export function characterRuntimeDiagnostics(){
     propId:state.handle?.instance?.root?.userData?.characterPresentationProp??null,
     activity:state.handle?.instance?.root?.userData?.characterPresentationActivity??null,
     propActivity:state.handle?.instance?.root?.userData?.characterPresentationPropActivity??null,
+    carryPose:state.handle?.instance?.root?.userData?.characterPresentationCarryPose??null,
     faceExpression:state.handle?.instance?.root?.userData?.characterFaceExpression??null,
     emotionLevel:state.handle?.instance?.root?.userData?.characterEmotionLevel??null,
     emotionPose:state.handle?.instance?.root?.userData?.characterEmotionPose??null,
