@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+const app=fs.readFileSync(new URL('./app.js',import.meta.url),'utf8');
+assert(app.includes("firstDay=!prev"),'day 1 preopen must not require previous history');
+assert(app.includes("dayBriefTitle.textContent=firstDay?'PRIMERA APERTURA':'FOCO DE HOY'"));
+assert(app.includes("briefYesterday.textContent=firstDay?'AÚN SIN HISTORIAL'"));
+assert(app.includes("briefGoal.textContent=firstDay?'ABRE Y ATIENDE'"));
+assert(app.includes("persistStoryAuthority('day-opened')"),'opening state must persist immediately');
+assert(app.includes("openDayBtn.addEventListener('click',openPreparedDay)"),'open day action must remain wired');
+console.log('story-zero-day1-open-smoke PASS',JSON.stringify({firstDayPreopen:true,openAction:true,persistedOpen:true}));
