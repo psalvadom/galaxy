@@ -39,7 +39,7 @@ const BUSSER_V1=freezePreset({
 
 const DISHWASHER_V1=freezePreset({
   id:'dishwasher-v1',roleId:'dishwasher',uniformId:'dishwasher-v1',outfitId:'kenney-dishwasher-v1',label:'Lavaplatos v1',
-  palette:Object.freeze({top:0x6f9ea4,trim:0xd3e1df,apron:0x23464d,accent:0x73c5b3,trousers:0x28343a,shoe:0x151b1f,button:0xcbd7d5,glove:0xe6c447,prop:0xaabfc0,propHandle:0x4c6e63}),
+  palette:Object.freeze({top:0x6f9ea4,trim:0xd3e1df,apron:0x23464d,accent:0x73c5b3,trousers:0x28343a,shoe:0x151b1f,button:0xcbd7d5,glove:0xc4a84a,prop:0xaabfc0,propHandle:0x4c6e63}),
   bodyZones:Object.freeze({torso:'top',upperArm:'top',forearm:'glove',legs:'trousers',feet:'shoe'}),
   attachments:Object.freeze(['waterApron']),
   activityProps:Object.freeze({interact:'dishBrush'})
@@ -74,7 +74,7 @@ export function validateCharacterPresentationPreset(preset){
   return {ok:errors.length===0,errors};
 }
 
-export function presentationForPresetId(id,activity='idle',emotion=null){
+export function presentationForPresetId(id,activity='idle',emotion=null,emotionLevel=null){
   const preset=CHARACTER_PRESENTATION_PRESETS[String(id||'').toLowerCase()]||BASE;
-  return {roleId:preset.roleId,uniformId:preset.uniformId,activity,emotion};
+  return {roleId:preset.roleId,uniformId:preset.uniformId,activity,emotion,emotionLevel};
 }

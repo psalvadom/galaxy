@@ -3,7 +3,8 @@ import {GLTFLoader} from './character-assets/vendor/loaders/GLTFLoader.js';
 import {clone as cloneSkeleton} from './character-assets/vendor/utils/SkeletonUtils.js';
 import {characterDNAFingerprint,validateCharacterDNA} from './character-contracts.js';
 import {CHARACTER_VISUAL_ADAPTER_VERSION,validateCharacterVisualMount} from './character-visual-adapter.js';
-import {resolveCharacterPresentationPreset} from './character-presentation-presets.js?v=2';
+import {resolveCharacterPresentationPreset} from './character-presentation-presets.js?v=3';
+import {characterEmotionPose,normalizeCharacterEmotion} from './character-emotion.js?v=1';
 
 export const HUMANOID_ASSET_ID='kenney-mini-character-male-a-v1';
 export const HUMANOID_MODEL_URL=new URL('./character-assets/third-party/kenney-mini/character-male-a.glb',import.meta.url).href;
@@ -78,29 +79,32 @@ function faceVariantForKey(key){
   const unit=n=>(((h>>>n)&255)/255)-.5;
   return Object.freeze({eyeSpacing:.052+unit(0)*.010,eyeScale:1+unit(8)*.14,eyeY:.192+unit(16)*.010,browY:.226+unit(4)*.010,noseScale:1+unit(12)*.18,mouthScale:1+unit(20)*.18});
 }
-function rebuildFaceFeatures(root,refs,skinColor,hairColor,emotion='NEUTRAL',variant=root.userData.characterFaceVariant){
+function rebuildFaceFeatures(root,refs,skinColor,hairColor,emotion='NEUTRAL',emotionLevel=null,variant=root.userData.characterFaceVariant){
   if(!refs?.features)return;
   disposeOwnedGroup(refs.features);
-  const mood=String(emotion||'NEUTRAL').toUpperCase();
+  const state=normalizeCharacterEmotion(emotion,emotionLevel),mood=state.id,intensity=state.intensity;
   const eyeMat=new THREE.MeshStandardMaterial({color:0x172126,roughness:.82});
-  const browMat=new THREE.MeshStandardMaterial({color:hairColor||0x3a281d,roughness:.88});
+  const browColor=new THREE.Color(hairColor||0x3a281d).lerp(new THREE.Color(0x241a18),.45);
+  const browMat=new THREE.MeshStandardMaterial({color:browColor,roughness:.88});
   const skinShade=new THREE.Color(skinColor||'#f0c6a4');skinShade.offsetHSL(0,0,-.07);
   const noseMat=new THREE.MeshStandardMaterial({color:skinShade,roughness:.94});
   const mouthMat=new THREE.MeshStandardMaterial({color:0x6a3b37,roughness:.9});
   const v=variant||faceVariantForKey('character');
+  const eyeEmotionScale=mood==='FELIZ'?1+.055*intensity:mood==='MOLESTO'?1-.045*intensity:1;
   for(const x of [-v.eyeSpacing,v.eyeSpacing]){
-    const eye=new THREE.Mesh(new THREE.SphereGeometry(.014,8,6),eyeMat.clone());eye.position.set(x,v.eyeY,.143);eye.scale.set(.82*v.eyeScale,v.eyeScale,.38);refs.features.add(eye);
+    const eye=new THREE.Mesh(new THREE.SphereGeometry(.014,8,6),eyeMat.clone());eye.position.set(x,v.eyeY,.143);eye.scale.set(.82*v.eyeScale*eyeEmotionScale,v.eyeScale*eyeEmotionScale,.38);refs.features.add(eye);
   }
-  const browTilt=mood==='MOLESTO'?-.16:0;
+  const browTilt=mood==='FELIZ'?.045*intensity:mood==='MOLESTO'?-.19*intensity:0;
+  const browLift=mood==='FELIZ'?.004*intensity:mood==='MOLESTO'?-.002*intensity:0;
   for(const [x,sign] of [[-v.eyeSpacing,1],[v.eyeSpacing,-1]]){
-    const brow=new THREE.Mesh(new THREE.BoxGeometry(.038*v.eyeScale,.006,.006),browMat.clone());brow.position.set(x,v.browY,.145);brow.rotation.z=browTilt*sign;refs.features.add(brow);
+    const brow=new THREE.Mesh(new THREE.BoxGeometry(.038*v.eyeScale,.006,.006),browMat.clone());brow.position.set(x,v.browY+browLift,.145);brow.rotation.z=browTilt*sign;refs.features.add(brow);
   }
   const nose=new THREE.Mesh(new THREE.SphereGeometry(.010,7,5),noseMat);nose.position.set(0,.157,.151);nose.scale.set(v.noseScale,v.noseScale,.55*v.noseScale);refs.features.add(nose);
-  const mouthY=.112,mouthTilt=mood==='FELIZ'?-.11:mood==='MOLESTO'?.11:0;
+  const mouthTilt=mood==='FELIZ'?-.17*intensity:mood==='MOLESTO'?.145*intensity:0,mouthY=.112+(mood==='FELIZ'?.003*intensity:mood==='MOLESTO'?-.002*intensity:0);
   for(const [x,sign] of [[-.018,1],[.018,-1]]){
     const lip=new THREE.Mesh(new THREE.BoxGeometry(.037*v.mouthScale,.006,.005),mouthMat.clone());lip.position.set(x*v.mouthScale,mouthY,.146);lip.rotation.z=mouthTilt*sign;refs.features.add(lip);
   }
-  root.userData.characterFaceExpression=mood;
+  root.userData.characterFaceExpression=mood;root.userData.characterEmotionLevel=state.level;root.userData.characterEmotionIntensity=state.intensity;
 }
 
 function applyDNAAppearance(root,traits,fingerprint){
@@ -110,7 +114,7 @@ function applyDNAAppearance(root,traits,fingerprint){
   rebuildHair(refs,traits.hairStyle,traits.hairColor);
   root.userData.characterLastHairColor=traits.hairColor;
   root.userData.characterFaceVariant=faceVariantForKey(fingerprint);
-  rebuildFaceFeatures(root,refs,traits.skin,traits.hairColor,root.userData.characterPresentationEmotion||'NEUTRAL',root.userData.characterFaceVariant);
+  rebuildFaceFeatures(root,refs,traits.skin,traits.hairColor,root.userData.characterPresentationEmotion||'NEUTRAL',root.userData.characterPresentationEmotionLevel,root.userData.characterFaceVariant);
 }
 
 function ensurePresentationOverlay(root){
@@ -271,12 +275,24 @@ function applyCharacterPresentation(root,presentation={}){
   if(presetChanged||root.userData.characterPresentationActivity!==activity){
     buildActivityProp(refs,preset,activity);root.userData.characterPresentationActivity=activity;
   }
-  if(root.userData.characterPresentationEmotion!==emotion){
-    root.userData.characterPresentationEmotion=emotion;
+  const emotionState=normalizeCharacterEmotion(emotion,presentation?.emotionLevel);
+  if(root.userData.characterPresentationEmotion!==emotionState.id||root.userData.characterPresentationEmotionLevel!==emotionState.level){
+    root.userData.characterPresentationEmotion=emotionState.id;root.userData.characterPresentationEmotionLevel=emotionState.level;
     const dnaRefs=root.userData.characterDNAAppearance;
-    if(dnaRefs)rebuildFaceFeatures(root,dnaRefs,root.userData.characterLastSkin||'#f0c6a4',root.userData.characterLastHairColor||'#3a281d',emotion);
+    if(dnaRefs)rebuildFaceFeatures(root,dnaRefs,root.userData.characterLastSkin||'#f0c6a4',root.userData.characterLastHairColor||'#3a281d',emotionState.id,emotionState.level);
   }
+  root.userData.characterEmotionPose=characterEmotionPose(emotionState.id,emotionState.level,activity);
   root.userData.characterPresentationProp=refs.propRightGroup.userData.presentationProp||null;
+}
+
+const EMOTION_X_AXIS=new THREE.Vector3(1,0,0),EMOTION_Z_AXIS=new THREE.Vector3(0,0,1),EMOTION_Q=new THREE.Quaternion();
+function applyEmotionBodyLanguage(root){
+  const pose=root.userData.characterEmotionPose;if(!pose)return;
+  const torso=boneByName(root,'torso'),head=boneByName(root,'head'),left=boneByName(root,'arm-left'),right=boneByName(root,'arm-right');
+  if(torso&&Math.abs(pose.torsoX)>.0001){EMOTION_Q.setFromAxisAngle(EMOTION_X_AXIS,pose.torsoX);torso.quaternion.multiply(EMOTION_Q)}
+  if(head&&Math.abs(pose.headX)>.0001){EMOTION_Q.setFromAxisAngle(EMOTION_X_AXIS,pose.headX);head.quaternion.multiply(EMOTION_Q)}
+  if(left&&Math.abs(pose.armOpen)>.0001){EMOTION_Q.setFromAxisAngle(EMOTION_Z_AXIS,-pose.armOpen);left.quaternion.multiply(EMOTION_Q)}
+  if(right&&Math.abs(pose.armOpen)>.0001){EMOTION_Q.setFromAxisAngle(EMOTION_Z_AXIS,pose.armOpen);right.quaternion.multiply(EMOTION_Q)}
 }
 
 function applyDNAProportions(root,dna){
@@ -326,7 +342,7 @@ export async function createHumanoidInstance({dna,presentation=null}={}){
     return true;
   };
   play('idle');
-  return {root,mixer,clips,play,tick:dt=>mixer.update(Math.max(0,Number(dt)||0)),get animation(){return currentAlias}};
+  return {root,mixer,clips,play,tick:dt=>{mixer.update(Math.max(0,Number(dt)||0));applyEmotionBodyLanguage(root)},get animation(){return currentAlias}};
 }
 
 export function applyHumanoidDNA(instance,dna){

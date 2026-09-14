@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';
+import {CHARACTER_EMOTION_PRESENTATION_VERSION,characterEmotionPose,normalizeCharacterEmotion} from './character-emotion.js';
+assert.equal(CHARACTER_EMOTION_PRESENTATION_VERSION,1);
+const happy=normalizeCharacterEmotion('FELIZ',3),neutral=normalizeCharacterEmotion('NEUTRAL',2),angry=normalizeCharacterEmotion('MOLESTO',1);
+assert.deepEqual([happy.id,neutral.id,angry.id],['FELIZ','NEUTRAL','MOLESTO']);
+assert.ok(happy.intensity>neutral.intensity);assert.ok(angry.intensity>neutral.intensity);
+const happyPose=characterEmotionPose('FELIZ',3,'idle'),angryPose=characterEmotionPose('MOLESTO',1,'idle');
+assert.ok(happyPose.torsoX<0);assert.ok(angryPose.torsoX>0);assert.ok(happyPose.armOpen>0);assert.ok(angryPose.armOpen<0);
+assert.ok(Math.abs(characterEmotionPose('MOLESTO',1,'walk').torsoX)<Math.abs(angryPose.torsoX));
+console.log(JSON.stringify({ok:true,version:1,happy,neutral,angry,happyPose,angryPose}));
