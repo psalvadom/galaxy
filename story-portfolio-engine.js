@@ -57,7 +57,7 @@ export function addStoryMilestone(story,{id,label='',recoveryPoints=0}={}){
 
 export function estimateStoryRecoveryPoints(story,{assetRecoveryRate=.35}={}){
  validateRestaurantStory(story);const rate=Math.max(0,Math.min(1,Number(assetRecoveryRate)||0));
- const assets=(story.storyState?.assets??[]).reduce((sum,a)=>sum+Math.floor(int(a.quantity||1)*int(a.meta?.portfolioRecoveryPoints)*rate),0);
+ const assets=(story.storyState?.assets??[]).reduce((sum,a)=>a.meta?.portfolioRecoveryEligible===false?sum:sum+Math.floor(int(a.quantity||1)*int(a.meta?.portfolioRecoveryPoints)*rate),0);
  const milestones=(story.milestones??[]).reduce((sum,m)=>sum+int(m.recoveryPoints),0);
  return {assets,milestones,total:assets+milestones,rate};
 }

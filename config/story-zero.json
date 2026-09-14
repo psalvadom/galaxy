@@ -143,6 +143,15 @@
       "cadenceDays": 7,
       "firstDueDay": 7,
       "critical": false
+    },
+    {
+      "id": "payroll.cook",
+      "label": "NÓMINA COCINERO",
+      "amount": 650,
+      "currency": "MXN",
+      "cadenceDays": 1,
+      "firstDueDay": 2,
+      "critical": true
     }
   ],
   "setupCatalog": [
@@ -200,7 +209,8 @@
         "kind": "asset",
         "definitionId": "kitchen.basic",
         "portfolioRecoveryPoints": 1200,
-        "cleanPlates": 10
+        "cleanPlates": 10,
+        "portfolioRecoveryEligible": false
       }
     },
     {
@@ -212,7 +222,8 @@
       "effect": {
         "kind": "asset",
         "definitionId": "dining.table",
-        "portfolioRecoveryPoints": 180
+        "portfolioRecoveryPoints": 180,
+        "portfolioRecoveryEligible": false
       }
     },
     {
@@ -224,7 +235,8 @@
       "effect": {
         "kind": "asset",
         "definitionId": "payment.basic",
-        "portfolioRecoveryPoints": 120
+        "portfolioRecoveryPoints": 120,
+        "portfolioRecoveryEligible": false
       }
     },
     {
@@ -238,5 +250,10 @@
         "role": "cook"
       }
     }
-  ]
+  ],
+  "solvencyPolicy": {
+    "reserveHorizonDays": 2,
+    "bankruptAfterInsolventCloses": 2,
+    "assetRecoveryRate": 0.35
+  }
 }

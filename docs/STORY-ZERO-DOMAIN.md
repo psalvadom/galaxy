@@ -61,3 +61,12 @@ La selección es de dos pasos: candidato visual y confirmación, para no confund
 La transformación geográfica usa un único contrato métrico reversible (`story-zero-location-engine.js`).
 La coordenada confirmada se guarda en `business.location` con `setup.locationSelected=true`.
 Cancelar regresa al origen; confirmar lleva al cascarón del restaurante.
+
+## Lifecycle v1
+- El tiempo económico avanza sólo por cierres de jornadas simuladas; no por tiempo real fuera del juego.
+- Story Zero usa `recurringObligations`; el `DAILY_FIXED` legacy queda fuera de esta ruta.
+- Solvencia: `active → atRisk → insolvent`; dos cierres insolventes consecutivos recomiendan quiebra terminal en v1.
+- La quiebra se materializa dentro del lifecycle engine y congela un `quick_play_snapshot` antes de terminar la historia.
+- Activos comprados con capital patrocinado nacen `portfolioRecoveryEligible:false`; no pueden fabricar puntos al quebrar.
+- El cierre terminal se guarda directamente al StoryPortfolio y nunca vuelve a atravesar el sincronizador legacy.
+- `PREP` de Story Zero sólo es ejecutable en preapertura.
