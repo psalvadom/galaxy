@@ -9,7 +9,7 @@ import {
   loadActiveCharacterDNA,
   loadActiveCharacterVisualProvider,
   normalizeCharacterVisualProvider
-} from './character-system.js';
+} from './character-system.js?v=2';
 import {humanoidCharacterVisualAdapter} from './character-asset-pipeline.js';
 import {quaterniusCookCharacterVisualAdapter} from './character-outfit-quaternius.js';
 
