@@ -1,6 +1,7 @@
 import * as THREE from './vendor/three.module.js';
 import {GLTFLoader} from './character-assets/vendor/loaders/GLTFLoader.js';
 import {clone as cloneSkeleton} from './character-assets/vendor/utils/SkeletonUtils.js';
+import {CHARACTER_VISUAL_ADAPTER_VERSION,validateCharacterVisualMount} from './character-visual-adapter.js';
 import {
   QUATERNIUS_ANIMATION_ALIASES,
   applyQuaterniusDNA,
@@ -171,3 +172,34 @@ export function disposeQuaterniusCook(instance){
   state.hat?.traverse?.(node=>{node.geometry?.dispose?.();node.material?.dispose?.()});state.hat?.removeFromParent();
   instance.cookOutfit=null;
 }
+
+export const quaterniusCookCharacterVisualAdapter=Object.freeze({
+  contractVersion:CHARACTER_VISUAL_ADAPTER_VERSION,
+  mode:'humanoid',
+  providerId:'quaternius',
+  async mount(input){
+    const check=validateCharacterVisualMount(input);
+    if(!check.ok)throw new Error(check.errors.join('; '));
+    const instance=await createQuaterniusCookCapableInstance({dna:input.dna,presentation:input.presentation});
+    input.actorRoot.add(instance.root);
+    return {actorRoot:input.actorRoot,characterId:String(input.characterId),instance,dna:input.dna,presentation:input.presentation};
+  },
+  update(handle,{dna=null,presentation=null}={}){
+    if(!handle?.instance)throw new Error('quaternius cook handle required');
+    if(dna){applyQuaterniusCookDNA(handle.instance,dna);handle.dna=dna}
+    if(presentation){
+      handle.presentation=presentation;
+      applyQuaterniusCookPresentation(handle.instance,presentation);
+      const activity=String(presentation.activity||'idle').toLowerCase();
+      handle.instance.play(QUATERNIUS_ANIMATION_ALIASES[activity]?activity:'idle');
+    }
+  },
+  tick(handle,dt){handle?.instance?.tick?.(dt)},
+  dispose(handle){
+    if(!handle?.instance)return;
+    disposeQuaterniusCook(handle.instance);
+    handle.instance.mixer.stopAllAction();
+    handle.instance.mixer.uncacheRoot(handle.instance.root);
+    handle.instance.root.removeFromParent();
+  }
+});

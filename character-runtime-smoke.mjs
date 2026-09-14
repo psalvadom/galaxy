@@ -1,10 +1,12 @@
 import assert from 'node:assert/strict';
 import * as THREE from './vendor/three.module.js';
 import {generateCharacterDNA,CHARACTER_FEATURE_KEY,CHARACTER_TARGET_KEY} from './character-contracts.js';
+import {CHARACTER_ACTIVE_PROVIDER_KEY} from './character-system.js';
 import {characterRuntimeDiagnostics,disposeExperimentalCharacter,mountExperimentalCharacter,tickCharacterVisualRuntime,updateExperimentalCharacter} from './character-runtime.js';
 
-const storageFor=(feature,target)=>{
+const storageFor=(feature,target,provider=null)=>{
   const values=new Map([[CHARACTER_FEATURE_KEY,feature],[CHARACTER_TARGET_KEY,target]]);
+  if(provider)values.set(CHARACTER_ACTIVE_PROVIDER_KEY,provider);
   return {getItem:key=>values.get(key)??null,setItem:(key,value)=>values.set(key,value)};
 };
 const actor=()=>{
@@ -37,4 +39,12 @@ const e=actor();
 const stateE=await mountExperimentalCharacter({actorRoot:e.root,characterId:'cook',dna,storage:storageFor('true','cook'),adapter:throwing});
 assert.equal(stateE.mode,'primitive');assert.equal(stateE.reason,'humanoid-mount-failed');assert.equal(e.body.visible,true);
 
-console.log(JSON.stringify({ok:true,matrix:{off:'primitive',targetMismatch:'primitive',unavailable:'primitive',available:'humanoid',failureFallback:'primitive'},tick:true,primitiveRestore:true}));
+let fallbackMounts=0;
+const qFail={providerId:'quaternius',contractVersion:1,mode:'humanoid',async mount(){throw new Error('expected quaternius failure')},update(){},dispose(){}};
+const kFallback={providerId:'kenney',contractVersion:1,mode:'humanoid',async mount(input){fallbackMounts++;return {input,instance:{animation:'idle'}}},update(){},tick(){},dispose(){}};
+const f=actor();
+const stateF=await mountExperimentalCharacter({actorRoot:f.root,characterId:'cook',dna,storage:storageFor('true','cook','quaternius'),adapters:{quaternius:qFail,kenney:kFallback},presentation:{roleId:'cook',activity:'idle'}});
+assert.equal(stateF.mode,'humanoid');assert.equal(stateF.providerRequested,'quaternius');assert.equal(stateF.providerResolved,'kenney');assert.equal(stateF.fallbackFrom,'quaternius');assert.equal(stateF.reason,'provider-fallback');assert.equal(fallbackMounts,1);assert.equal(f.body.visible,false);
+assert.equal(disposeExperimentalCharacter(stateF),true);assert.equal(f.body.visible,true);
+
+console.log(JSON.stringify({ok:true,matrix:{off:'primitive',targetMismatch:'primitive',unavailable:'primitive',available:'humanoid',failureFallback:'primitive',providerFallback:'quaternius->kenney'},tick:true,primitiveRestore:true}));

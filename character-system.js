@@ -29,7 +29,12 @@ export {
 
 export const CHARACTER_LAB_STATE_VERSION=1;
 export const CHARACTER_STORAGE_KEY='rpmx.characterLab.v1';
-export const CHARACTER_ACTIVE_DNA_KEY='rpmx.character.activeDNA.v1';function normalizeLocks(locks=[]){
+export const CHARACTER_ACTIVE_DNA_KEY='rpmx.character.activeDNA.v1';
+export const CHARACTER_ACTIVE_PROVIDER_KEY='rpmx.character.activeProvider.v1';
+export const CHARACTER_DEFAULT_PROVIDER='kenney';
+export const CHARACTER_VISUAL_PROVIDERS=Object.freeze(['kenney','quaternius']);
+export function normalizeCharacterVisualProvider(value){return CHARACTER_VISUAL_PROVIDERS.includes(String(value||'').toLowerCase())?String(value).toLowerCase():CHARACTER_DEFAULT_PROVIDER}
+function normalizeLocks(locks=[]){
   const source=Array.isArray(locks)?locks:Object.entries(locks||{}).filter(([,value])=>!!value).map(([key])=>key);
   return CHARACTER_TRAIT_ORDER.filter(key=>source.includes(key));
 }
@@ -88,4 +93,16 @@ export function loadActiveCharacterDNA(storage){
   const dna=JSON.parse(raw),check=validateCharacterDNA(dna,{verifySeeded:false});
   if(!check.ok)throw new Error(`invalid active CharacterDNA: ${check.errors.join('; ')}`);
   return dna;
+}
+
+export function saveActiveCharacterVisualProvider(storage,provider){
+  if(!storage?.setItem)throw new Error('storage adapter required');
+  const normalized=normalizeCharacterVisualProvider(provider);
+  storage.setItem(CHARACTER_ACTIVE_PROVIDER_KEY,normalized);
+  return normalized;
+}
+
+export function loadActiveCharacterVisualProvider(storage){
+  if(!storage?.getItem)throw new Error('storage adapter required');
+  return normalizeCharacterVisualProvider(storage.getItem(CHARACTER_ACTIVE_PROVIDER_KEY));
 }
