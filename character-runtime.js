@@ -3,14 +3,15 @@ import {
   CHARACTER_TARGET_KEY,
   resolveCharacterVisualMode
 } from './character-contracts.js';
-import {createCharacterPresentation} from './character-visual-adapter.js';
+import {createCharacterPresentation} from './character-visual-adapter.js?v=2';
 import {
   CHARACTER_DEFAULT_PROVIDER,
   loadActiveCharacterDNA,
   loadActiveCharacterVisualProvider,
   normalizeCharacterVisualProvider
 } from './character-system.js?v=2';
-import {humanoidCharacterVisualAdapter} from './character-asset-pipeline.js?v=6';
+import {humanoidCharacterVisualAdapter} from './character-asset-pipeline.js?v=7';
+import {characterIsTargeted} from './character-targeting.js?v=1';
 import {quaterniusCookCharacterVisualAdapter} from './character-outfit-quaternius.js';
 
 const activeMounts=new Set();
@@ -70,9 +71,10 @@ export async function mountExperimentalCharacter({
   const resolvedDNA=resolveDNA(storage,dna);
   const providerRequested=resolveProvider(storage,provider);
   const candidates=adapterCandidates({provider:providerRequested,adapter,adapters});
+  const legacyTarget=readStorage(storage,CHARACTER_TARGET_KEY),targeted=characterIsTargeted(storage,input.characterId,legacyTarget);
   const visualMode=resolveCharacterVisualMode({
     featureEnabled:readStorage(storage,CHARACTER_FEATURE_KEY),
-    targetCharacterId:readStorage(storage,CHARACTER_TARGET_KEY),
+    targetCharacterId:targeted?input.characterId:null,
     characterId:input.characterId,
     humanoidAvailable:!!resolvedDNA&&candidates.length>0
   });
@@ -135,7 +137,10 @@ export function characterRuntimeDiagnostics(){
     outfitId:state.handle?.instance?.root?.userData?.characterOutfitId??null,
     presentationRole:state.handle?.instance?.root?.userData?.characterPresentationRole??null,
     presentationPreset:state.handle?.instance?.root?.userData?.characterPresentationPresetId??null,
+    dnaFingerprint:state.handle?.instance?.root?.userData?.characterDNAFingerprint??null,
     propId:state.handle?.instance?.root?.userData?.characterPresentationProp??null,
+    activity:state.handle?.instance?.root?.userData?.characterPresentationActivity??null,
+    propActivity:state.handle?.instance?.root?.userData?.characterPresentationPropActivity??null,
     faceExpression:state.handle?.instance?.root?.userData?.characterFaceExpression??null,
     emotionLevel:state.handle?.instance?.root?.userData?.characterEmotionLevel??null,
     emotionPose:state.handle?.instance?.root?.userData?.characterEmotionPose??null,

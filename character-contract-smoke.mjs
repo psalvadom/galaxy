@@ -21,6 +21,7 @@ import {
   getRegisteredCharacterVisualAdapter,
   registerCharacterVisualAdapter,
   unregisterCharacterVisualAdapter,
+  validateCharacterPresentation,
   validateCharacterVisualMount
 } from './character-visual-adapter.js';
 
@@ -68,4 +69,9 @@ const presentation=createCharacterPresentation({roleId:'waiter',uniformId:'waite
 assert.equal(presentation.version,CHARACTER_PRESENTATION_VERSION);
 assert.equal(validateCharacterVisualMount({actorRoot:{},characterId:'char-a',dna:seeded,presentation}).ok,true);
 
+
+const contextualPresentation=createCharacterPresentation({roleId:'waiter',uniformId:'waiter-v1',activity:'walk',propActivity:'interact',emotion:'NEUTRAL',emotionLevel:2});
+assert.equal(contextualPresentation.propActivity,'interact');
+assert.equal(contextualPresentation.emotionLevel,2);
+assert.equal(validateCharacterPresentation(contextualPresentation).ok,true);
 console.log(JSON.stringify({ok:true,version:CHARACTER_DNA_VERSION,algorithm:CHARACTER_SEED_ALGORITHM,vector42:seeded}));

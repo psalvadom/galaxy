@@ -16,6 +16,8 @@ for(const id of ids){
 }
 assert.equal(CHARACTER_PRESENTATION_PRESETS['cook-v4'].activityProps.interact,'spatula');
 assert.equal(CHARACTER_PRESENTATION_PRESETS['waiter-v1'].activityProps.interact,'tray');
+assert.equal(CHARACTER_PRESENTATION_PRESETS['waiter-v1'].activityProps.serve,'plate');
+assert.equal(CHARACTER_PRESENTATION_PRESETS['waiter-v1'].activityProps.tray,'tray');
 assert.equal(CHARACTER_PRESENTATION_PRESETS['busser-v1'].activityProps.interact,'towel');
 assert.equal(CHARACTER_PRESENTATION_PRESETS['dishwasher-v1'].activityProps.interact,'dishBrush');
 assert.equal(CHARACTER_PRESENTATION_PRESETS['cook-v4'].hideHair,true);

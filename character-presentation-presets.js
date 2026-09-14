@@ -27,7 +27,7 @@ const WAITER_V1=freezePreset({
   palette:Object.freeze({top:0x315963,trim:0xd8e4df,apron:0x152f36,accent:0x9bd2c5,trousers:0x202a31,shoe:0x15191d,button:0xcbd9d5,prop:0x88999d,propHandle:0x49362b}),
   bodyZones:Object.freeze({torso:'top',upperArm:'top',forearm:'skin',legs:'trousers',feet:'shoe'}),
   attachments:Object.freeze(['serviceCollar','serviceButtons','waistApron','nameTag']),
-  activityProps:Object.freeze({interact:'tray'})
+  activityProps:Object.freeze({interact:'tray',serve:'plate',tray:'tray'})
 });
 const BUSSER_V1=freezePreset({
   id:'busser-v1',roleId:'busser',uniformId:'busser-v1',outfitId:'kenney-busser-v1',label:'Garrotero v1',

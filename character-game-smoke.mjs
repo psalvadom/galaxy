@@ -3,11 +3,14 @@ import fs from 'node:fs';
 
 const app=fs.readFileSync('./app.js','utf8');
 const required=[
-  "from './character-runtime.js?v=8'",
+  "from './character-runtime.js?v=9'",
   "g.userData.primitiveVisualNodes=[body,head]",
   "person.userData.primitiveVisualNodes.push(m)",
   "mountExperimentalCharacter({actorRoot:cook,characterId:'cook'",
   'function syncCookCharacterVisual()',
+  'function syncWaiterCharacterVisual()',
+  "mountExperimentalCharacter({actorRoot:waiter,characterId:'waiter'",
+  "uniformId:'waiter-v1'",
   "uniformId:'cook-v4'",
   'tickCharacterVisualRuntime(visualDt)',
   'window.__rpmxCharacterDebug',
@@ -16,8 +19,8 @@ const required=[
 ];
 for(const token of required)assert.ok(app.includes(token),`missing ${token}`);
 
-assert.equal((app.match(/mountExperimentalCharacter\(\{/g)||[]).length,1);
-assert.ok(!app.includes("mountExperimentalCharacter({actorRoot:waiter"));
+assert.equal((app.match(/mountExperimentalCharacter\(\{/g)||[]).length,2);
+assert.ok(app.includes("mountExperimentalCharacter({actorRoot:waiter"));
 assert.ok(!app.includes("mountExperimentalCharacter({actorRoot:busser"));
 assert.ok(!app.includes("mountExperimentalCharacter({actorRoot:dishwasher"));
 assert.ok(!app.includes("mountExperimentalCharacter({actorRoot:ownerPerson"));
@@ -34,7 +37,7 @@ for(const token of forbiddenGameplayMutations)assert.ok(!app.includes(token));
 
 console.log(JSON.stringify({
   ok:true,
-  target:'cook-only',
+  target:'cook+waiter',
   stableActorRoot:true,
   primitiveNodesTracked:true,
   runtimeTickWired:true,
