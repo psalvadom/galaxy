@@ -1,0 +1,9 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {addRestaurantStory,createStoryPortfolio,liquidateRestaurantStory,portfolioPointsBalance} from './story-portfolio-engine.js';
+import {createFirstBusinessStory} from './story-zero-rules.js';
+import {applyStoryValueMilestones,deriveStoryRecoverableValue,validateRecoveryMilestones} from './story-zero-value-engine.js';
+const config=JSON.parse(fs.readFileSync(new URL('./config/story-zero.json',import.meta.url),'utf8'));assert.deepEqual(validateRecoveryMilestones(config),{ok:true,count:5});const story=createFirstBusinessStory({id:'r1',profileId:'p1',name:'UNO',config});story.status='active';
+const day1={day:1,served:12,tables:4,sales:4200,finance:{operatingNet:-800}},first=applyStoryValueMilestones(story,config,day1);assert.deepEqual(first.added.map(x=>x.id),['served-10']);assert.equal(first.recoverable.total,100);story.storyState.business.history=[day1];
+const day7={day:7,served:40,tables:5,sales:12000,finance:{operatingNet:600}},second=applyStoryValueMilestones(story,config,day7);assert.deepEqual(second.added.map(x=>x.id),['served-50','survived-7','operating-break-even','expanded-5-tables']);assert.equal(second.cumulativeServed,52);assert.equal(deriveStoryRecoverableValue(story,config).total,1300);assert.equal(applyStoryValueMilestones(story,config,day7).added.length,0);
+const portfolio=createStoryPortfolio({profileId:'p1'});addRestaurantStory(portfolio,story);const terminal=liquidateRestaurantStory(portfolio,'r1',{liquidationId:'bankrupt-r1',runtimeSnapshot:{day:8},assetRecoveryRate:config.solvencyPolicy.assetRecoveryRate});assert.equal(terminal.recoveryPoints,1300);assert.equal(portfolioPointsBalance(portfolio),1300);console.log('story-zero-value-smoke PASS',JSON.stringify({first:first.recoverable.total,total:terminal.recoveryPoints,points:portfolioPointsBalance(portfolio),milestones:story.milestones.length,idempotent:true}));

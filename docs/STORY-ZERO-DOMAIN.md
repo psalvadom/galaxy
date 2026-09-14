@@ -85,3 +85,10 @@ Cancelar regresa al origen; confirmar lleva al cascarón del restaurante.
 - Compra y grant comparten la autoridad `setupItemApplicationCount`, por lo que un item no repetible no puede duplicarse entre ambas fuentes.
 - Activos aportados mediante puntos quedan `portfolioRecoveryEligible:false` en v1 para impedir ciclos de inversión → quiebra → recuperación.
 - Las aportaciones quedan registradas en `playerPointsInvested` y aisladas por RestaurantStory.
+
+## Recoverable value v1
+- El capital patrocinado y sus assets no generan puntos por sí mismos.
+- El valor recuperable se construye con hitos one-shot: 10/50 clientes atendidos, 7 días operados, primer cierre en equilibrio operativo y primera expansión.
+- Los hitos viven en `RestaurantStory.milestones`; no alteran caja y sólo se convierten en puntos al liquidar la historia.
+- El cierre terminal no concede hitos nuevos: liquida únicamente valor ganado en cierres anteriores.
+- El lobby muestra valor recuperable antes de quiebra y puntos efectivamente recuperados después.

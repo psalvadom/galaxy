@@ -18,6 +18,7 @@ export function validateStoryZeroConfig(config){
  required(Array.isArray(config.setupCatalog)&&config.setupCatalog.length>0,'setup catalog missing');
  required(Array.isArray(config.recurringObligations),'recurring obligations missing');
  required(Array.isArray(config.projectBenefits),'project benefits missing');
+ required(Array.isArray(config.recoveryMilestones),'recovery milestones missing');
  const benefitIds=config.projectBenefits.map(x=>x.id);required(new Set(benefitIds).size===benefitIds.length,'duplicate project benefit id');for(const benefit of config.projectBenefits){required(text(benefit.id),'project benefit id required');required(number(benefit.pointsCost)>0,'project benefit points cost invalid');required(Array.isArray(benefit.setupItems)&&benefit.setupItems.length>0,'project benefit setup items required')}
  const ids=config.openingRequirements.map(x=>x.id);required(new Set(ids).size===ids.length,'duplicate opening requirement id');
  const setupIds=config.setupCatalog.map(x=>x.id);required(new Set(setupIds).size===setupIds.length,'duplicate setup catalog id');for(const item of config.setupCatalog){required(text(item.id),'setup item id required');required(number(item.price)>=0,'setup item price invalid');required(item.currency===config.currency,'setup item currency mismatch');required(text(item.effect?.kind),'setup item effect required')};for(const benefit of config.projectBenefits)for(const itemId of benefit.setupItems)required(setupIds.includes(itemId),`project benefit references unknown setup item ${itemId}`)

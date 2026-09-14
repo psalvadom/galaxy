@@ -289,6 +289,52 @@
       ]
     }
   ],
+  "recoveryMilestones": [
+    {
+      "id": "served-10",
+      "label": "10 CLIENTES ATENDIDOS",
+      "recoveryPoints": 100,
+      "trigger": {
+        "kind": "covers_served_total",
+        "minimum": 10
+      }
+    },
+    {
+      "id": "served-50",
+      "label": "50 CLIENTES ATENDIDOS",
+      "recoveryPoints": 250,
+      "trigger": {
+        "kind": "covers_served_total",
+        "minimum": 50
+      }
+    },
+    {
+      "id": "survived-7",
+      "label": "7 DÍAS OPERADOS",
+      "recoveryPoints": 250,
+      "trigger": {
+        "kind": "day_reached",
+        "minimum": 7
+      }
+    },
+    {
+      "id": "operating-break-even",
+      "label": "PRIMER CIERRE EN EQUILIBRIO",
+      "recoveryPoints": 400,
+      "trigger": {
+        "kind": "operating_break_even"
+      }
+    },
+    {
+      "id": "expanded-5-tables",
+      "label": "PRIMERA EXPANSIÓN",
+      "recoveryPoints": 300,
+      "trigger": {
+        "kind": "table_count",
+        "minimum": 5
+      }
+    }
+  ],
   "solvencyPolicy": {
     "reserveHorizonDays": 2,
     "bankruptAfterInsolventCloses": 2,
