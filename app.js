@@ -15,6 +15,7 @@ import {activateRestaurantStory,settleRestaurantStoryDay} from './story-zero-lif
 import {createStoryZeroLobbyView} from './story-zero-lobby.js?v=1';
 import {geoToLocalMetric,localMetricToGeo,locationWithinBounds} from './story-zero-location-engine.js?v=1';
 import {deriveStoryQuickScenario} from './story-zero-quick-snapshot.js?v=1';
+import {applyProjectBenefit} from './story-zero-reinvestment-engine.js?v=1';
 import {QUICK_RULESET_VERSION,deriveQuickRuleset,quickRulesetDiagnostics} from './quick-ruleset-engine.js?v=1';
 import {OPERATIONAL_TASK_ENGINE_VERSION,deriveOperationalActionStates,deriveKdsQueue,operationalTaskDiagnostics} from './operational-task-engine.js?v=3';
 import {ACTION_SIGNAL_SYSTEM_VERSION,deriveActionSignalSystem} from './action-signal-engine.js?v=1';
@@ -469,6 +470,7 @@ async function initStoryZeroChooser(){
   storyZeroView=createStoryZeroLobbyView({root:storyZeroLobbyEl,config:storyZeroConfig,handlers:{
    onCreate:async({tierId,name})=>{const id=`restaurant-${Date.now()}`,story=createFirstBusinessStory({id,profileId:storyZeroPortfolio.profileId,name,tierId,config:storyZeroConfig});addRestaurantStory(storyZeroPortfolio,story);await storyZeroSave('story-zero-create-restaurant');return storyZeroPortfolio},
    onPurchase:async(storyId,itemId)=>{const story=storyZeroStory(storyId);if(!story)return storyZeroPortfolio;purchaseStorySetupItem(story,storyZeroConfig,itemId);await storyZeroSave(`story-zero-setup-${itemId}`);if(storyZeroSetupMode&&storyZeroSelectedStoryId===storyId){const fresh=storyZeroStory(storyId);storyState=JSON.parse(JSON.stringify(fresh.storyState));hydrateRuntimeFromStory(storyState);syncStoryZeroShellVisuals(storyState)}return storyZeroPortfolio},
+   onAllocatePoints:async(storyId,benefitId)=>{const story=storyZeroStory(storyId);if(!story)return storyZeroPortfolio;applyProjectBenefit(storyZeroPortfolio,storyId,storyZeroConfig,benefitId);await storyZeroSave(`story-zero-benefit-${benefitId}`);if(storyZeroSetupMode&&storyZeroSelectedStoryId===storyId){const fresh=storyZeroStory(storyId);storyState=JSON.parse(JSON.stringify(fresh.storyState));hydrateRuntimeFromStory(storyState);syncStoryZeroShellVisuals(storyState)}return storyZeroPortfolio},
    onChooseLocation:async storyId=>{startStoryZeroLocationPicker(storyId);return storyZeroPortfolio},
    onOpenSetup:async storyId=>{startStoryZeroSetupShell(storyId);return storyZeroPortfolio},
    onPrep:async storyId=>{if(storyZeroSetupMode&&storyZeroSelectedStoryId===storyId)startPrepStationJob('cook');return storyZeroPortfolio},

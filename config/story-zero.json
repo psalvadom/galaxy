@@ -251,6 +251,44 @@
       }
     }
   ],
+  "projectBenefits": [
+    {
+      "id": "opening-admin-kit",
+      "label": "TRÁMITES + SERVICIOS LISTOS",
+      "pointsCost": 600,
+      "setupItems": [
+        "permit.operation",
+        "service.power",
+        "service.water",
+        "service.internet"
+      ]
+    },
+    {
+      "id": "kitchen-start",
+      "label": "COCINA INICIAL",
+      "pointsCost": 900,
+      "setupItems": [
+        "kitchen.basic"
+      ]
+    },
+    {
+      "id": "dining-start",
+      "label": "MOBILIARIO · 2 MESAS",
+      "pointsCost": 500,
+      "setupItems": [
+        "dining.table",
+        "dining.table"
+      ]
+    },
+    {
+      "id": "payment-start",
+      "label": "PUNTO DE COBRO",
+      "pointsCost": 250,
+      "setupItems": [
+        "payment.basic"
+      ]
+    }
+  ],
   "solvencyPolicy": {
     "reserveHorizonDays": 2,
     "bankruptAfterInsolventCloses": 2,

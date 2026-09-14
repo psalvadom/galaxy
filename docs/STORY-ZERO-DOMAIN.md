@@ -77,3 +77,11 @@ Cancelar regresa al origen; confirmar lleva al cascarón del restaurante.
 - Operación Rápida sigue siendo read-only respecto al portfolio porque el ledger sólo acepta escrituras en `career`.
 - Al iniciar Quick se normalizan mesas y fixtures para no heredar estado visual de otro restaurante.
 - Mesero y cocinero base se restauran explícitamente antes del turno Quick.
+
+## Reinvestment v1
+- Los puntos del portfolio no tienen equivalencia global con MXN; compran beneficios discretos definidos por configuración.
+- Un beneficio se aplica sólo durante `setup`, una sola vez por restaurante, y consume puntos mediante `allocatePortfolioPoints`.
+- Los grants por puntos usan el mismo contrato de setup que las compras con caja, pero no generan movimientos de efectivo.
+- Compra y grant comparten la autoridad `setupItemApplicationCount`, por lo que un item no repetible no puede duplicarse entre ambas fuentes.
+- Activos aportados mediante puntos quedan `portfolioRecoveryEligible:false` en v1 para impedir ciclos de inversión → quiebra → recuperación.
+- Las aportaciones quedan registradas en `playerPointsInvested` y aisladas por RestaurantStory.
