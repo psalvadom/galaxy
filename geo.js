@@ -1,6 +1,14 @@
 (function () {
   'use strict';
   const container = document.getElementById('geoWorld');
+  const params = new URLSearchParams(window.location.search);
+  const storyQa = params.get('storyzero') === '1' && params.get('storyqa') === '1';
+  if (storyQa) {
+    if (container) container.classList.add('geo-hidden');
+    window.__rpmxGeoReady = false;
+    window.__rpmxGeoDisabled = 'story-zero-qa-three-only';
+    return;
+  }
   if (!container || !window.Cesium) return;
 
   try {
