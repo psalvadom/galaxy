@@ -86,6 +86,13 @@
       "label": "COBRO"
     },
     {
+      "id": "employee.waiter",
+      "kind": "employee",
+      "role": "waiter",
+      "minimum": 1,
+      "label": "MESERO"
+    },
+    {
       "id": "employee.cook",
       "kind": "employee",
       "role": "cook",
@@ -143,6 +150,15 @@
       "cadenceDays": 7,
       "firstDueDay": 7,
       "critical": false
+    },
+    {
+      "id": "payroll.waiter",
+      "label": "NÓMINA MESERO",
+      "amount": 550,
+      "currency": "MXN",
+      "cadenceDays": 1,
+      "firstDueDay": 2,
+      "critical": true
     },
     {
       "id": "payroll.cook",
@@ -237,6 +253,17 @@
         "definitionId": "payment.basic",
         "portfolioRecoveryPoints": 120,
         "portfolioRecoveryEligible": false
+      }
+    },
+    {
+      "id": "staff.waiter",
+      "label": "MESERO · PRIMER TURNO",
+      "price": 550,
+      "currency": "MXN",
+      "repeatable": false,
+      "effect": {
+        "kind": "employee",
+        "role": "waiter"
       }
     },
     {

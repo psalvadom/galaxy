@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {createFirstBusinessStory,purchaseStorySetupItem,migrateStoryZeroRequiredStaff,deriveOpeningReadiness} from './story-zero-rules.js';
+import {activateRestaurantStory} from './story-zero-lifecycle-engine.js';
+const config=JSON.parse(fs.readFileSync(new URL('./config/story-zero.json',import.meta.url),'utf8'));
+const setup=createFirstBusinessStory({id:'new',profileId:'p',name:'NEW',location:{source:'test',lat:20.85,lng:-86.89},config});
+for(const id of ['permit.operation','service.power','service.water','service.internet','kitchen.basic','payment.basic','staff.cook'])purchaseStorySetupItem(setup,config,id);
+for(let i=0;i<4;i++)purchaseStorySetupItem(setup,config,'dining.table');setup.storyState.business.kitchenFlow.prepStock=3;
+assert.equal(deriveOpeningReadiness(setup,config).blockers.some(x=>x.id==='employee.waiter'),true);
+purchaseStorySetupItem(setup,config,'staff.waiter');assert.equal(deriveOpeningReadiness(setup,config).canOpen,true);activateRestaurantStory(setup,config);
+const legacy=JSON.parse(JSON.stringify(setup));legacy.id='legacy';legacy.storyState.employees=legacy.storyState.employees.filter(e=>e.role!=='waiter');legacy.storyState.business.migrations={};
+const migrated=migrateStoryZeroRequiredStaff(legacy,config);assert.deepEqual(migrated.roles,['waiter']);assert.equal(legacy.storyState.employees.some(e=>e.role==='waiter'&&e.status==='active'),true);assert.equal(migrateStoryZeroRequiredStaff(legacy,config).changed,false);assert.equal(legacy.storyState.ledger.filter(e=>e.reference==='story-zero-required-staff-v2').length,1);
+console.log('story-zero-required-staff-smoke PASS',JSON.stringify({newOpeningRequiresWaiter:true,migrated:migrated.roles,idempotent:true}));
