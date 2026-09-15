@@ -8,8 +8,8 @@ import {characterEmotionPose,normalizeCharacterEmotion} from './character-emotio
 
 export const HUMANOID_ASSET_ID='kenney-mini-character-male-a-v1';
 export const HUMANOID_MODEL_URL=new URL('./character-assets/third-party/kenney-mini/character-male-a.glb',import.meta.url).href;
-export const RPM_BASE_ASSET_ID='rpm-base-v2-1';
-export const RPM_BASE_MODEL_URL=new URL('./character-assets/rpm/rpm-base-v2-1.glb',import.meta.url).href;
+export const RPM_BASE_ASSET_ID='rpm-base-v2-2';
+export const RPM_BASE_MODEL_URL=new URL('./character-assets/rpm/rpm-base-v2-2.glb',import.meta.url).href;
 export const RPM_BLUEPRINT_URL=new URL('./character-assets/rpm/rpm-canonical-blueprint-v1.json',import.meta.url).href;
 export const HUMANOID_BASE_SCALE=1.05;
 export const HUMANOID_SUPPORTED_TRAITS=Object.freeze(['height','shoulders','torso','legs','head','skin','hairStyle','hairColor']);
@@ -90,10 +90,10 @@ function rebuildHair(refs,style,color){
   const material=new THREE.MeshStandardMaterial({color,roughness:.86});
   const add=(geometry,x,y,z,sx=1,sy=1,sz=1)=>{const mesh=new THREE.Mesh(geometry,material.clone());mesh.position.set(x,y,z);mesh.scale.set(sx,sy,sz);refs.hair.add(mesh);return mesh};
   if(refs.rpm2&&refs.metrics){
-    const m=refs.metrics,r=m.headHalfW*1.035,y=m.headCenterY+m.H*.02,z=-m.H*.015;
-    if(style==='buzz')add(new THREE.SphereGeometry(r,32,16,0,Math.PI*2,0,Math.PI*.42),0,y,z,1,1,m.headHalfD/m.headHalfW);
+    const m=refs.metrics,r=m.headHalfW*1.018,y=m.headCenterY+m.H*.055,z=-m.H*.008;
+    if(style==='buzz')add(new THREE.SphereGeometry(r,36,18,0,Math.PI*2,0,Math.PI*.30),0,y,z,1,.94,m.headHalfD/m.headHalfW);
     else if(style==='short'){
-      add(new THREE.SphereGeometry(r,32,16,0,Math.PI*2,0,Math.PI*.52),0,y,z,1,1,m.headHalfD/m.headHalfW);
+      add(new THREE.SphereGeometry(r,36,18,0,Math.PI*2,0,Math.PI*.43),0,y-m.H*.015,z,1,.97,m.headHalfD/m.headHalfW);
       add(new THREE.SphereGeometry(m.H*.18,16,10),-m.H*.24,y+m.H*.15,m.headHalfD*.54,1.25,.70,.62);
     }else if(style==='curly'){
       const R=m.H*.19;for(const [x0,y0,z0,k] of [[-.34,.34,.02,1],[-.12,.43,-.02,1.06],[.12,.43,-.02,1.06],[.34,.34,.02,1],[-.38,.18,.12,.92],[.38,.18,.12,.92]])add(new THREE.SphereGeometry(R*k,14,9),m.H*x0,y+m.H*y0,m.H*z0);
@@ -285,7 +285,7 @@ function buildRPMRoleAttachments(root,refs,preset,p){
   if(preset.id==='dishwasher-v1'){
     const c=mod.cap,capMat=presentationMaterial(0x252b2f,.94);const crown=addSphere(refs.headGroup,H*c.radius,[0,yHead(c.crown_z),0],capMat,1,c.height_scale,1);crown.rotation.x=.02;addBox(refs.headGroup,[H*c.brim_width,H*c.brim_height,H*c.brim_depth],[0,yHead(c.brim_z),H*.38],capMat,[.06,0,0]);
     const ap=mod.apron,apFront=H*Number(ap.front_offset_h||all.front_offset_h||.42);addFlatTrapezoid(refs.torsoGroup,H*(ap.bib_width*.90),H*ap.bib_width,H*ap.bib_height,[0,yTorso(ap.bib_center_z),apFront],apron);addBox(refs.torsoGroup,[H*ap.skirt_width,H*.055,H*.04],[0,yTorso(ap.belt_z),apFront],accent);addFlatTrapezoid(refs.torsoGroup,H*(ap.skirt_width*.94),H*ap.skirt_width,H*ap.skirt_height,[0,yTorso(ap.skirt_center_z),apFront],apron);
-    const glove=presentationMaterial(p.glove??0x3b9d8f,.86);for(const armGroup of [refs.armLeftGroup,refs.armRightGroup])addSphere(armGroup,H*mod.glove_radius,[0,yArm(mod.glove_center_z),0],glove,1,.92,1.05);return;
+    return;
   }
 }
 function buildRoleAttachments(root,refs,preset){

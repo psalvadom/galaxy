@@ -4,8 +4,8 @@
 <g stroke="#abc8d2" stroke-width="1" stroke-dasharray="6 7" fill="none">
 </g>
 <g transform="translate(0,100)" fill="#d9e8ec" stroke="#173b49" stroke-width="3">
-<ellipse cx="500.0" cy="500.0" rx="201.6" ry="187.2"/>
-<ellipse cx="500.0" cy="500.0" rx="180.0" ry="126.0" fill="none" stroke="#4f899f"/>
+<ellipse cx="500.0" cy="500.0" rx="212.4" ry="183.6"/>
+<ellipse cx="500.0" cy="500.0" rx="187.2" ry="126.0" fill="none" stroke="#4f899f"/>
 </g>
 <text x="64" y="1180" font-family="Arial" font-size="18" fill="#507787">Head solid; torso outline. Hair/headwear excluded from canonical skull dimensions.</text>
 </svg>

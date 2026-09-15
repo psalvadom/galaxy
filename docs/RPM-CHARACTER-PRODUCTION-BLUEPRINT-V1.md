@@ -14,13 +14,13 @@ RPM uses one canonical body and one semantic rig. CharacterDNA variation is cons
 | Dimension | Value |
 |---|---:|
 | Total body height | 3.00H |
-| Head W / H / D | 1.12 / 1.00 / 1.04H |
-| Face panel W / H | 0.80 / 0.58H |
-| Torso max W / H / D | 1.00 / 1.10 / 0.70H |
-| Shoulder / hip lines | 1.72 / 0.84H |
+| Head W / H / D | 1.18 / 1.00 / 1.02H |
+| Face panel W / H | 0.82 / 0.60H |
+| Torso max W / H / D | 1.04 / 0.98 / 0.70H |
+| Shoulder / hip lines | 1.78 / 0.90H |
 | Arm visual length | 0.92H |
-| Leg W / visual height | 0.34 / 0.56H |
-| Foot W / D / H | 0.50 / 0.54 / 0.24H |
+| Leg W / visual height | 0.39 / 0.52H |
+| Foot W / D / H | 0.58 / 0.60 / 0.26H |
 
 ## Rig contract
 Semantic bones remain `root`, `torso`, `head`, `arm-left`, `arm-right`, `leg-left`, `leg-right`. Kenney CC0 rest matrices remain the animation carrier; RPM geometry and proportions are controlled only by this blueprint.
@@ -37,5 +37,6 @@ Semantic bones remain `root`, `torso`, `head`, `arm-left`, `arm-right`, `leg-lef
 3. Hair and headwear never participate in the skull/head unit.
 4. Front, side, back and top views use one scale and no perspective.
 5. Role outfits are shells/attachments and never redefine canonical anatomy.
+   Dedicated hand material remains skin by default and becomes glove material contextually; no floating glove shell.
 6. Every GLB candidate must pass Blender structure, orthographic silhouette, Cast, Idle/Walk/Interact and Game View gates.
 7. Runtime activation remains blocked until independently certified.

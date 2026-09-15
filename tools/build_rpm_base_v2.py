@@ -4,7 +4,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 BLUEPRINT = ROOT / 'character-assets/rpm/rpm-canonical-blueprint-v1.json'
 SRC = ROOT / 'character-assets/third-party/kenney-mini/character-male-a.glb'
-OUT = ROOT / 'character-assets/rpm/rpm-base-v2-1.glb'
+OUT = ROOT / 'character-assets/rpm/rpm-base-v2-2.glb'
 BP = json.loads(BLUEPRINT.read_text())
 H = float(BP['model']['head_unit'])
 U = lambda v: float(v) * H
@@ -25,6 +25,7 @@ def material(name, rgb):
     return m
 
 M_SKIN = material('rpm_skin', (.78, .48, .29))
+M_HAND = material('rpm_hand', (.78, .48, .29))
 M_SHIRT = material('rpm_base_shirt', (.92, .90, .84))
 M_PANTS = material('rpm_base_pants', (.08, .09, .10))
 M_SHOE = material('rpm_base_shoes', (.035, .04, .045))
@@ -78,7 +79,7 @@ for sign,bone,suffix in [(1,'arm-left','left'),(-1,'arm-right','right')]:
     parts.append(loft_sections(f'arm-{suffix}-skin',skin,bone,M_SKIN,float(shape.get('arm_exponent',3.0)),24,sign))
     hand=arm_parts.get('hand_center')
     if arm_parts.get('hand_shape')=='ellipsoid' and hand:
-        parts.append(ellipsoid(f'hand-{suffix}',(sign*U(hand['x']),0,U(hand['z'])),(U(hand['width']/2),U(hand['depth']/2),U(hand['height']/2)),bone,M_SKIN,20,12))
+        parts.append(ellipsoid(f'hand-{suffix}',(sign*U(hand['x']),0,U(hand['z'])),(U(hand['width']/2),U(hand['depth']/2),U(hand['height']/2)),bone,M_HAND,20,12))
 for sign,bone,suffix in [(1,'leg-left','left'),(-1,'leg-right','right')]:
     legsecs=[dict(sec,center_x=L['center_x']) for sec in S['leg']]
     parts.append(loft_sections(f'leg-{suffix}',legsecs,bone,M_PANTS,float(shape.get('leg_exponent',3.2)),24,sign))
@@ -93,8 +94,7 @@ body.name = 'body-mesh'
 body.parent = arm
 body.modifiers.new('Armature', 'ARMATURE').object = arm
 
-head = ellipsoid('head-mesh', (0, 0, U(Hd['center_z'])),
-                 (U(Hd['width']/2), U(Hd['depth']/2), U(Hd['height']/2)), 'head', M_SKIN, 24, 16)
+head = loft_sections('head-mesh',S['head'],'head',M_SKIN,float(shape.get('head_exponent',2.25)),36)
 head.parent = arm
 head.modifiers.new('Armature', 'ARMATURE').object = arm
 
