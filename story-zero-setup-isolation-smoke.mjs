@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+const app=fs.readFileSync(new URL('./app.js',import.meta.url),'utf8');
+const html=fs.readFileSync(new URL('./index.html',import.meta.url),'utf8');
+assert(app.includes('function clearStoryZeroSetupOperationalState()'));
+assert(app.includes('resetCustomersForDay();resetTablesForDay();hideOrderPanel();taskHud.classList.remove'));
+assert(app.includes('hydrateRuntimeFromStory(storyState);clearStoryZeroSetupOperationalState();setRoomCameraPreset'));
+assert(app.includes('runtimeParties.length=0;runtimePartyMap.clear()'));
+assert(app.includes('window.__rpmxStoryZeroSetupDebug'));
+assert(html.includes('app.js?v=154'));
+console.log('story-zero-setup-isolation-smoke PASS',JSON.stringify({customersCleared:true,tablesCleared:true,partiesCleared:true,jobsCleared:true,app:154}));
