@@ -8,8 +8,8 @@ import {characterEmotionPose,normalizeCharacterEmotion} from './character-emotio
 
 export const HUMANOID_ASSET_ID='kenney-mini-character-male-a-v1';
 export const HUMANOID_MODEL_URL=new URL('./character-assets/third-party/kenney-mini/character-male-a.glb',import.meta.url).href;
-export const RPM_BASE_ASSET_ID='rpm-base-v2-0';
-export const RPM_BASE_MODEL_URL=new URL('./character-assets/rpm/rpm-base-v2-0.glb',import.meta.url).href;
+export const RPM_BASE_ASSET_ID='rpm-base-v2-1';
+export const RPM_BASE_MODEL_URL=new URL('./character-assets/rpm/rpm-base-v2-1.glb',import.meta.url).href;
 export const RPM_BLUEPRINT_URL=new URL('./character-assets/rpm/rpm-canonical-blueprint-v1.json',import.meta.url).href;
 export const HUMANOID_BASE_SCALE=1.05;
 export const HUMANOID_SUPPORTED_TRAITS=Object.freeze(['height','shoulders','torso','legs','head','skin','hairStyle','hairColor']);
@@ -76,7 +76,7 @@ function ensureDNAAppearance(root){
   if(rpm){
     panelMaterial=new THREE.MeshStandardMaterial({color:0xf3c9a7,roughness:.94});
     if(rpm2&&metrics){
-      const radius=metrics.panelW/2;panel=new THREE.Mesh(new THREE.SphereGeometry(radius,24,14),panelMaterial);panel.position.set(0,metrics.headCenterY-metrics.H*.03,metrics.headHalfD+metrics.panelD*.3);panel.scale.set(1,metrics.panelH/metrics.panelW,metrics.panelD/metrics.panelW);group.add(panel);
+      panel=new THREE.Mesh(new THREE.CircleGeometry(1,40),panelMaterial);panel.position.set(0,metrics.headCenterY-metrics.H*.03,metrics.headHalfD+metrics.panelD);panel.scale.set(metrics.panelW/2,metrics.panelH/2,1);group.add(panel);
     }else{panel=new THREE.Mesh(new THREE.SphereGeometry(.116,20,12),panelMaterial);panel.position.set(0,.154,.133);panel.scale.set(.90,.76,.07);group.add(panel)}
   }
   const hair=new THREE.Group();hair.name='character-dna-hair';group.add(hair);const features=new THREE.Group();features.name='character-dna-face-features';group.add(features);headBone.add(group);
@@ -90,10 +90,10 @@ function rebuildHair(refs,style,color){
   const material=new THREE.MeshStandardMaterial({color,roughness:.86});
   const add=(geometry,x,y,z,sx=1,sy=1,sz=1)=>{const mesh=new THREE.Mesh(geometry,material.clone());mesh.position.set(x,y,z);mesh.scale.set(sx,sy,sz);refs.hair.add(mesh);return mesh};
   if(refs.rpm2&&refs.metrics){
-    const m=refs.metrics,r=m.headHalfW*1.015,y=m.headCenterY,z=-m.H*.02;
-    if(style==='buzz')add(new THREE.SphereGeometry(r,28,14,0,Math.PI*2,0,Math.PI*.36),0,y,z,1,.82,m.headHalfD/m.headHalfW);
+    const m=refs.metrics,r=m.headHalfW*1.035,y=m.headCenterY+m.H*.02,z=-m.H*.015;
+    if(style==='buzz')add(new THREE.SphereGeometry(r,32,16,0,Math.PI*2,0,Math.PI*.42),0,y,z,1,1,m.headHalfD/m.headHalfW);
     else if(style==='short'){
-      add(new THREE.SphereGeometry(r,28,14,0,Math.PI*2,0,Math.PI*.47),0,y,z,1,.86,m.headHalfD/m.headHalfW);
+      add(new THREE.SphereGeometry(r,32,16,0,Math.PI*2,0,Math.PI*.52),0,y,z,1,1,m.headHalfD/m.headHalfW);
       add(new THREE.SphereGeometry(m.H*.18,16,10),-m.H*.24,y+m.H*.15,m.headHalfD*.54,1.25,.70,.62);
     }else if(style==='curly'){
       const R=m.H*.19;for(const [x0,y0,z0,k] of [[-.34,.34,.02,1],[-.12,.43,-.02,1.06],[.12,.43,-.02,1.06],[.34,.34,.02,1],[-.38,.18,.12,.92],[.38,.18,.12,.92]])add(new THREE.SphereGeometry(R*k,14,9),m.H*x0,y+m.H*y0,m.H*z0);
@@ -143,7 +143,7 @@ function applyDNAAppearance(root,traits,fingerprint){
   if(!refs)return;
   if(refs.skinMaterial)refs.skinMaterial.color.set(traits.skin);
   for(const material of refs.skinMaterials||[])material.color.set(traits.skin);
-  if(refs.panelMaterial){const panelColor=new THREE.Color(traits.skin).lerp(new THREE.Color(0xffffff),refs.rpm2?.16:.10);refs.panelMaterial.color.copy(panelColor)}
+  if(refs.panelMaterial){const panelColor=new THREE.Color(traits.skin).lerp(new THREE.Color(0xffffff),refs.rpm2?.03:.10);refs.panelMaterial.color.copy(panelColor)}
   rebuildHair(refs,traits.hairStyle,traits.hairColor);
   root.userData.characterLastHairColor=traits.hairColor;
   root.userData.characterFaceVariant=faceVariantForKey(fingerprint);
@@ -259,39 +259,39 @@ function restoreBaseBodyPalette(root){
   if(body&&refs?.bodyOriginalGeometry){body.geometry=refs.bodyOriginalGeometry;body.material=refs.bodyOriginalMaterial}
 }
 function hasAttachment(preset,id){return Array.isArray(preset?.attachments)&&preset.attachments.includes(id)}
-function buildRPMRoleAttachments(refs,preset,p){
+function buildRPMRoleAttachments(root,refs,preset,p){
+  const bp=root?.userData?.rpmBlueprint,all=bp?.presentation_modules,mod=all?.[preset.id];if(!bp||!mod)return;
+  const H=Number(bp.model?.head_unit)||.24,carrier=bp.rig?.carrier_rest_model||{},front=H*Number(all.front_offset_h||.42);
+  const yHead=z=>H*Number(z)-Number(carrier.head_head_z||.34325),yTorso=z=>H*Number(z)-Number(carrier.torso_head_z||.17625),yArm=z=>H*Number(z)-Number(carrier.arm_head_z||.28775);
   const top=presentationMaterial(p.top,.93),trim=presentationMaterial(p.trim??p.top,.93),apron=presentationMaterial(p.apron??p.top,.91),accent=presentationMaterial(p.accent??p.trim??p.top,.88),button=presentationMaterial(p.button??p.trim??p.top,.84);
-  const belt=(width=.205,y=-.024)=>addBox(refs.torsoGroup,[width,.016,.020],[0,y,.126],accent);
-  const panel=(width,height,y,material=apron,depth=.020)=>addBox(refs.torsoGroup,[width,height,depth],[0,y,.127],material);
-  const pocket=(x,y,w=.060,h=.032)=>addBox(refs.torsoGroup,[w,h,.012],[x,y,.140],accent);
+  const box=(group,w,h,y,material=apron,z=front)=>addBox(group,[H*w,H*h,H*.045],[0,y,z],material);
+  const belt=(spec)=>box(refs.torsoGroup,spec.width,H?0.055:0.055,yTorso(spec.belt_z),accent);
+  const skirt=(spec,material=apron)=>addFlatTrapezoid(refs.torsoGroup,H*(spec.width*.94),H*spec.width,H*spec.height,[0,yTorso(spec.center_z),front+H*.015],material);
+  const collar=(z,spec)=>{for(const sign of [-1,1])addBox(refs.torsoGroup,[H*spec.width,H*spec.height,H*.035],[sign*H*spec.gap_x,yTorso(z),front],trim,[0,0,sign*.38])};
   if(preset.id==='cook-v4'){
-    const brim=addCylinder(refs.headGroup,.120,.126,.026,[0,.292,0],top,18);brim.scale.z=.88;
-    for(const [x,z,s] of [[-.052,.006,.96],[0,-.004,1.05],[.052,.006,.96],[0,.038,.88]])addSphere(refs.headGroup,.054,[x,.335,z],top,s,.82,.88);
-    addBox(refs.torsoGroup,[.055,.016,.010],[-.030,.130,.107],trim,[0,0,-.38]);addBox(refs.torsoGroup,[.055,.016,.010],[.030,.130,.107],trim,[0,0,.38]);
-    for(const y of [.080,.045,.010]){addSphere(refs.torsoGroup,.006,[-.022,y,.122],button,.78,.78,.45);addSphere(refs.torsoGroup,.006,[.022,y,.122],button,.78,.78,.45)}
-    belt(.202,-.030);panel(.192,.072,-.076);pocket(0,-.076,.064,.030);return;
+    const h=mod.chef_hat;const brim=addCylinder(refs.headGroup,H*h.brim_radius,H*h.brim_radius*1.03,H*h.brim_height,[0,yHead(h.brim_z),0],top,24);brim.scale.z=.92;
+    for(const x of h.puff_x)addSphere(refs.headGroup,H*h.puff_radius,[H*x,yHead(h.puff_z),0],top,1,.86,.92);
+    collar(mod.collar_z,mod.collar_piece);for(const z of mod.buttons_z)for(const sign of [-1,1])addSphere(refs.torsoGroup,H*mod.button.radius,[sign*H*mod.button.x,yTorso(z),front+H*.01],button,.8,.8,.5);
+    belt(mod.apron);skirt(mod.apron);box(refs.torsoGroup,mod.apron.pocket_width,mod.apron.pocket_height,yTorso(mod.apron.center_z),accent,front+H*.035);return;
   }
   if(preset.id==='waiter-v1'){
-    addBox(refs.torsoGroup,[.058,.016,.010],[-.032,.130,.107],trim,[0,0,-.40]);addBox(refs.torsoGroup,[.058,.016,.010],[.032,.130,.107],trim,[0,0,.40]);
-    addBox(refs.torsoGroup,[.047,.025,.012],[-.026,.103,.121],accent,[0,0,-.55]);addBox(refs.torsoGroup,[.047,.025,.012],[.026,.103,.121],accent,[0,0,.55]);addSphere(refs.torsoGroup,.012,[0,.103,.124],accent,.82,.82,.55);
-    for(const y of [.060,.027])addSphere(refs.torsoGroup,.006,[0,y,.122],button,.75,.75,.45);
-    belt(.205,-.032);panel(.196,.066,-.073);pocket(.062,.055,.044,.022);return;
+    collar(mod.collar_z,mod.collar_piece);const bow=mod.bow;for(const sign of [-1,1])addBox(refs.torsoGroup,[H*bow.wing_width,H*bow.wing_height,H*.04],[sign*H*bow.gap_x,yTorso(mod.bow_z),front+H*.015],accent,[0,0,sign*.50]);addSphere(refs.torsoGroup,H*bow.knot_radius,[0,yTorso(mod.bow_z),front+H*.02],accent,.85,.85,.55);
+    for(const z of mod.buttons_z)addSphere(refs.torsoGroup,H*mod.button.radius,[0,yTorso(z),front+H*.01],button,.75,.75,.45);belt(mod.apron);skirt(mod.apron);return;
   }
   if(preset.id==='busser-v1'){
-    addBox(refs.torsoGroup,[.070,.016,.010],[-.037,.128,.108],trim,[0,0,-.30]);addBox(refs.torsoGroup,[.070,.016,.010],[.037,.128,.108],trim,[0,0,.30]);
-    belt(.208,-.032);panel(.200,.060,-.070);pocket(-.055,-.070,.056,.030);pocket(.055,-.070,.056,.030);
-    addBox(refs.torsoGroup,[.034,.080,.010],[-.113,-.062,.125],presentationMaterial(p.prop??0xe6e1d7,.94),[0,0,.10]);return;
+    collar(mod.collar_z,mod.collar_piece);belt(mod.apron);skirt(mod.apron);const pw=mod.apron.pocket_width,ph=mod.apron.pocket_height;for(const sign of [-1,1])addBox(refs.torsoGroup,[H*pw,H*ph,H*.035],[sign*H*.22,yTorso(mod.apron.center_z),front+H*.03],accent);
+    const tw=mod.towel;addBox(refs.torsoGroup,[H*tw.width,H*tw.height,H*.025],[H*tw.x,yTorso(mod.towel_z),front+H*.025],presentationMaterial(p.prop??0xe6e1d7,.94),[0,0,.10]);return;
   }
   if(preset.id==='dishwasher-v1'){
-    const capMat=presentationMaterial(p.top,.94);const crown=addSphere(refs.headGroup,.108,[0,.286,-.008],capMat,1.0,.42,1.0);crown.rotation.x=.02;addBox(refs.headGroup,[.118,.015,.048],[0,.269,.087],capMat,[.06,0,0]);
-    panel(.145,.090,.040,apron,.022);belt(.205,-.020);panel(.196,.112,-.086,apron,.022);pocket(0,-.084,.070,.034);
-    const glove=presentationMaterial(p.glove??0x3b9d8f,.86);for(const armGroup of [refs.armLeftGroup,refs.armRightGroup])addSphere(armGroup,.048,[0,-.128,0],glove,1,.92,1.05);return;
+    const c=mod.cap,capMat=presentationMaterial(0x252b2f,.94);const crown=addSphere(refs.headGroup,H*c.radius,[0,yHead(c.crown_z),0],capMat,1,c.height_scale,1);crown.rotation.x=.02;addBox(refs.headGroup,[H*c.brim_width,H*c.brim_height,H*c.brim_depth],[0,yHead(c.brim_z),H*.38],capMat,[.06,0,0]);
+    const ap=mod.apron,apFront=H*Number(ap.front_offset_h||all.front_offset_h||.42);addFlatTrapezoid(refs.torsoGroup,H*(ap.bib_width*.90),H*ap.bib_width,H*ap.bib_height,[0,yTorso(ap.bib_center_z),apFront],apron);addBox(refs.torsoGroup,[H*ap.skirt_width,H*.055,H*.04],[0,yTorso(ap.belt_z),apFront],accent);addFlatTrapezoid(refs.torsoGroup,H*(ap.skirt_width*.94),H*ap.skirt_width,H*ap.skirt_height,[0,yTorso(ap.skirt_center_z),apFront],apron);
+    const glove=presentationMaterial(p.glove??0x3b9d8f,.86);for(const armGroup of [refs.armLeftGroup,refs.armRightGroup])addSphere(armGroup,H*mod.glove_radius,[0,yArm(mod.glove_center_z),0],glove,1,.92,1.05);return;
   }
 }
 function buildRoleAttachments(root,refs,preset){
   if(!preset?.palette)return;
   const p=isRPMBase(root)?rpmRolePalette(preset):preset.palette;
-  if(isRPMBase(root)){buildRPMRoleAttachments(refs,preset,p);return}
+  if(isRPMBase(root)){buildRPMRoleAttachments(root,refs,preset,p);return}
   const top=presentationMaterial(p.top,.93),trim=presentationMaterial(p.trim??p.top,.93),apron=presentationMaterial(p.apron??p.top,.9),accent=presentationMaterial(p.accent??p.trim??p.top,.88),button=presentationMaterial(p.button??p.trim??p.top,.84);
   if(hasAttachment(preset,'chefHat')){
     const brim=addCylinder(refs.headGroup,.128,.134,.030,[0,isRPMBase(root)?.302:.333,0],top,16);brim.scale.z=.92;

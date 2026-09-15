@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1320" viewBox="0 0 1000 1320">
+<rect width="100%" height="100%" fill="#f8fbfc"/>
+<text x="48" y="58" font-family="Arial" font-size="30" font-weight="700" fill="#0c2634">RPM Canonical Body — BACK ORTHOGRAPHIC</text>
+<g stroke="#abc8d2" stroke-width="1" stroke-dasharray="6 7" fill="none">
+<line x1="70" y1="150.0" x2="930" y2="150.0"/>
+<text x="75" y="142.0" fill="#507787" stroke="none" font-family="Arial" font-size="16">crown 3.00H</text>
+<line x1="70" y1="510.0" x2="930" y2="510.0"/>
+<text x="75" y="502.0" fill="#507787" stroke="none" font-family="Arial" font-size="16">chin 2.00H</text>
+<line x1="70" y1="610.8" x2="930" y2="610.8"/>
+<text x="75" y="602.8" fill="#507787" stroke="none" font-family="Arial" font-size="16">shoulder 1.72H</text>
+<line x1="70" y1="927.6" x2="930" y2="927.6"/>
+<text x="75" y="919.6" fill="#507787" stroke="none" font-family="Arial" font-size="16">hip 0.84H</text>
+<line x1="70" y1="1230.0" x2="930" y2="1230.0"/>
+<text x="75" y="1222.0" fill="#507787" stroke="none" font-family="Arial" font-size="16">ground 0.00H</text>
+</g>
+<g fill="#d9e8ec" stroke="#173b49" stroke-width="3">
+<ellipse cx="500.0" cy="330.0" rx="201.6" ry="180.0"/>
+<path d="M370.4,538.8 L320.0,610.8 L323.6,726.0 L330.8,841.2 L345.2,920.4 L654.8,920.4 L669.2,841.2 L676.4,726.0 L680.0,610.8 L629.6,538.8 Z"/>
+<path d="M230.0,610.8 L217.4,682.8 L204.8,790.8 L176.0,906.0 L312.8,906.0 L305.6,790.8 L329.0,682.8 L352.4,610.8 Z"/>
+<path d="M647.6,610.8 L671.0,682.8 L694.4,790.8 L687.2,906.0 L824.0,906.0 L795.2,790.8 L782.6,682.8 L770.0,610.8 Z"/>
+<path d="M361.4,934.8 L363.2,1035.6 L365.0,1136.4 L480.2,1136.4 L482.0,1035.6 L483.8,934.8 Z"/>
+<ellipse cx="411.8" cy="1186.8" rx="90.0" ry="43.2"/>
+<path d="M516.2,934.8 L518.0,1035.6 L519.8,1136.4 L635.0,1136.4 L636.8,1035.6 L638.6,934.8 Z"/>
+<ellipse cx="588.2" cy="1186.8" rx="90.0" ry="43.2"/>
+</g>
+<line x1="500" y1="80" x2="500" y2="1240" stroke="#5db2cf" stroke-width="1"/>
+<circle cx="500.0" cy="150.0" r="5" fill="#ec7d31"><title>crown</title></circle>
+<circle cx="500.0" cy="330.0" r="5" fill="#ec7d31"><title>head_center</title></circle>
+<circle cx="500.0" cy="510.0" r="5" fill="#ec7d31"><title>chin</title></circle>
+<circle cx="500.0" cy="531.6" r="5" fill="#ec7d31"><title>neck</title></circle>
+<circle cx="716.0" cy="610.8" r="5" fill="#ec7d31"><title>shoulder_left</title></circle>
+<circle cx="284.0" cy="610.8" r="5" fill="#ec7d31"><title>shoulder_right</title></circle>
+<circle cx="762.8" cy="898.8" r="5" fill="#ec7d31"><title>hand_left</title></circle>
+<circle cx="237.2" cy="898.8" r="5" fill="#ec7d31"><title>hand_right</title></circle>
+<circle cx="500.0" cy="927.6" r="5" fill="#ec7d31"><title>hip_center</title></circle>
+<circle cx="572.0" cy="927.6" r="5" fill="#ec7d31"><title>hip_left</title></circle>
+<circle cx="428.0" cy="927.6" r="5" fill="#ec7d31"><title>hip_right</title></circle>
+<circle cx="572.0" cy="1150.8" r="5" fill="#ec7d31"><title>ankle_left</title></circle>
+<circle cx="428.0" cy="1150.8" r="5" fill="#ec7d31"><title>ankle_right</title></circle>
+<circle cx="500.0" cy="1230.0" r="5" fill="#ec7d31"><title>ground</title></circle>
+</svg>

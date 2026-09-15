@@ -1,7 +1,7 @@
 import bpy, json
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
-ASSET=ROOT/'character-assets/rpm/rpm-base-v2-0.glb'
+ASSET=ROOT/'character-assets/rpm/rpm-base-v2-1.glb'
 BLUEPRINT=ROOT/'character-assets/rpm/rpm-canonical-blueprint-v1.json'
 bp=json.loads(BLUEPRINT.read_text())
 bpy.ops.wm.read_factory_settings(use_empty=True)

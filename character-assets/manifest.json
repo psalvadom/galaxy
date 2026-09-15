@@ -28,23 +28,23 @@
       "archive_sha256": "a95a02b556735246570549d0c4a1fcd13ea46ede18187c63d463575a56fd6e1d"
     },
     {
-      "id": "rpm-base-v2-0",
-      "name": "RPM Canonical Body v2.0",
+      "id": "rpm-base-v2-1",
+      "name": "RPM Canonical Body v2.1",
       "author": "RPM project",
       "source": "Blueprint-driven procedural geometry generated in-repo with Blender headless",
       "license": "Project-original geometry; animation carrier/rig derived from Kenney Mini Characters under CC0-1.0",
       "commercial_use": true,
       "model": {
-        "path": "rpm/rpm-base-v2-0.glb",
-        "sha256": "e82c1d78c919af377bef5670caecaf6fdb04d62e056533854e39c6cb433c5c71"
+        "path": "rpm/rpm-base-v2-1.glb",
+        "sha256": "db18b0a5e738b710c98a9c2c7afe76310076ceb974594caabd2c40ea5c642edf"
       },
       "build_script": "../tools/build_rpm_base_v2.py",
       "rig": "7 semantic joints; Kenney CC0 rest matrices preserved as animation carrier",
       "animations": 32,
-      "notes": "Project-original canonical geometry generated strictly from rpm.character.blueprint.v1. One body/one rig; role clothing and props remain Presentation overlays. Kenney Mini Characters CC0 supplies only the proven 7-bone animation/action carrier; RPM geometry/proportions are blueprint authority.",
+      "notes": "Project-original canonical geometry generated from orthographic blueprint v1. Geometry, hair/head metrics and role-module dimensions are blueprint-driven; Kenney Mini Characters CC0 remains animation carrier only.",
       "blueprint": {
         "path": "rpm/rpm-canonical-blueprint-v1.json",
-        "sha256": "2220475049a3e53c4fef4584e72d3424f6b5f4edd6d2f317a8f4775c8f5e50dc",
+        "sha256": "baee2e17619555e705920bc1d2ee9e05c653faa52a80c2573e506f4ef0d4263d",
         "schema": "rpm.character.blueprint.v1",
         "version": 1
       }

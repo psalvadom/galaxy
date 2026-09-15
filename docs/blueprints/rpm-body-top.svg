@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1320" viewBox="0 0 1000 1320">
+<rect width="100%" height="100%" fill="#f8fbfc"/>
+<text x="48" y="58" font-family="Arial" font-size="30" font-weight="700" fill="#0c2634">RPM Canonical Body — TOP ORTHOGRAPHIC</text>
+<g stroke="#abc8d2" stroke-width="1" stroke-dasharray="6 7" fill="none">
+</g>
+<g transform="translate(0,100)" fill="#d9e8ec" stroke="#173b49" stroke-width="3">
+<ellipse cx="500.0" cy="500.0" rx="201.6" ry="187.2"/>
+<ellipse cx="500.0" cy="500.0" rx="180.0" ry="126.0" fill="none" stroke="#4f899f"/>
+</g>
+<text x="64" y="1180" font-family="Arial" font-size="18" fill="#507787">Head solid; torso outline. Hair/headwear excluded from canonical skull dimensions.</text>
+</svg>

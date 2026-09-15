@@ -1,10 +1,10 @@
-import bpy, json
+import bpy, json, math
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 BLUEPRINT = ROOT / 'character-assets/rpm/rpm-canonical-blueprint-v1.json'
 SRC = ROOT / 'character-assets/third-party/kenney-mini/character-male-a.glb'
-OUT = ROOT / 'character-assets/rpm/rpm-base-v2-0.glb'
+OUT = ROOT / 'character-assets/rpm/rpm-base-v2-1.glb'
 BP = json.loads(BLUEPRINT.read_text())
 H = float(BP['model']['head_unit'])
 U = lambda v: float(v) * H
@@ -40,32 +40,49 @@ def ellipsoid(name, loc, half_scale, bone, mat, seg=20, rings=12):
     return o
 
 
-def rounded_frustum(name, loc, top_w, bottom_w, top_d, bottom_d, height, bone, mat, bevel):
-    tw,bw,td,bd,h = map(U,(top_w,bottom_w,top_d,bottom_d,height))
-    z0,z1=-h/2,h/2
-    verts=[(-bw/2,-bd/2,z0),(bw/2,-bd/2,z0),(bw/2,bd/2,z0),(-bw/2,bd/2,z0),
-           (-tw/2,-td/2,z1),(tw/2,-td/2,z1),(tw/2,td/2,z1),(-tw/2,td/2,z1)]
-    faces=[(0,1,2,3),(4,7,6,5),(0,4,5,1),(1,5,6,2),(2,6,7,3),(4,0,3,7)]
+def loft_sections(name, sections, bone, mat, exponent=3.0, segments=28, center_x_sign=0):
+    verts=[]; faces=[]
+    for ring_i,sec in enumerate(sections):
+        cx=(float(sec.get('center_x',0))*center_x_sign if center_x_sign else float(sec.get('center_x',0)))
+        z=U(sec['z']); a=U(sec['width'])/2; b=U(sec['depth'])/2
+        for i in range(segments):
+            t=2*math.pi*i/segments;c=math.cos(t);q=math.sin(t)
+            x=U(cx)+a*math.copysign(abs(c)**(2/exponent),c)
+            y=b*math.copysign(abs(q)**(2/exponent),q)
+            verts.append((x,y,z))
+    for r in range(len(sections)-1):
+        base=r*segments;nxt=(r+1)*segments
+        for i in range(segments):
+            j=(i+1)%segments;faces.append((base+i,base+j,nxt+j,nxt+i))
+    # caps
+    bottom=len(verts); verts.append((U((float(sections[0].get('center_x',0))*center_x_sign if center_x_sign else float(sections[0].get('center_x',0)))),0,U(sections[0]['z'])))
+    top=len(verts); verts.append((U((float(sections[-1].get('center_x',0))*center_x_sign if center_x_sign else float(sections[-1].get('center_x',0)))),0,U(sections[-1]['z'])))
+    for i in range(segments):
+        j=(i+1)%segments;faces.append((bottom,j,i));a0=(len(sections)-1)*segments;faces.append((top,a0+i,a0+j))
     mesh=bpy.data.meshes.new(name+'-geometry');mesh.from_pydata(verts,[],faces);mesh.update()
-    o=bpy.data.objects.new(name,mesh);bpy.context.collection.objects.link(o);o.location=loc;o.data.materials.append(mat)
-    bpy.context.view_layer.objects.active=o;o.select_set(True)
-    mod=o.modifiers.new('Soft bevel','BEVEL');mod.width=U(bevel);mod.segments=3
-    bpy.ops.object.modifier_apply(modifier=mod.name)
+    o=bpy.data.objects.new(name,mesh);bpy.context.collection.objects.link(o);o.data.materials.append(mat)
     vg=o.vertex_groups.new(name=bone);vg.add(range(len(o.data.vertices)),1.0,'REPLACE')
-    for poly in o.data.polygons: poly.use_smooth=True
-    o.select_set(False)
+    for poly in o.data.polygons:poly.use_smooth=True
     return o
 
-T, A, L, F, Hd = BP['torso'], BP['arms'], BP['legs'], BP['feet'], BP['head']
-parts = []
-parts.append(rounded_frustum('torso',(0,0,U(T['center_z'])),T['top_width'],T['bottom_width'],T['top_depth'],T['bottom_depth'],T['height'],'torso',M_SHIRT,T['bevel']))
-for sign, bone, suffix in [(1, 'arm-left', 'left'), (-1, 'arm-right', 'right')]:
-    shoulder_x=sign*U(A['shoulder_center_x'])
-    parts.append(rounded_frustum(f'sleeve-{suffix}',(shoulder_x,0,U(1.43)),A['sleeve_top_width'],A['sleeve_bottom_width'],A['sleeve_depth'],A['sleeve_depth'],A['sleeve_height'],bone,M_SHIRT,A['sleeve_bevel']))
-    parts.append(rounded_frustum(f'arm-{suffix}-skin',(sign*U(A['skin_center_x']),0,U(A['skin_center_z'])),A['skin_top_width'],A['skin_bottom_width'],A['skin_top_depth'],A['skin_bottom_depth'],A['skin_height'],bone,M_SKIN,A['skin_bevel']))
-for sign, bone, suffix in [(1, 'leg-left', 'left'), (-1, 'leg-right', 'right')]:
-    parts.append(rounded_frustum(f'leg-{suffix}',(sign*U(L['center_x']),0,U(L['center_z'])),L['width'],L['width'],L['depth'],L['depth'],L['visual_height'],bone,M_PANTS,L['bevel']))
-    parts.append(ellipsoid(f'shoe-{suffix}',(sign*U(F['center_x']),-U(.08),U(F['center_z'])),(U(F['width']/2),U(F['depth']/2),U(F['height']/2)),bone,M_SHOE,20,12))
+T,A,L,F,Hd=BP['torso'],BP['arms'],BP['legs'],BP['feet'],BP['head']
+S=BP['cross_sections'];shape=BP.get('shape_language',{})
+parts=[]
+parts.append(loft_sections('torso',S['torso'],'torso',M_SHIRT,float(shape.get('torso_exponent',3.4)),32))
+for sign,bone,suffix in [(1,'arm-left','left'),(-1,'arm-right','right')]:
+    arm_parts=BP['arm_parts'];skin=arm_parts['skin_sections'];sleeve_spec=arm_parts.get('sleeve_center')
+    if arm_parts.get('sleeve_shape')=='ellipsoid' and sleeve_spec:
+        parts.append(ellipsoid(f'sleeve-{suffix}',(sign*U(sleeve_spec['x']),0,U(sleeve_spec['z'])),(U(sleeve_spec['width']/2),U(sleeve_spec['depth']/2),U(sleeve_spec['height']/2)),bone,M_SHIRT,20,12))
+    else:
+        parts.append(loft_sections(f'sleeve-{suffix}',arm_parts['sleeve_sections'],bone,M_SHIRT,float(shape.get('arm_exponent',3.0)),24,sign))
+    parts.append(loft_sections(f'arm-{suffix}-skin',skin,bone,M_SKIN,float(shape.get('arm_exponent',3.0)),24,sign))
+    hand=arm_parts.get('hand_center')
+    if arm_parts.get('hand_shape')=='ellipsoid' and hand:
+        parts.append(ellipsoid(f'hand-{suffix}',(sign*U(hand['x']),0,U(hand['z'])),(U(hand['width']/2),U(hand['depth']/2),U(hand['height']/2)),bone,M_SKIN,20,12))
+for sign,bone,suffix in [(1,'leg-left','left'),(-1,'leg-right','right')]:
+    legsecs=[dict(sec,center_x=L['center_x']) for sec in S['leg']]
+    parts.append(loft_sections(f'leg-{suffix}',legsecs,bone,M_PANTS,float(shape.get('leg_exponent',3.2)),24,sign))
+    parts.append(ellipsoid(f'shoe-{suffix}',(sign*U(F['center_x']),-U(.055),U(F['center_z'])),(U(F['width']/2),U(F['depth']/2),U(F['height']/2)),bone,M_SHOE,24,14))
 
 for o in parts:
     o.select_set(True)

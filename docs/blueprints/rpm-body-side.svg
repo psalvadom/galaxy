@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1320" viewBox="0 0 1000 1320">
+<rect width="100%" height="100%" fill="#f8fbfc"/>
+<text x="48" y="58" font-family="Arial" font-size="30" font-weight="700" fill="#0c2634">RPM Canonical Body — SIDE ORTHOGRAPHIC</text>
+<g stroke="#abc8d2" stroke-width="1" stroke-dasharray="6 7" fill="none">
+<line x1="70" y1="150.0" x2="930" y2="150.0"/>
+<text x="75" y="142.0" fill="#507787" stroke="none" font-family="Arial" font-size="16">crown 3.00H</text>
+<line x1="70" y1="510.0" x2="930" y2="510.0"/>
+<text x="75" y="502.0" fill="#507787" stroke="none" font-family="Arial" font-size="16">chin 2.00H</text>
+<line x1="70" y1="610.8" x2="930" y2="610.8"/>
+<text x="75" y="602.8" fill="#507787" stroke="none" font-family="Arial" font-size="16">shoulder 1.72H</text>
+<line x1="70" y1="927.6" x2="930" y2="927.6"/>
+<text x="75" y="919.6" fill="#507787" stroke="none" font-family="Arial" font-size="16">hip 0.84H</text>
+<line x1="70" y1="1230.0" x2="930" y2="1230.0"/>
+<text x="75" y="1222.0" fill="#507787" stroke="none" font-family="Arial" font-size="16">ground 0.00H</text>
+</g>
+<g fill="#d9e8ec" stroke="#173b49" stroke-width="3">
+<ellipse cx="500.0" cy="330.0" rx="187.2" ry="180.0"/>
+<path d="M402.8,538.8 L381.2,610.8 L370.4,726.0 L374.0,841.2 L384.8,920.4 L615.2,920.4 L626.0,841.2 L629.6,726.0 L618.8,610.8 L597.2,538.8 Z"/>
+<path d="M444.2,610.8 L447.8,682.8 L451.4,790.8 L437.0,906.0 L563.0,906.0 L548.6,790.8 L552.2,682.8 L555.8,610.8 Z"/>
+<path d="M438.8,934.8 L440.6,1035.6 L442.4,1136.4 L557.6,1136.4 L559.4,1035.6 L561.2,934.8 Z"/>
+<ellipse cx="485.6" cy="1186.8" rx="97.2" ry="43.2"/>
+</g>
+<line x1="500" y1="80" x2="500" y2="1240" stroke="#5db2cf" stroke-width="1"/>
+</svg>
