@@ -448,6 +448,12 @@
         "demandMultiplier": 1.25,
         "requiresInternet": true
       }
-    ]
+    ],
+    "deliveryEconomics": {
+      "ingredientCostRatio": 0.3,
+      "packingSeconds": 0.55,
+      "courierPickupSeconds": 1.4,
+      "deliveryEtaSeconds": 3.0
+    }
   }
 }
