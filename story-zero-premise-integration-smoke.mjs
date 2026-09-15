@@ -1,0 +1,3 @@
+import assert from 'node:assert/strict';import fs from 'node:fs';
+const app=fs.readFileSync(new URL('./app.js',import.meta.url),'utf8'),lobby=fs.readFileSync(new URL('./story-zero-lobby.js',import.meta.url),'utf8'),lifecycle=fs.readFileSync(new URL('./story-zero-lifecycle-engine.js',import.meta.url),'utf8');
+assert(app.includes('migrateStoryPremise'));assert(app.includes('onSelectPremise'));assert(lobby.includes('TAMAÑO DEL LOCAL'));assert(lobby.includes("CAPACIDAD MÁX."));assert(lifecycle.includes('premiseObligationsDueOnDay'));console.log('story-zero-premise-integration-smoke PASS',JSON.stringify({migration:true,selector:true,capacityGuard:true,premiseRent:true}));

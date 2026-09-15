@@ -1,5 +1,6 @@
 import {createRestaurantStory,validateRestaurantStory} from './story-portfolio-engine.js';
 import {addAsset,addEmployee,appendLedgerEntry,cashBalance} from './world-engine.js';
+import {premiseTableLimit,selectedPremiseProfile,validateBusinessModelConfig} from './story-zero-business-model.js';
 
 export const STORY_ZERO_RULES_VERSION=1;
 const clone=value=>JSON.parse(JSON.stringify(value));
@@ -8,7 +9,7 @@ const number=(value,fallback=0)=>Number.isFinite(Number(value))?Number(value):fa
 const required=(condition,message)=>{if(!condition)throw new Error(`STORY_ZERO_RULES: ${message}`)};
 
 export function validateStoryZeroConfig(config){
- required(Number(config?.version)===STORY_ZERO_RULES_VERSION,'unsupported config version');
+ required(Number(config?.version)===STORY_ZERO_RULES_VERSION,'unsupported config version');validateBusinessModelConfig(config);
  required(config?.currency==='MXN','Story Zero v1 currency must be MXN');
  required(config?.tiers?.I&&!config.tiers.I.locked,'Historia I must be available');
  required(config?.tiers?.II?.locked&&config?.tiers?.III?.locked,'Historia II/III must remain locked in v1');
@@ -30,17 +31,18 @@ export function createFirstBusinessStory({id,profileId,name,location=null,config
  validateStoryZeroConfig(config);const tier=config.tiers.I;
  const story=createRestaurantStory({id,profileId,name,tierId:'I',status:tier.initialStatus||'setup',currency:config.currency,initialCash:tier.initialCapital,source:'story-zero-first-business'});
  story.storyState.assets=[];story.storyState.employees=[];
- story.storyState.business={...(story.storyState.business??{}),dayPreparing:true,dayClosed:false,location:location?clone(location):null,setup:{locationSelected:!!location,services:{power:false,water:false,internet:false},permits:{operation:false}},shell:{empty:true,version:1}};
+ story.storyState.business={...(story.storyState.business??{}),dayPreparing:true,dayClosed:false,location:location?clone(location):null,premise:null,setup:{locationSelected:!!location,services:{power:false,water:false,internet:false},permits:{operation:false}},shell:{empty:true,version:1}};
  story.storyState.business.kitchenFlow={...(story.storyState.business.kitchenFlow??{}),cleanPlates:0,dirtyPlates:0,prepStock:0,prepMadeToday:0};
  return story;
 }
 
 function assetQuantity(story,definitionId){return (story.storyState.assets??[]).filter(a=>a.definitionId===definitionId&&a.status!=='removed').reduce((sum,a)=>sum+Math.max(0,Number(a.quantity)||0),0)}
 function employeeCount(story,role){return (story.storyState.employees??[]).filter(e=>e.role===role&&e.status!=='inactive').length}
-export function evaluateOpeningRequirement(story,requirement){
+export function evaluateOpeningRequirement(story,requirement,config){
  const business=story.storyState.business??{},flow=business.kitchenFlow??{};let satisfied=false,current=null;
  if(requirement.kind==='identity'){current=story[requirement.field];satisfied=!!text(current)}
  else if(requirement.kind==='location'){current=business.location;satisfied=business.setup?.locationSelected===true&&!!current&&Number.isFinite(Number(current.lat))&&Number.isFinite(Number(current.lng))}
+ else if(requirement.kind==='premise'){current=selectedPremiseProfile(story,config);satisfied=!!current}
  else if(requirement.kind==='service'){current=!!business.setup?.services?.[requirement.key];satisfied=current===true}
  else if(requirement.kind==='permit'){current=!!business.setup?.permits?.[requirement.key];satisfied=current===true}
  else if(requirement.kind==='asset'){current=assetQuantity(story,requirement.definitionId);satisfied=current>=number(requirement.minimum,1)}
@@ -51,14 +53,14 @@ export function evaluateOpeningRequirement(story,requirement){
 
 export function deriveOpeningReadiness(story,config){
  validateRestaurantStory(story);validateStoryZeroConfig(config);required(story.tierId==='I','opening v1 supports Historia I only');required(!['bankrupt','sold'].includes(story.status),'terminal restaurant cannot open');
- const requirements=config.openingRequirements.map(r=>evaluateOpeningRequirement(story,r)),blockers=requirements.filter(r=>!r.satisfied);
+ const requirements=config.openingRequirements.map(r=>evaluateOpeningRequirement(story,r,config)),blockers=requirements.filter(r=>!r.satisfied);
  return {version:1,restaurantStoryId:story.id,canOpen:blockers.length===0,requirements,blockers:blockers.map(x=>({id:x.id,label:x.label}))};
 }
 
 
 export function storySetupItemApplicationCount(story,itemId){return (story?.storyState?.ledger??[]).filter(e=>['setup_purchase','setup_grant'].includes(e.kind)&&e.meta?.setupItemId===itemId).length}
 function applyStorySetupEffect(story,item,sequence,{source='cash'}={}){const effect=item.effect??{};if(effect.kind==='service')story.storyState.business.setup.services[effect.key]=true;else if(effect.kind==='permit')story.storyState.business.setup.permits[effect.key]=true;else if(effect.kind==='asset'){addAsset(story.storyState,{id:`setup-${item.id}-${sequence}`,definitionId:effect.definitionId,quantity:1,meta:{setupItemId:item.id,source,portfolioRecoveryPoints:Math.max(0,Math.floor(number(effect.portfolioRecoveryPoints))),portfolioRecoveryEligible:source==='cash'&&effect.portfolioRecoveryEligible===true}});if(number(effect.cleanPlates)>0){const flow=story.storyState.business.kitchenFlow;flow.plateCapacity=Math.max(number(flow.plateCapacity),number(effect.cleanPlates));flow.cleanPlates=Math.max(number(flow.cleanPlates),number(effect.cleanPlates))}}else if(effect.kind==='employee')addEmployee(story.storyState,{id:`setup-${effect.role}-${sequence}`,role:effect.role,status:'active'});else throw new Error(`STORY_ZERO_RULES: unsupported setup effect ${effect.kind}`);return clone(effect)}
-function setupItemFor(story,config,itemId){validateRestaurantStory(story);validateStoryZeroConfig(config);required(story.status==='setup','setup changes require setup status');const item=config.setupCatalog.find(x=>x.id===itemId);required(item,`unknown setup item ${itemId}`);const previous=storySetupItemApplicationCount(story,item.id);required(item.repeatable||previous===0,`setup item already applied ${item.id}`);return {item,previous,sequence:previous+1}}
+function setupItemFor(story,config,itemId){validateRestaurantStory(story);validateStoryZeroConfig(config);required(story.status==='setup','setup changes require setup status');const item=config.setupCatalog.find(x=>x.id===itemId);required(item,`unknown setup item ${itemId}`);const previous=storySetupItemApplicationCount(story,item.id);required(item.repeatable||previous===0,`setup item already applied ${item.id}`);if(item.effect?.kind==='asset'&&item.effect?.definitionId==='dining.table'){const limit=premiseTableLimit(story,config);required(limit!==null,'select premise before buying tables');required(assetQuantity(story,'dining.table')<limit,`premise supports at most ${limit} tables`)}return {item,previous,sequence:previous+1}}
 export function purchaseStorySetupItem(story,config,itemId){const {item,sequence}=setupItemFor(story,config,itemId);required(cashBalance(story.storyState)>=number(item.price),'insufficient restaurant cash');appendLedgerEntry(story.storyState,{kind:'setup_purchase',amount:-number(item.price),currency:config.currency,reference:`setup:${item.id}:${sequence}`,meta:{setupItemId:item.id,sequence,source:'cash'}});const effect=applyStorySetupEffect(story,item,sequence,{source:'cash'});return {itemId:item.id,sequence,paid:number(item.price),cashAfter:cashBalance(story.storyState),effect}}
 export function grantStorySetupItem(story,config,itemId,{grantId='portfolio-benefit'}={}){const {item,sequence}=setupItemFor(story,config,itemId);appendLedgerEntry(story.storyState,{kind:'setup_grant',amount:0,currency:config.currency,reference:`grant:${grantId}:${item.id}:${sequence}`,meta:{setupItemId:item.id,sequence,source:'portfolio_points',grantId:String(grantId)}});const effect=applyStorySetupEffect(story,item,sequence,{source:'portfolio_points'});return {itemId:item.id,sequence,paid:0,cashAfter:cashBalance(story.storyState),effect}}
 

@@ -1,9 +1,11 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {createFirstBusinessStory,purchaseStorySetupItem,migrateStoryZeroRequiredStaff,deriveOpeningReadiness} from './story-zero-rules.js';
+import {selectStoryPremise,premiseObligationsDueOnDay} from './story-zero-business-model.js';
 import {activateRestaurantStory} from './story-zero-lifecycle-engine.js';
 const config=JSON.parse(fs.readFileSync(new URL('./config/story-zero.json',import.meta.url),'utf8'));
 const setup=createFirstBusinessStory({id:'new',profileId:'p',name:'NEW',location:{source:'test',lat:20.85,lng:-86.89},config});
+selectStoryPremise(setup,config,'standard');
 for(const id of ['permit.operation','service.power','service.water','service.internet','kitchen.basic','payment.basic','staff.cook'])purchaseStorySetupItem(setup,config,id);
 for(let i=0;i<4;i++)purchaseStorySetupItem(setup,config,'dining.table');setup.storyState.business.kitchenFlow.prepStock=3;
 assert.equal(deriveOpeningReadiness(setup,config).blockers.some(x=>x.id==='employee.waiter'),true);

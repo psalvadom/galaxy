@@ -41,6 +41,11 @@
       "label": "UBICACIÓN ELEGIDA"
     },
     {
+      "id": "premise.selected",
+      "kind": "premise",
+      "label": "TAMAÑO DEL LOCAL"
+    },
+    {
       "id": "service.power",
       "kind": "service",
       "key": "power",
@@ -115,15 +120,6 @@
     }
   ],
   "recurringObligations": [
-    {
-      "id": "rent",
-      "label": "RENTA",
-      "amount": 8500,
-      "currency": "MXN",
-      "cadenceDays": 7,
-      "firstDueDay": 7,
-      "critical": true
-    },
     {
       "id": "power",
       "label": "LUZ",
@@ -366,5 +362,92 @@
     "reserveHorizonDays": 2,
     "bankruptAfterInsolventCloses": 2,
     "assetRecoveryRate": 0.35
+  },
+  "businessModel": {
+    "version": 1,
+    "defaultLegacyPremiseId": "standard",
+    "premiseProfiles": [
+      {
+        "id": "compact",
+        "label": "LOCAL PEQUEÑO",
+        "available": true,
+        "floorAreaM2": 55,
+        "maxTables": 4,
+        "kitchenCapacity": 1.0,
+        "rent": {
+          "amount": 6000,
+          "cadenceDays": 7,
+          "firstDueDay": 7
+        },
+        "channels": {
+          "dining": true,
+          "delivery": true
+        },
+        "demandPotential": {
+          "dining": 0.9,
+          "online": 1.05
+        }
+      },
+      {
+        "id": "standard",
+        "label": "LOCAL MEDIANO",
+        "available": true,
+        "floorAreaM2": 95,
+        "maxTables": 6,
+        "kitchenCapacity": 1.15,
+        "rent": {
+          "amount": 8500,
+          "cadenceDays": 7,
+          "firstDueDay": 7
+        },
+        "channels": {
+          "dining": true,
+          "delivery": true
+        },
+        "demandPotential": {
+          "dining": 1.0,
+          "online": 1.0
+        }
+      },
+      {
+        "id": "large",
+        "label": "LOCAL GRANDE",
+        "available": true,
+        "floorAreaM2": 150,
+        "maxTables": 10,
+        "kitchenCapacity": 1.35,
+        "rent": {
+          "amount": 13500,
+          "cadenceDays": 7,
+          "firstDueDay": 7
+        },
+        "channels": {
+          "dining": true,
+          "delivery": true
+        },
+        "demandPotential": {
+          "dining": 1.18,
+          "online": 0.95
+        }
+      }
+    ],
+    "deliveryChannels": [
+      {
+        "id": "direct",
+        "label": "VENTA DIRECTA",
+        "commissionRate": 0.05,
+        "packagingCost": 18,
+        "demandMultiplier": 0.8,
+        "requiresInternet": true
+      },
+      {
+        "id": "marketplace",
+        "label": "MARKETPLACE",
+        "commissionRate": 0.2,
+        "packagingCost": 18,
+        "demandMultiplier": 1.25,
+        "requiresInternet": true
+      }
+    ]
   }
 }
