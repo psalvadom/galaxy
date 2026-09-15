@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+const app=fs.readFileSync(new URL('./app.js',import.meta.url),'utf8');
+const html=fs.readFileSync(new URL('./index.html',import.meta.url),'utf8');
+assert(app.includes('function lockTableForCurrentDay('));
+assert(app.includes("routeLockedDay=currentDay"));
+assert(app.includes("reason='SIN RUTA · ESTE TURNO'"));
+assert(app.includes("routeFailure=reason==='RUTA BLOQUEADA'||reason==='SIN RUTA'"));
+assert(app.includes("'SIN RUTA · NO SE USARÁ ESTE TURNO'"));
+assert(app.includes("t.routeLockedDay=0;t.routeLockReason=''"));
+assert(app.includes("const routeReady=reservations.every"));
+assert(app.includes("operational=tables.filter(t=>t.group.visible&&!tableRouteLocked(t))"));
+assert(!app.includes("feedbackLabel='REINTENTA MESA'}for(const c of members"));
+assert(html.includes('app.js?v=155'));
+console.log('table-route-lockout-smoke PASS',JSON.stringify({lockout:true,noRetry:true,nextDayReset:true,capacityExcludesBlocked:true,app:155}));
