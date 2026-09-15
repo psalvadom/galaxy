@@ -1,7 +1,7 @@
 import bpy, math
 from pathlib import Path
-SRC=Path('/home/seisxfbz/apps/rpmx-game-worktrees/character-rpm-base-v1/character-assets/third-party/kenney-mini/character-male-a.glb')
-OUT=Path('/home/seisxfbz/apps/rpmx-game-worktrees/character-rpm-base-v1/character-assets/rpm/rpm-base-v1-7.glb')
+SRC=Path('/home/seisxfbz/apps/rpmx-game-worktrees/character-rpm-base-v1-8/character-assets/third-party/kenney-mini/character-male-a.glb')
+OUT=Path('/home/seisxfbz/apps/rpmx-game-worktrees/character-rpm-base-v1-8/character-assets/rpm/rpm-base-v1-8.glb')
 OUT.parent.mkdir(parents=True,exist_ok=True)
 bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.ops.import_scene.gltf(filepath=str(SRC))
@@ -20,18 +20,16 @@ def sphere(name,loc,scale,bone,material,segments=16,rings=10,rot=(0,0,0)):
     o.data.materials.append(material);vg=o.vertex_groups.new(name=bone);vg.add(range(len(o.data.vertices)),1.0,'REPLACE')
     return o
 parts=[]
-parts.append(sphere('torso',(0,0.018,0.292),(0.130,0.100,0.184),'torso',M_SHIRT))
+parts.append(sphere('torso',(0,0.018,0.292),(0.148,0.108,0.160),'torso',M_SHIRT))
 # Curved hanging arms split into a shirt sleeve + skin forearm + hand; one-bone rig stays unchanged.
-parts.append(sphere('sleeve-left',(0.145,0.014,0.314),(0.050,0.036,0.034),'arm-left',M_SHIRT,14,8,rot=(0,.34,0)))
-parts.append(sphere('forearm-left',(0.205,0.012,0.270),(0.061,0.032,0.031),'arm-left',M_SKIN,14,8,rot=(0,.52,0)))
-parts.append(sphere('arm-left-hand',(0.253,0.010,0.235),(0.034,0.034,0.041),'arm-left',M_HAND,12,8))
-parts.append(sphere('sleeve-right',(-0.145,0.014,0.314),(0.050,0.036,0.034),'arm-right',M_SHIRT,14,8,rot=(0,-.34,0)))
-parts.append(sphere('forearm-right',(-0.205,0.012,0.270),(0.061,0.032,0.031),'arm-right',M_SKIN,14,8,rot=(0,-.52,0)))
-parts.append(sphere('arm-right-hand',(-0.253,0.010,0.235),(0.034,0.034,0.041),'arm-right',M_HAND,12,8))
-parts.append(sphere('leg-left',(0.055,0.025,0.120),(0.044,0.049,0.130),'leg-left',M_PANTS,14,8))
-parts.append(sphere('leg-right',(-0.055,0.025,0.120),(0.044,0.049,0.130),'leg-right',M_PANTS,14,8))
-parts.append(sphere('shoe-left',(0.056,-0.020,0.031),(0.063,0.078,0.030),'leg-left',M_SHOE,14,8))
-parts.append(sphere('shoe-right',(-0.056,-0.020,0.031),(0.063,0.078,0.030),'leg-right',M_SHOE,14,8))
+parts.append(sphere('sleeve-left',(0.158,0.014,0.300),(0.050,0.046,0.062),'arm-left',M_SHIRT,16,9,rot=(0,.10,0)))
+parts.append(sphere('arm-left-skin',(0.190,0.012,0.218),(0.043,0.040,0.094),'arm-left',M_SKIN,16,9,rot=(0,.12,0)))
+parts.append(sphere('sleeve-right',(-0.158,0.014,0.300),(0.050,0.046,0.062),'arm-right',M_SHIRT,16,9,rot=(0,-.10,0)))
+parts.append(sphere('arm-right-skin',(-0.190,0.012,0.218),(0.043,0.040,0.094),'arm-right',M_SKIN,16,9,rot=(0,-.12,0)))
+parts.append(sphere('leg-left',(0.058,0.025,0.110),(0.052,0.053,0.100),'leg-left',M_PANTS,14,8))
+parts.append(sphere('leg-right',(-0.058,0.025,0.110),(0.052,0.053,0.100),'leg-right',M_PANTS,14,8))
+parts.append(sphere('shoe-left',(0.060,-0.028,0.030),(0.072,0.090,0.036),'leg-left',M_SHOE,14,8))
+parts.append(sphere('shoe-right',(-0.060,-0.028,0.030),(0.072,0.090,0.036),'leg-right',M_SHOE,14,8))
 for o in parts:o.select_set(True)
 bpy.context.view_layer.objects.active=parts[0];bpy.ops.object.join();body=bpy.context.object;body.name='body-mesh'
 mod=body.modifiers.new('Armature','ARMATURE');mod.object=arm

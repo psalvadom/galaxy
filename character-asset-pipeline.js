@@ -8,8 +8,8 @@ import {characterEmotionPose,normalizeCharacterEmotion} from './character-emotio
 
 export const HUMANOID_ASSET_ID='kenney-mini-character-male-a-v1';
 export const HUMANOID_MODEL_URL=new URL('./character-assets/third-party/kenney-mini/character-male-a.glb',import.meta.url).href;
-export const RPM_BASE_ASSET_ID='rpm-base-v1-7';
-export const RPM_BASE_MODEL_URL=new URL('./character-assets/rpm/rpm-base-v1-7.glb',import.meta.url).href;
+export const RPM_BASE_ASSET_ID='rpm-base-v1-8';
+export const RPM_BASE_MODEL_URL=new URL('./character-assets/rpm/rpm-base-v1-8.glb',import.meta.url).href;
 export const HUMANOID_BASE_SCALE=1.05;
 export const HUMANOID_SUPPORTED_TRAITS=Object.freeze(['height','shoulders','torso','legs','head','skin','hairStyle','hairColor']);
 export const HUMANOID_ANIMATION_ALIASES=Object.freeze({
@@ -53,14 +53,21 @@ function ensureDNAAppearance(root){
   const sourceHead=root.getObjectByName('head-mesh');
   if(sourceHead)sourceHead.visible=false;
   const group=new THREE.Group();group.name='character-dna-head';
-  if(String(root.userData.characterAssetId||'').startsWith('rpm-base'))group.scale.set(.78,.86,.78);
+  const rpm=String(root.userData.characterAssetId||'').startsWith('rpm-base');
+  if(rpm)group.scale.set(.88,.82,.88);
   const skinMaterial=new THREE.MeshStandardMaterial({color:0xf0c6a4,roughness:.92});
-  const face=new THREE.Mesh(new THREE.SphereGeometry(.158,16,12),skinMaterial);
-  face.position.set(0,.16,0);face.scale.set(.92,1,.92);group.add(face);
+  const face=new THREE.Mesh(new THREE.SphereGeometry(rpm?.164:.158,18,12),skinMaterial);
+  face.position.set(0,.16,0);face.scale.set(rpm?1.02:.92,rpm?.91:1,rpm?.96:.92);group.add(face);
+  let panel=null,panelMaterial=null;
+  if(rpm){
+    panelMaterial=new THREE.MeshStandardMaterial({color:0xf3c9a7,roughness:.94});
+    panel=new THREE.Mesh(new THREE.SphereGeometry(.116,18,10),panelMaterial);
+    panel.position.set(0,.154,.146);panel.scale.set(.94,.80,.10);group.add(panel);
+  }
   const hair=new THREE.Group();hair.name='character-dna-hair';group.add(hair);
   const features=new THREE.Group();features.name='character-dna-face-features';group.add(features);
   headBone.add(group);
-  const refs={group,face,hair,features,skinMaterial};
+  const refs={group,face,panel,panelMaterial,hair,features,skinMaterial,rpm};
   root.userData.characterDNAAppearance=refs;
   return refs;
 }
@@ -71,8 +78,8 @@ function rebuildHair(refs,style,color){
   if(style==='none')return;
   const material=new THREE.MeshStandardMaterial({color,roughness:.86});
   const add=(geometry,x,y,z,sx=1,sy=1,sz=1)=>{const mesh=new THREE.Mesh(geometry,material.clone());mesh.position.set(x,y,z);mesh.scale.set(sx,sy,sz);refs.hair.add(mesh);return mesh};
-  if(style==='buzz')add(new THREE.SphereGeometry(.161,14,8,0,Math.PI*2,0,Math.PI*.40),0,.165,0,.94,1,.94);
-  else if(style==='short')add(new THREE.SphereGeometry(.166,14,8,0,Math.PI*2,0,Math.PI*.46),0,.165,0,.96,1,.96);
+  if(style==='buzz')add(new THREE.SphereGeometry(.164,refs.rpm?24:14,refs.rpm?12:8,0,Math.PI*2,0,Math.PI*(refs.rpm?.33:.40)),0,refs.rpm?.178:.165,0,.95,.96,.95);
+  else if(style==='short')add(new THREE.SphereGeometry(.168,refs.rpm?24:14,refs.rpm?12:8,0,Math.PI*2,0,Math.PI*(refs.rpm?.43:.46)),0,refs.rpm?.174:.165,0,.97,.98,.97);
   else if(style==='curly'){
     add(new THREE.SphereGeometry(.154,12,8,0,Math.PI*2,0,Math.PI*.43),0,.168,0,.98,1,.98);
     for(const [x,z] of [[-.10,-.02],[-.05,-.10],[.03,-.11],[.10,-.03],[.08,.07],[-.07,.08]])add(new THREE.SphereGeometry(.055,8,6),x,.285,z);
@@ -90,7 +97,7 @@ function faceVariantForKey(key){
 function rebuildFaceFeatures(root,refs,skinColor,hairColor,emotion='NEUTRAL',emotionLevel=null,variant=root.userData.characterFaceVariant){
   if(!refs?.features)return;
   disposeOwnedGroup(refs.features);
-  const state=normalizeCharacterEmotion(emotion,emotionLevel),mood=state.id,intensity=state.intensity;
+  const state=normalizeCharacterEmotion(emotion,emotionLevel),mood=state.id,intensity=state.intensity,rpm=isRPMBase(root);
   const eyeMat=new THREE.MeshStandardMaterial({color:0x172126,roughness:.82});
   const browColor=new THREE.Color(hairColor||0x3a281d).lerp(new THREE.Color(0x241a18),.45);
   const browMat=new THREE.MeshStandardMaterial({color:browColor,roughness:.88});
@@ -100,17 +107,17 @@ function rebuildFaceFeatures(root,refs,skinColor,hairColor,emotion='NEUTRAL',emo
   const v=variant||faceVariantForKey('character');
   const eyeEmotionScale=mood==='FELIZ'?1+.055*intensity:mood==='MOLESTO'?1-.045*intensity:1;
   for(const x of [-v.eyeSpacing,v.eyeSpacing]){
-    const eye=new THREE.Mesh(new THREE.SphereGeometry(.014,8,6),eyeMat.clone());eye.position.set(x,v.eyeY,.143);eye.scale.set(.82*v.eyeScale*eyeEmotionScale,v.eyeScale*eyeEmotionScale,.38);refs.features.add(eye);
+    const eye=new THREE.Mesh(new THREE.SphereGeometry(rpm?.022:.014,10,7),eyeMat.clone());eye.position.set(x*(rpm?1.04:1),rpm?v.eyeY-.004:v.eyeY,rpm?.151:.143);eye.scale.set((rpm?.62:.82)*v.eyeScale*eyeEmotionScale,(rpm?1.34:1)*v.eyeScale*eyeEmotionScale,rpm?.28:.38);refs.features.add(eye);
   }
   const browTilt=mood==='FELIZ'?.045*intensity:mood==='MOLESTO'?-.19*intensity:0;
   const browLift=mood==='FELIZ'?.004*intensity:mood==='MOLESTO'?-.002*intensity:0;
-  for(const [x,sign] of [[-v.eyeSpacing,1],[v.eyeSpacing,-1]]){
-    const brow=new THREE.Mesh(new THREE.BoxGeometry(.038*v.eyeScale,.006,.006),browMat.clone());brow.position.set(x,v.browY+browLift,.145);brow.rotation.z=browTilt*sign;refs.features.add(brow);
+  if(!rpm||mood==='MOLESTO')for(const [x,sign] of [[-v.eyeSpacing,1],[v.eyeSpacing,-1]]){
+    const brow=new THREE.Mesh(new THREE.BoxGeometry((rpm?.032:.038)*v.eyeScale,.006,.006),browMat.clone());brow.position.set(x,rpm?v.browY-.006:v.browY+browLift,rpm?.153:.145);brow.rotation.z=browTilt*sign;refs.features.add(brow);
   }
   if(!String(root.userData.characterAssetId||'').startsWith('rpm-base')){const nose=new THREE.Mesh(new THREE.SphereGeometry(.010,7,5),noseMat);nose.position.set(0,.157,.151);nose.scale.set(v.noseScale,v.noseScale,.55*v.noseScale);refs.features.add(nose)}
-  const mouthTilt=mood==='FELIZ'?-.17*intensity:mood==='MOLESTO'?.145*intensity:0,mouthY=.112+(mood==='FELIZ'?.003*intensity:mood==='MOLESTO'?-.002*intensity:0);
+  const mouthTilt=mood==='FELIZ'?-.17*intensity:mood==='MOLESTO'?.145*intensity:0,mouthY=(rpm?.105:.112)+(mood==='FELIZ'?.003*intensity:mood==='MOLESTO'?-.002*intensity:0);
   for(const [x,sign] of [[-.018,1],[.018,-1]]){
-    const lip=new THREE.Mesh(new THREE.BoxGeometry(.037*v.mouthScale,.006,.005),mouthMat.clone());lip.position.set(x*v.mouthScale,mouthY,.146);lip.rotation.z=mouthTilt*sign;refs.features.add(lip);
+    const lip=new THREE.Mesh(new THREE.BoxGeometry((rpm?.030:.037)*v.mouthScale,.005,.005),mouthMat.clone());lip.position.set(x*v.mouthScale,mouthY,rpm?.153:.146);lip.rotation.z=mouthTilt*sign;refs.features.add(lip);
   }
   root.userData.characterFaceExpression=mood;root.userData.characterEmotionLevel=state.level;root.userData.characterEmotionIntensity=state.intensity;
 }
@@ -119,6 +126,7 @@ function applyDNAAppearance(root,traits,fingerprint){
   const refs=ensureDNAAppearance(root);
   if(!refs)return;
   refs.skinMaterial.color.set(traits.skin);
+  if(refs.panelMaterial){const panelColor=new THREE.Color(traits.skin).lerp(new THREE.Color(0xffffff),.10);refs.panelMaterial.color.copy(panelColor)}
   rebuildHair(refs,traits.hairStyle,traits.hairColor);
   root.userData.characterLastHairColor=traits.hairColor;
   root.userData.characterFaceVariant=faceVariantForKey(fingerprint);
@@ -141,11 +149,11 @@ function ensurePresentationOverlay(root){
     propRightGroup:bind('arm-right','character-presentation-prop-right')
   };
   if(String(root.userData.characterAssetId||'').startsWith('rpm-base')){
-    refs.headGroup.scale.setScalar(.84);
-    refs.torsoGroup.scale.setScalar(.82);
-    refs.armLeftGroup.scale.setScalar(.82);refs.armRightGroup.scale.setScalar(.82);
-    refs.legLeftGroup.scale.setScalar(.84);refs.legRightGroup.scale.setScalar(.84);
-    refs.propRightGroup.scale.setScalar(.90);
+    refs.headGroup.scale.setScalar(.94);
+    refs.torsoGroup.scale.setScalar(.92);
+    refs.armLeftGroup.scale.setScalar(.90);refs.armRightGroup.scale.setScalar(.90);
+    refs.legLeftGroup.scale.setScalar(.90);refs.legRightGroup.scale.setScalar(.90);
+    refs.propRightGroup.scale.setScalar(.92);
   }
   root.userData.characterPresentationOverlay=refs;return refs;
 }
@@ -196,12 +204,20 @@ function paletteColor(preset,key,skinColor){
   return new THREE.Color(value??skinColor);
 }
 function isRPMBase(root){return String(root?.userData?.characterAssetId||'').startsWith('rpm-base-')}
+function rpmRolePalette(preset){
+  const base=preset?.palette;if(!base)return base;
+  if(preset.id==='cook-v4')return {...base,top:0xf4f1e9,trim:0xe4e4dc,apron:0x174a42,accent:0x2d6a5f,trousers:0x262c31,shoe:0x15191d};
+  if(preset.id==='waiter-v1')return {...base,top:0xf1eee6,trim:0xdfe3dd,apron:0x174a42,accent:0x245b52,trousers:0x242a2f,shoe:0x15191d};
+  if(preset.id==='busser-v1')return {...base,top:0x315846,trim:0xdfe4dd,apron:0x243f35,accent:0x596e5d,trousers:0x29322f,shoe:0x171b19,prop:0xe6e1d7};
+  if(preset.id==='dishwasher-v1')return {...base,top:0x30383b,trim:0xd7d9d4,apron:0xf0eee8,accent:0x2e776c,trousers:0x252b2f,shoe:0x15191d,glove:0x3b9d8f};
+  return base;
+}
 function updateRPMBodyMaterials(root,preset,skinColor){
   const refs=ensurePresentationOverlay(root),body=root.getObjectByName('body-mesh');if(!body||!preset?.palette)return false;
   if(!refs.rpmMaterialRecords){
     refs.rpmMaterialRecords=[];body.traverse(node=>{if(node.isMesh||node.isSkinnedMesh)refs.rpmMaterialRecords.push({mesh:node,original:node.material})});
   }
-  const p=preset.palette,resolve=name=>{const n=String(name||'').toLowerCase();return n.includes('shirt')?p.top:n.includes('pants')?p.trousers:n.includes('shoe')?p.shoe:n.includes('hand')?(p.glove??skinColor):skinColor};
+  const p=rpmRolePalette(preset),resolve=name=>{const n=String(name||'').toLowerCase();return n.includes('shirt')?p.top:n.includes('pants')?p.trousers:n.includes('shoe')?p.shoe:n.includes('hand')?(p.glove??skinColor):skinColor};
   if(refs.rpmPresentationMaterials)for(const m of refs.rpmPresentationMaterials)m?.dispose?.();
   refs.rpmPresentationMaterials=[];
   for(const record of refs.rpmMaterialRecords){const source=record.original;if(!source)continue;const m=source.clone();m.color.set(resolve(source.name));m.roughness=.9;record.mesh.material=m;refs.rpmPresentationMaterials.push(m)}
@@ -228,11 +244,11 @@ function restoreBaseBodyPalette(root){
 function hasAttachment(preset,id){return Array.isArray(preset?.attachments)&&preset.attachments.includes(id)}
 function buildRoleAttachments(root,refs,preset){
   if(!preset?.palette)return;
-  const p=preset.palette,top=presentationMaterial(p.top,.93),trim=presentationMaterial(p.trim??p.top,.93),
+  const p=isRPMBase(root)?rpmRolePalette(preset):preset.palette,top=presentationMaterial(p.top,.93),trim=presentationMaterial(p.trim??p.top,.93),
     apron=presentationMaterial(p.apron??p.top,.9),accent=presentationMaterial(p.accent??p.trim??p.top,.88),button=presentationMaterial(p.button??p.trim??p.top,.84);
   if(hasAttachment(preset,'chefHat')){
-    const brim=addCylinder(refs.headGroup,.122,.128,.032,[0,.333,0],top,14);brim.scale.z=.90;
-    for(const [x,z,s] of [[-.058,0,1],[0,-.003,1.03],[.058,0,1]])addSphere(refs.headGroup,.056,[x,.381,z],top,s,.86,.90);
+    const brim=addCylinder(refs.headGroup,.128,.134,.030,[0,isRPMBase(root)?.302:.333,0],top,16);brim.scale.z=.92;
+    const puffY=isRPMBase(root)?.347:.381;for(const [x,z,s] of [[-.058,0,1],[0,-.003,1.03],[.058,0,1]])addSphere(refs.headGroup,.058,[x,puffY,z],top,s,.86,.90);
   }
   if(hasAttachment(preset,'chefCollar')||hasAttachment(preset,'serviceCollar')){
     addBox(refs.torsoGroup,[.060,.018,.010],[-.032,.148,.111],trim,[0,0,-.42]);
@@ -242,15 +258,20 @@ function buildRoleAttachments(root,refs,preset){
     addSphere(refs.torsoGroup,.007,[-.025,y,.119],button,.80,.80,.50);
     addSphere(refs.torsoGroup,.007,[.025,y,.119],button,.80,.80,.50);
   }
-  if(hasAttachment(preset,'apronStraps')){
+  if(hasAttachment(preset,'apronStraps')&&!(isRPMBase(root)&&preset.id==='cook-v4')){
     addBox(refs.torsoGroup,[.014,.105,.005],[-.050,.091,.136],accent,[0,0,-.17]);
     addBox(refs.torsoGroup,[.014,.105,.005],[.050,.091,.136],accent,[0,0,.17]);
   }
-  if(hasAttachment(preset,'apronBib'))addFlatTrapezoid(refs.torsoGroup,.112,.145,.094,[0,.047,.139],apron);
-  if(hasAttachment(preset,'apronSkirt')){
+  if(hasAttachment(preset,'apronBib')&&!(isRPMBase(root)&&preset.id==='cook-v4'))addFlatTrapezoid(refs.torsoGroup,.112,.145,.094,[0,.047,.139],apron);
+  if(hasAttachment(preset,'apronSkirt')&&!(isRPMBase(root)&&preset.id==='cook-v4')){
     addBox(refs.torsoGroup,[.218,.012,.006],[0,-.006,.138],accent);
     addFlatTrapezoid(refs.torsoGroup,.215,.235,.112,[0,-.070,.139],apron);
     addFlatTrapezoid(refs.torsoGroup,.070,.080,.034,[0,-.072,.143],accent);
+  }
+  if(isRPMBase(root)&&preset.id==='cook-v4'){
+    addBox(refs.torsoGroup,[.235,.014,.008],[0,-.030,.140],accent);
+    addFlatTrapezoid(refs.torsoGroup,.228,.242,.095,[0,-.084,.142],apron);
+    addFlatTrapezoid(refs.torsoGroup,.074,.082,.032,[0,-.084,.147],accent);
   }
   if(hasAttachment(preset,'cuffs'))for(const armGroup of [refs.armLeftGroup,refs.armRightGroup])addCylinder(armGroup,.056,.054,.012,[0,-.105,0],trim,9);
   if(isRPMBase(root)&&preset.id==='waiter-v1'){
@@ -318,7 +339,7 @@ function applyCharacterPresentation(root,presentation={}){
   if(presetChanged){
     for(const [key,group] of Object.entries(refs))if(key.endsWith('Group'))disposeOwnedGroup(group);
     restoreBaseBodyPalette(root);
-    const dnaHair=root.getObjectByName('character-dna-hair'),hideHair=preset.hideHair||(isRPMBase(root)&&preset.id==='dishwasher-v1');if(dnaHair)dnaHair.visible=!hideHair;
+    const dnaHair=root.getObjectByName('character-dna-hair'),hideHair=isRPMBase(root)?false:preset.hideHair;if(dnaHair)dnaHair.visible=!hideHair;
     if(preset.id!=='base'){
       buildRoleAttachments(root,refs,preset);updatePresentationBodyPalette(root,preset,root.userData.characterLastSkin||'#f0c6a4');
       root.userData.characterPresentationRole=preset.roleId;root.userData.characterPresentationUniform=preset.uniformId;root.userData.characterOutfitId=isRPMBase(root)?`rpm-${preset.id}`:preset.outfitId;

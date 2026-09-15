@@ -1,6 +1,6 @@
 import * as THREE from './vendor/three.module.js';
 import {CHARACTER_FEATURE_KEY,CHARACTER_TARGET_KEY,CHARACTER_TRAITS,customizeCharacterDNA,generateCharacterDNA} from './character-contracts.js';
-import {applyHumanoidDNA as applyKenneyDNA,applyHumanoidPresentation as applyKenneyPresentation,createHumanoidInstance as createKenneyInstance,createRPMBaseInstance} from './character-asset-pipeline.js?v=10';
+import {applyHumanoidDNA as applyKenneyDNA,applyHumanoidPresentation as applyKenneyPresentation,createHumanoidInstance as createKenneyInstance,createRPMBaseInstance} from './character-asset-pipeline.js?v=12';
 import {applyQuaterniusCookDNA,applyQuaterniusCookPresentation,createQuaterniusCookCapableInstance} from './character-outfit-quaternius.js';
 import {presentationForPresetId} from './character-presentation-presets.js?v=6';
 import {CHARACTER_CAST} from './character-cast.js?v=2';
@@ -31,7 +31,7 @@ const legB=legA.clone();legA.position.set(-1.85,.38,.6);legB.position.set(-.85,.
 const assetProviders=Object.freeze({
   quaternius:{label:'QUATERNIUS MODULAR',badge:'QUATERNIUS · CC0',create:createQuaterniusCookCapableInstance,apply:applyQuaterniusCookDNA,present:applyQuaterniusCookPresentation,runtimeReady:true},
   kenney:{label:'KENNEY MINI',badge:'KENNEY · CC0',create:createKenneyInstance,apply:applyKenneyDNA,present:applyKenneyPresentation,runtimeReady:true},
-  rpm:{label:'RPM BASE v1.7',badge:'RPM · ORIGINAL',create:createRPMBaseInstance,apply:applyKenneyDNA,present:applyKenneyPresentation,runtimeReady:false}
+  rpm:{label:'RPM BASE v1.8',badge:'RPM · ORIGINAL',create:createRPMBaseInstance,apply:applyKenneyDNA,present:applyKenneyPresentation,runtimeReady:false}
 });
 const requestedAsset=new URLSearchParams(location.search).get('asset');
 let assetId=assetProviders[requestedAsset]?requestedAsset:'kenney';
@@ -76,6 +76,7 @@ function applyView(){
   }else{
     camera.fov=36;
     if(assetId==='quaternius'){camera.position.set(2.8,1.35,3.35);camera.lookAt(0,.92,0)}
+    else if(assetId==='rpm'){camera.position.set(0,.98,1.78);camera.lookAt(0,.39,0)}
     else{camera.position.set(1.7,1.08,1.95);camera.lookAt(0,.43,0)}
     characterPivot.rotation.y=studioYaw;
   }
