@@ -8,13 +8,15 @@ import {characterEmotionPose,normalizeCharacterEmotion} from './character-emotio
 
 export const HUMANOID_ASSET_ID='kenney-mini-character-male-a-v1';
 export const HUMANOID_MODEL_URL=new URL('./character-assets/third-party/kenney-mini/character-male-a.glb',import.meta.url).href;
+export const RPM_BASE_ASSET_ID='rpm-base-v1-4';
+export const RPM_BASE_MODEL_URL=new URL('./character-assets/rpm/rpm-base-v1-4.glb',import.meta.url).href;
 export const HUMANOID_BASE_SCALE=1.05;
 export const HUMANOID_SUPPORTED_TRAITS=Object.freeze(['height','shoulders','torso','legs','head','skin','hairStyle','hairColor']);
 export const HUMANOID_ANIMATION_ALIASES=Object.freeze({
   idle:'idle',walk:'walk',sprint:'sprint',sit:'sit',pickup:'pick-up',interact:'interact-right'
 });
 
-let templatePromise=null;
+let templatePromise=null,rpmTemplatePromise=null;
 function loadTemplate(){
   if(!templatePromise){
     templatePromise=new Promise((resolve,reject)=>{
@@ -25,6 +27,11 @@ function loadTemplate(){
 }
 
 export function preloadHumanoidAsset(){return loadTemplate()}
+function loadRPMTemplate(){
+  if(!rpmTemplatePromise)rpmTemplatePromise=new Promise((resolve,reject)=>new GLTFLoader().load(RPM_BASE_MODEL_URL,gltf=>resolve(gltf),undefined,reject));
+  return rpmTemplatePromise;
+}
+export function preloadRPMBaseAsset(){return loadRPMTemplate()}
 function boneByName(root,name){
   let found=null;
   root.traverse(node=>{if(!found&&node.isBone&&node.name===name)found=node});
@@ -46,6 +53,7 @@ function ensureDNAAppearance(root){
   const sourceHead=root.getObjectByName('head-mesh');
   if(sourceHead)sourceHead.visible=false;
   const group=new THREE.Group();group.name='character-dna-head';
+  if(String(root.userData.characterAssetId||'').startsWith('rpm-base'))group.scale.setScalar(.84);
   const skinMaterial=new THREE.MeshStandardMaterial({color:0xf0c6a4,roughness:.92});
   const face=new THREE.Mesh(new THREE.SphereGeometry(.158,16,12),skinMaterial);
   face.position.set(0,.16,0);face.scale.set(.92,1,.92);group.add(face);
@@ -99,7 +107,7 @@ function rebuildFaceFeatures(root,refs,skinColor,hairColor,emotion='NEUTRAL',emo
   for(const [x,sign] of [[-v.eyeSpacing,1],[v.eyeSpacing,-1]]){
     const brow=new THREE.Mesh(new THREE.BoxGeometry(.038*v.eyeScale,.006,.006),browMat.clone());brow.position.set(x,v.browY+browLift,.145);brow.rotation.z=browTilt*sign;refs.features.add(brow);
   }
-  const nose=new THREE.Mesh(new THREE.SphereGeometry(.010,7,5),noseMat);nose.position.set(0,.157,.151);nose.scale.set(v.noseScale,v.noseScale,.55*v.noseScale);refs.features.add(nose);
+  if(!String(root.userData.characterAssetId||'').startsWith('rpm-base')){const nose=new THREE.Mesh(new THREE.SphereGeometry(.010,7,5),noseMat);nose.position.set(0,.157,.151);nose.scale.set(v.noseScale,v.noseScale,.55*v.noseScale);refs.features.add(nose)}
   const mouthTilt=mood==='FELIZ'?-.17*intensity:mood==='MOLESTO'?.145*intensity:0,mouthY=.112+(mood==='FELIZ'?.003*intensity:mood==='MOLESTO'?-.002*intensity:0);
   for(const [x,sign] of [[-.018,1],[.018,-1]]){
     const lip=new THREE.Mesh(new THREE.BoxGeometry(.037*v.mouthScale,.006,.005),mouthMat.clone());lip.position.set(x*v.mouthScale,mouthY,.146);lip.rotation.z=mouthTilt*sign;refs.features.add(lip);
@@ -132,6 +140,13 @@ function ensurePresentationOverlay(root){
     legRightGroup:bind('leg-right','character-presentation-leg-right'),
     propRightGroup:bind('arm-right','character-presentation-prop-right')
   };
+  if(String(root.userData.characterAssetId||'').startsWith('rpm-base')){
+    refs.headGroup.scale.setScalar(.84);
+    refs.torsoGroup.scale.setScalar(.82);
+    refs.armLeftGroup.scale.setScalar(.82);refs.armRightGroup.scale.setScalar(.82);
+    refs.legLeftGroup.scale.setScalar(.84);refs.legRightGroup.scale.setScalar(.84);
+    refs.propRightGroup.scale.setScalar(.90);
+  }
   root.userData.characterPresentationOverlay=refs;return refs;
 }
 
@@ -343,11 +358,10 @@ function clipByAlias(clips,alias){
   const name=HUMANOID_ANIMATION_ALIASES[alias]||alias;
   return clips.find(clip=>clip.name===name)||null;
 }
-export async function createHumanoidInstance({dna,presentation=null}={}){
-  const template=await loadTemplate();
+async function createInstanceFromTemplate(template,assetId,{dna,presentation=null}={}){
   const root=cloneSkeleton(template.scene);
   root.name='character-humanoid-visual';
-  root.userData.characterAssetId=HUMANOID_ASSET_ID;
+  root.userData.characterAssetId=assetId;
   root.userData.characterPresentation=presentation;
   applyDNAProportions(root,dna);
   applyCharacterPresentation(root,presentation);
@@ -368,6 +382,8 @@ export async function createHumanoidInstance({dna,presentation=null}={}){
   play('idle');
   return {root,mixer,clips,play,tick:dt=>{mixer.update(Math.max(0,Number(dt)||0));applyEmotionBodyLanguage(root);applyPresentationCarryPose(root)},get animation(){return currentAlias}};
 }
+export async function createHumanoidInstance(options={}){return createInstanceFromTemplate(await loadTemplate(),HUMANOID_ASSET_ID,options)}
+export async function createRPMBaseInstance(options={}){return createInstanceFromTemplate(await loadRPMTemplate(),RPM_BASE_ASSET_ID,options)}
 
 export function applyHumanoidDNA(instance,dna){
   if(!instance?.root)throw new Error('humanoid instance required');
