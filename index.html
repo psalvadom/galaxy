@@ -7,7 +7,7 @@
   <title>Puerto Morelos — Mapa Operativo P0.35.37.3</title>
   <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
   <link rel="stylesheet" href="./vendor/cesium/Widgets/widgets.css?v=1145" />
-  <link rel="stylesheet" href="./styles.css?v=75" />
+  <link rel="stylesheet" href="./styles.css?v=76" />
 </head>
 <body class="mode-choice">
   <div id="app">
@@ -287,6 +287,11 @@
       <p class="eyebrow">MI RESTAURANTE · DECISIONES</p>
       <h2>GESTIÓN</h2>
       <p class="managementLead">Compra · contrata · amplía.</p>
+      <div class="managementShiftControl" id="managementShiftControl">
+        <div><span>TURNO</span><b id="managementServiceState">ABIERTO</b></div>
+        <p id="managementServiceNote">Detiene nuevas llegadas. Lo ya iniciado se termina y cuenta.</p>
+        <button id="closeServiceBtn" type="button">CERRAR SERVICIO</button>
+      </div>
       <div class="managementCatalog" id="managementCatalog"></div>
     </section>
     <section class="guidePanel hud hidden" id="guidePanel" aria-hidden="true">
@@ -311,6 +316,6 @@
   <script src="./vendor/cesium/Cesium.js?v=1146" defer></script>
   <script src="./geo.js?v=39" defer></script>
   <script src="./boot.js?v=34" defer></script>
-  <script type="module" src="./app.js?v=158"></script>
+  <script type="module" src="./app.js?v=159"></script>
 </body>
 </html>
