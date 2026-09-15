@@ -28,15 +28,15 @@
       "archive_sha256": "a95a02b556735246570549d0c4a1fcd13ea46ede18187c63d463575a56fd6e1d"
     },
     {
-      "id": "rpm-base-v1-4",
-      "name": "RPM Canonical Body v1.4",
+      "id": "rpm-base-v1-5",
+      "name": "RPM Canonical Body v1.5",
       "author": "RPM project",
       "source": "Procedurally generated in-repo with Blender headless",
       "license": "Project-original geometry; animation carrier/rig derived from Kenney Mini Characters under CC0-1.0",
       "commercial_use": true,
       "model": {
-        "path": "rpm/rpm-base-v1-4.glb",
-        "sha256": "7a2721a5ff8cab025b839bc6a462c57ed45febc99dbd92f569ad5fde7ba390be"
+        "path": "rpm/rpm-base-v1-5.glb",
+        "sha256": "5a32463d623f6fdddd7b42d572356726dfc8c534f6b489639aad9fa281379f9b"
       },
       "build_script": "../tools/build_rpm_base_v1.py",
       "rig": "7 joints; root, legs, torso, arms, head",

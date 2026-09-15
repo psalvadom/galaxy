@@ -8,8 +8,8 @@ import {characterEmotionPose,normalizeCharacterEmotion} from './character-emotio
 
 export const HUMANOID_ASSET_ID='kenney-mini-character-male-a-v1';
 export const HUMANOID_MODEL_URL=new URL('./character-assets/third-party/kenney-mini/character-male-a.glb',import.meta.url).href;
-export const RPM_BASE_ASSET_ID='rpm-base-v1-4';
-export const RPM_BASE_MODEL_URL=new URL('./character-assets/rpm/rpm-base-v1-4.glb',import.meta.url).href;
+export const RPM_BASE_ASSET_ID='rpm-base-v1-5';
+export const RPM_BASE_MODEL_URL=new URL('./character-assets/rpm/rpm-base-v1-5.glb',import.meta.url).href;
 export const HUMANOID_BASE_SCALE=1.05;
 export const HUMANOID_SUPPORTED_TRAITS=Object.freeze(['height','shoulders','torso','legs','head','skin','hairStyle','hairColor']);
 export const HUMANOID_ANIMATION_ALIASES=Object.freeze({
@@ -53,7 +53,7 @@ function ensureDNAAppearance(root){
   const sourceHead=root.getObjectByName('head-mesh');
   if(sourceHead)sourceHead.visible=false;
   const group=new THREE.Group();group.name='character-dna-head';
-  if(String(root.userData.characterAssetId||'').startsWith('rpm-base'))group.scale.setScalar(.84);
+  if(String(root.userData.characterAssetId||'').startsWith('rpm-base'))group.scale.set(.78,.86,.78);
   const skinMaterial=new THREE.MeshStandardMaterial({color:0xf0c6a4,roughness:.92});
   const face=new THREE.Mesh(new THREE.SphereGeometry(.158,16,12),skinMaterial);
   face.position.set(0,.16,0);face.scale.set(.92,1,.92);group.add(face);

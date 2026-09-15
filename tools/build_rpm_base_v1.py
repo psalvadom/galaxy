@@ -1,7 +1,7 @@
 import bpy, math
 from pathlib import Path
 SRC=Path('/home/seisxfbz/apps/rpmx-game-worktrees/character-rpm-base-v1/character-assets/third-party/kenney-mini/character-male-a.glb')
-OUT=Path('/home/seisxfbz/apps/rpmx-game-worktrees/character-rpm-base-v1/character-assets/rpm/rpm-base-v1-4.glb')
+OUT=Path('/home/seisxfbz/apps/rpmx-game-worktrees/character-rpm-base-v1/character-assets/rpm/rpm-base-v1-5.glb')
 OUT.parent.mkdir(parents=True,exist_ok=True)
 bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.ops.import_scene.gltf(filepath=str(SRC))
@@ -20,12 +20,12 @@ def sphere(name,loc,scale,bone,material,segments=16,rings=10,rot=(0,0,0)):
     o.data.materials.append(material);vg=o.vertex_groups.new(name=bone);vg.add(range(len(o.data.vertices)),1.0,'REPLACE')
     return o
 parts=[]
-parts.append(sphere('torso',(0,0.018,0.292),(0.135,0.102,0.184),'torso',M_SHIRT))
+parts.append(sphere('torso',(0,0.018,0.292),(0.130,0.100,0.184),'torso',M_SHIRT))
 # Curved, hanging arms: two rigid pieces per arm, all weighted to the existing one-bone arm rig.
-parts.append(sphere('arm-left-upper',(0.174,0.014,0.302),(0.094,0.038,0.036),'arm-left',M_SKIN,14,8,rot=(0,.42,0)))
-parts.append(sphere('arm-left-hand',(0.254,0.010,0.240),(0.039,0.038,0.046),'arm-left',M_SKIN,12,8))
-parts.append(sphere('arm-right-upper',(-0.174,0.014,0.302),(0.094,0.038,0.036),'arm-right',M_SKIN,14,8,rot=(0,-.42,0)))
-parts.append(sphere('arm-right-hand',(-0.254,0.010,0.240),(0.039,0.038,0.046),'arm-right',M_SKIN,12,8))
+parts.append(sphere('arm-left-upper',(0.166,0.014,0.302),(0.090,0.036,0.034),'arm-left',M_SKIN,14,8,rot=(0,.42,0)))
+parts.append(sphere('arm-left-hand',(0.246,0.010,0.242),(0.035,0.035,0.043),'arm-left',M_SKIN,12,8))
+parts.append(sphere('arm-right-upper',(-0.166,0.014,0.302),(0.090,0.036,0.034),'arm-right',M_SKIN,14,8,rot=(0,-.42,0)))
+parts.append(sphere('arm-right-hand',(-0.246,0.010,0.242),(0.035,0.035,0.043),'arm-right',M_SKIN,12,8))
 parts.append(sphere('leg-left',(0.055,0.025,0.120),(0.044,0.049,0.130),'leg-left',M_PANTS,14,8))
 parts.append(sphere('leg-right',(-0.055,0.025,0.120),(0.044,0.049,0.130),'leg-right',M_PANTS,14,8))
 parts.append(sphere('shoe-left',(0.056,-0.020,0.031),(0.063,0.078,0.030),'leg-left',M_SHOE,14,8))
