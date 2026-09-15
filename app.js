@@ -524,7 +524,21 @@ function leaveStoryZeroSetupShell(){if(!storyZeroSetupMode)return false;if(gameM
 
 async function launchStoryZeroFirstDay(storyId){const story=storyZeroStory(storyId);if(!story||story.status!=='setup')return false;const readiness=deriveOpeningReadiness(story,storyZeroConfig);if(!readiness.canOpen){showCommandAck('AÚN NO ABRE',`${readiness.blockers.length} REQUISITOS PENDIENTES`,readiness.blockers.slice(0,2).map(x=>x.label).join(' · '),'reject',2000);return false}if(storyZeroSetupMode&&gameMode==='career'&&storyState&&storyCheckpointSafe())persistStoryAuthority('story-zero-before-first-open');const fresh=storyZeroStory(storyId);activateRestaurantStory(fresh,storyZeroConfig);await storyZeroSave('story-zero-first-open');storyZeroSetupMode=false;document.body.classList.remove('story-zero-setup-shell');storyZeroSelectedStoryId=storyId;storyState=JSON.parse(JSON.stringify(storyZeroStory(storyId).storyState));storySaveStatus={loaded:true,source:'story-zero-portfolio',savedAt:storyZeroEnvelope?.savedAt??null,reason:'story-zero-first-open',error:null};gameMode='career';mode='restaurant';hydrateRuntimeFromStory(storyState);const preparedFlow=JSON.parse(JSON.stringify(kitchenFlow));resetDayState();kitchenFlow=normalizeKitchenFlow(preparedFlow);syncStoryZeroShellVisuals(storyState);modeSelectEl.classList.add('hidden');modeSelectEl.setAttribute('aria-hidden','true');setRoomUI(true);if(buildModeActive)setBuildMode(false);dayPreparing=true;dayClosed=false;serviceClosed=false;openPreparedDay();brandNameEl.textContent=fresh.name;ui.modeLabel.textContent='HISTORIA I · DÍA 1';return true}
 
-function startStoryZeroRestaurant(storyId){const story=storyZeroStory(storyId);if(!story||['setup','bankrupt','sold'].includes(story.status))return false;const premiseMigration=migrateStoryPremise(story,storyZeroConfig),staffMigration=migrateStoryZeroRequiredStaff(story,storyZeroConfig);if(premiseMigration.changed||staffMigration.changed)storyZeroSave(premiseMigration.changed?'story-zero-premise-v1':'story-zero-required-staff-v2');storyZeroSelectedStoryId=story.id;storyState=JSON.parse(JSON.stringify(story.storyState));storySaveStatus={loaded:true,source:'story-zero-portfolio',savedAt:storyZeroEnvelope?.savedAt??null,reason:'story-zero-select',error:null};startCareerMode();return true}
+function recoverInterruptedStoryZeroCheckpoint(story){
+ if(!story||['setup','bankrupt','sold'].includes(story.status))return false;
+ const business=story.storyState?.business??{};
+ if(business.dayClosed===true||business.dayPreparing===true)return false;
+ story.storyState.business={...business,dayClosed:false,dayPreparing:true,interruptedDayRecovery:{day:Math.max(1,Number(story.storyState?.day)||1),reason:'live-runtime-not-persisted'}};
+ return true;
+}
+function startStoryZeroRestaurant(storyId){
+ let story=storyZeroStory(storyId);if(!story||['setup','bankrupt','sold'].includes(story.status))return false;
+ const premiseMigration=migrateStoryPremise(story,storyZeroConfig),staffMigration=migrateStoryZeroRequiredStaff(story,storyZeroConfig),interruptedRecovery=recoverInterruptedStoryZeroCheckpoint(story);
+ if(premiseMigration.changed||staffMigration.changed||interruptedRecovery){saveStoryZeroPortfolio(interruptedRecovery?'story-zero-interrupted-day-recovery':premiseMigration.changed?'story-zero-premise-v1':'story-zero-required-staff-v2');story=storyZeroStory(storyId)}
+ storyZeroSelectedStoryId=story.id;storyState=JSON.parse(JSON.stringify(story.storyState));storySaveStatus={loaded:true,source:'story-zero-portfolio',savedAt:storyZeroEnvelope?.savedAt??null,reason:interruptedRecovery?'story-zero-interrupted-day-recovery':'story-zero-select',error:null};startCareerMode();
+ if(interruptedRecovery){clearStoryZeroSetupOperationalState();persistStoryAuthority('story-zero-interrupted-day-recovered');showCommandAck('DÍA RECUPERADO',`DÍA ${currentDay} · PREAPERTURA`,'El turno interrumpido volvió al último punto seguro. No se cobraron turnos otra vez.','ok',2600)}
+ return true;
+}
 
 function selectQuickScenarioById(id){
  const scenario=quickScenarios.find(s=>s.id===id);if(!scenario)return false;if(quickScenarioSearchEl)quickScenarioSearchEl.value='';quickFilteredScenarios=[...quickScenarios];const index=quickFilteredScenarios.findIndex(s=>s.id===id);if(index<0)return false;showQuickScenario(index);return true;
