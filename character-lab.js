@@ -31,7 +31,7 @@ const legB=legA.clone();legA.position.set(-1.85,.38,.6);legB.position.set(-.85,.
 const assetProviders=Object.freeze({
   quaternius:{label:'QUATERNIUS MODULAR',badge:'QUATERNIUS · CC0',create:createQuaterniusCookCapableInstance,apply:applyQuaterniusCookDNA,present:applyQuaterniusCookPresentation,runtimeReady:true},
   kenney:{label:'KENNEY MINI',badge:'KENNEY · CC0',create:createKenneyInstance,apply:applyKenneyDNA,present:applyKenneyPresentation,runtimeReady:true},
-  rpm:{label:'RPM BASE v1.8',badge:'RPM · ORIGINAL',create:createRPMBaseInstance,apply:applyKenneyDNA,present:applyKenneyPresentation,runtimeReady:false}
+  rpm:{label:'RPM BASE v1.9',badge:'RPM · ORIGINAL',create:createRPMBaseInstance,apply:applyKenneyDNA,present:applyKenneyPresentation,runtimeReady:false}
 });
 const requestedAsset=new URLSearchParams(location.search).get('asset');
 let assetId=assetProviders[requestedAsset]?requestedAsset:'kenney';
@@ -65,7 +65,7 @@ function applyView(){
   $('studioViewBtn').classList.toggle('active',view==='studio');
   $('gameViewBtn').classList.toggle('active',view==='game');
   $('castViewBtn')?.classList.toggle('active',view==='cast');
-  characterPivot.visible=view!=='cast';castPivot.visible=view==='cast';$('castLegend').hidden=view!=='cast';table.visible=view!=='cast';legA.visible=view!=='cast';legB.visible=view!=='cast';
+  characterPivot.visible=view!=='cast';castPivot.visible=view==='cast';$('castLegend').hidden=view!=='cast';const showReference=view==='game'||(view==='studio'&&assetId!=='rpm');table.visible=showReference;legA.visible=showReference;legB.visible=showReference;
   $('viewBadge').textContent=view==='game'?'GAME VIEW · CÁMARA REAL':view==='cast'?'CAST VIEW · 4 EMPLEADOS':'STUDIO VIEW';
   if(view==='game'){
     const theta=-1.05,phi=.92,radius=7.15,target=new THREE.Vector3(0,.50,.14);

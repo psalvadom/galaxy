@@ -1,7 +1,7 @@
 import bpy, math
 from pathlib import Path
-SRC=Path('/home/seisxfbz/apps/rpmx-game-worktrees/character-rpm-base-v1-8/character-assets/third-party/kenney-mini/character-male-a.glb')
-OUT=Path('/home/seisxfbz/apps/rpmx-game-worktrees/character-rpm-base-v1-8/character-assets/rpm/rpm-base-v1-8.glb')
+SRC=Path('/home/seisxfbz/apps/rpmx-game-worktrees/character-rpm-base-v1-9/character-assets/third-party/kenney-mini/character-male-a.glb')
+OUT=Path('/home/seisxfbz/apps/rpmx-game-worktrees/character-rpm-base-v1-9/character-assets/rpm/rpm-base-v1-9.glb')
 OUT.parent.mkdir(parents=True,exist_ok=True)
 bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.ops.import_scene.gltf(filepath=str(SRC))
