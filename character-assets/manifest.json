@@ -28,20 +28,26 @@
       "archive_sha256": "a95a02b556735246570549d0c4a1fcd13ea46ede18187c63d463575a56fd6e1d"
     },
     {
-      "id": "rpm-base-v1-9",
-      "name": "RPM Canonical Body v1.9",
+      "id": "rpm-base-v2-0",
+      "name": "RPM Canonical Body v2.0",
       "author": "RPM project",
-      "source": "Procedurally generated in-repo with Blender headless",
+      "source": "Blueprint-driven procedural geometry generated in-repo with Blender headless",
       "license": "Project-original geometry; animation carrier/rig derived from Kenney Mini Characters under CC0-1.0",
       "commercial_use": true,
       "model": {
-        "path": "rpm/rpm-base-v1-9.glb",
-        "sha256": "11591a585fc60b2e12fced41a4808e0c81a80e9bca9b5675fc9fb189f9c33ca2"
+        "path": "rpm/rpm-base-v2-0.glb",
+        "sha256": "e82c1d78c919af377bef5670caecaf6fdb04d62e056533854e39c6cb433c5c71"
       },
-      "build_script": "../tools/build_rpm_base_v1.py",
-      "rig": "7 joints; root, legs, torso, arms, head",
+      "build_script": "../tools/build_rpm_base_v2.py",
+      "rig": "7 semantic joints; Kenney CC0 rest matrices preserved as animation carrier",
       "animations": 32,
-      "notes": "Original RPM body geometry generated on server1. v1.7 adds split shirt sleeves, provider-specific role palettes, compact props and dishwasher hand-material support. Uses the proven Kenney CC0 rig/action carrier only for animation compatibility; appearance is project-authored and remains behind the visual adapter."
+      "notes": "Project-original canonical geometry generated strictly from rpm.character.blueprint.v1. One body/one rig; role clothing and props remain Presentation overlays. Kenney Mini Characters CC0 supplies only the proven 7-bone animation/action carrier; RPM geometry/proportions are blueprint authority.",
+      "blueprint": {
+        "path": "rpm/rpm-canonical-blueprint-v1.json",
+        "sha256": "2220475049a3e53c4fef4584e72d3424f6b5f4edd6d2f317a8f4775c8f5e50dc",
+        "schema": "rpm.character.blueprint.v1",
+        "version": 1
+      }
     },
     {
       "id": "quaternius-universal-base-superhero-male-v1",

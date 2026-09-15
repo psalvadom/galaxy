@@ -1,0 +1,152 @@
+{
+  "schema": "rpm.character.blueprint.v1",
+  "name": "RPM Canonical Body",
+  "version": 1,
+  "units": "H",
+  "description": "Frozen dimensional contract calibrated from the approved RPM Canonical Body front silhouette; H is skull height excluding hair.",
+  "model": {
+    "head_unit": 0.24,
+    "total_height": 2.88,
+    "ground_z": 0.0
+  },
+  "head": {
+    "width": 1.28,
+    "height": 1.0,
+    "depth": 1.05,
+    "center_z": 2.18,
+    "face_panel_width": 0.9,
+    "face_panel_height": 0.68,
+    "face_panel_depth": 0.015
+  },
+  "torso": {
+    "width": 1.12,
+    "height": 0.9,
+    "depth": 0.72,
+    "center_z": 1.18,
+    "shoulder_z": 1.55,
+    "hip_z": 0.74,
+    "top_width": 1.0,
+    "bottom_width": 0.92,
+    "top_depth": 0.64,
+    "bottom_depth": 0.6,
+    "bevel": 0.18
+  },
+  "arms": {
+    "shoulder_center_x": 0.64,
+    "upper_width": 0.3,
+    "length": 1.0,
+    "hand_width": 0.3,
+    "hand_height": 0.36,
+    "sleeve_width": 0.27,
+    "sleeve_height": 0.3,
+    "skin_width": 0.25,
+    "skin_height": 0.62,
+    "hand_rounding": 0.1,
+    "sleeve_top_width": 0.31,
+    "sleeve_bottom_width": 0.24,
+    "sleeve_depth": 0.25,
+    "sleeve_bevel": 0.105,
+    "skin_top_width": 0.22,
+    "skin_bottom_width": 0.32,
+    "skin_top_depth": 0.22,
+    "skin_bottom_depth": 0.3,
+    "skin_bevel": 0.11,
+    "skin_center_x": 0.76,
+    "skin_center_z": 1.05
+  },
+  "legs": {
+    "center_x": 0.245,
+    "width": 0.27,
+    "visual_height": 0.6,
+    "center_z": 0.44,
+    "depth": 0.29,
+    "bevel": 0.09
+  },
+  "feet": {
+    "width": 0.46,
+    "depth": 0.52,
+    "height": 0.22,
+    "center_z": 0.11,
+    "bevel": 0.1,
+    "center_x": 0.27,
+    "shape": "ellipsoid"
+  },
+  "dna_limits": {
+    "height": [
+      0.95,
+      1.05
+    ],
+    "shoulders": [
+      0.96,
+      1.04
+    ],
+    "torso": [
+      0.96,
+      1.04
+    ],
+    "legs": [
+      0.96,
+      1.04
+    ],
+    "head": [
+      0.97,
+      1.03
+    ]
+  },
+  "rig": {
+    "mode": "kenney-cc0-animation-carrier-v1",
+    "semantic_bones": [
+      "root",
+      "leg-left",
+      "leg-right",
+      "torso",
+      "arm-left",
+      "arm-right",
+      "head"
+    ],
+    "rest_pose": "preserved-from-carrier",
+    "carrier_rest_model": {
+      "root_tail_z": 0.178579,
+      "leg_x": 0.083571,
+      "leg_head_z": 0.17625,
+      "torso_head_z": 0.17625,
+      "torso_tail_z": 0.326396,
+      "arm_x": 0.099897,
+      "arm_head_z": 0.28775,
+      "head_head_z": 0.34325,
+      "head_tail_z": 0.493396
+    }
+  },
+  "anchors": {
+    "headwear": [
+      0,
+      0,
+      2.82
+    ],
+    "chest": [
+      0,
+      0.36,
+      1.35
+    ],
+    "waist": [
+      0,
+      0.36,
+      0.8
+    ],
+    "back": [
+      0,
+      -0.36,
+      1.35
+    ],
+    "hand_left": [
+      0.88,
+      0,
+      0.82
+    ],
+    "hand_right": [
+      -0.88,
+      0,
+      0.82
+    ]
+  }
+}
