@@ -1,8 +1,8 @@
 # RPM Character Production Blueprint v1
 
-Status: **FROZEN FOR MODELING**
+Status: **SUPERSEDED by Production Blueprint v2 / Master Reference v1**
 
-Machine-readable authority: `character-assets/rpm/rpm-canonical-blueprint-v1.json`. This document and all SVG orthographic views are generated from that JSON.
+Historical authority: `character-assets/rpm/rpm-canonical-blueprint-v1.json`. Do not use for new modeling. Current authority is `rpm-canonical-blueprint-v2.json`, derived from the approved-art Master Reference v1.
 
 ## Canonical rule
 RPM uses one canonical body and one semantic rig. CharacterDNA variation is constrained to the tolerance envelope; role clothing, props, gloves, hair and headwear are modular Presentation layers.

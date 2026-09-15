@@ -1,12 +1,15 @@
 import * as THREE from './vendor/three.module.js';
 import {CHARACTER_FEATURE_KEY,CHARACTER_TARGET_KEY,CHARACTER_TRAITS,customizeCharacterDNA,generateCharacterDNA} from './character-contracts.js';
-import {applyHumanoidDNA as applyKenneyDNA,applyHumanoidPresentation as applyKenneyPresentation,createHumanoidInstance as createKenneyInstance,createRPMBaseInstance} from './character-asset-pipeline.js?v=15';
+import {applyHumanoidDNA as applyKenneyDNA,applyHumanoidPresentation as applyKenneyPresentation,createHumanoidInstance as createKenneyInstance,createRPMBaseInstance} from './character-asset-pipeline.js?v=17';
 import {applyQuaterniusCookDNA,applyQuaterniusCookPresentation,createQuaterniusCookCapableInstance} from './character-outfit-quaternius.js';
 import {presentationForPresetId} from './character-presentation-presets.js?v=6';
 import {CHARACTER_CAST} from './character-cast.js?v=2';
 import {loadCharacterLabState,randomizeCharacterDNA,saveActiveCharacterDNA,saveActiveCharacterVisualProvider,saveCharacterLabState} from './character-system.js?v=2';
 import {clearCharacterTargets,saveCharacterTargets} from './character-targeting.js?v=1';
 
+const RPM_MASTER_REFERENCE_URL=new URL('./character-assets/rpm/master-reference/rpm-character-master-reference-v1.json',import.meta.url).href;
+let rpmMasterReferencePromise=null;
+const loadRPMMasterReference=()=>rpmMasterReferencePromise??=(fetch(RPM_MASTER_REFERENCE_URL,{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error(`RPM master reference HTTP ${r.status}`);return r.json()}));
 const $=id=>document.getElementById(id);
 const canvas=$('characterCanvas'),controls=$('traitControls'),status=$('labStatus');
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});
@@ -31,7 +34,7 @@ const legB=legA.clone();legA.position.set(-1.85,.38,.6);legB.position.set(-.85,.
 const assetProviders=Object.freeze({
   quaternius:{label:'QUATERNIUS MODULAR',badge:'QUATERNIUS · CC0',create:createQuaterniusCookCapableInstance,apply:applyQuaterniusCookDNA,present:applyQuaterniusCookPresentation,runtimeReady:true},
   kenney:{label:'KENNEY MINI',badge:'KENNEY · CC0',create:createKenneyInstance,apply:applyKenneyDNA,present:applyKenneyPresentation,runtimeReady:true},
-  rpm:{label:'RPM BASE v2.2',badge:'RPM · ORIGINAL',create:createRPMBaseInstance,apply:applyKenneyDNA,present:applyKenneyPresentation,runtimeReady:false}
+  rpm:{label:'RPM BASE v3.0',badge:'RPM · ORIGINAL',create:createRPMBaseInstance,apply:applyKenneyDNA,present:applyKenneyPresentation,runtimeReady:false}
 });
 const requestedAsset=new URLSearchParams(location.search).get('asset');
 let assetId=assetProviders[requestedAsset]?requestedAsset:'kenney';
@@ -219,6 +222,20 @@ function frame(now){
   const dt=Math.min(.05,Math.max(0,(now-lastFrame)/1000));lastFrame=now;
   instance?.tick(dt);for(const entry of castInstances)entry.instance?.tick(dt);renderer.render(scene,camera);
 }
+
+window.__rpmxCharacterLabSilhouette=()=>{
+  resize();renderer.render(scene,camera);const gl=renderer.getContext(),w=canvas.width,h=canvas.height,pixels=new Uint8Array(w*h*4);gl.readPixels(0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,pixels);
+  const roi={x0:Math.floor(w*.25),x1:Math.floor(w*.75),y0:Math.floor(h*.08),y1:Math.floor(h*.88)},rw=roi.x1-roi.x0,rh=roi.y1-roi.y0,mask=new Uint8Array(rw*rh);
+  const pixel=(x,y)=>{const sy=h-1-y,i=(sy*w+x)*4;return [pixels[i],pixels[i+1],pixels[i+2]]};
+  for(let y=roi.y0;y<roi.y1;y++)for(let x=roi.x0;x<roi.x1;x++){const p=pixel(x,y),mx=Math.max(...p);if(mx>12&&p[0]+6>=p[1]&&p[0]+6>=p[2])mask[(y-roi.y0)*rw+(x-roi.x0)]=1}
+  const points=[];for(let i=0;i<mask.length;i++)if(mask[i])points.push(i);if(!points.length)return {ok:false};let minx=rw,miny=rh,maxx=0,maxy=0;const rows=new Map();for(const q of points){const y=Math.floor(q/rw),x=q-y*rw;minx=Math.min(minx,x);maxx=Math.max(maxx,x);miny=Math.min(miny,y);maxy=Math.max(maxy,y);const r=rows.get(y)||[rw,-1];r[0]=Math.min(r[0],x);r[1]=Math.max(r[1],x);rows.set(y,r)}const bh=maxy-miny+1,bw=maxx-minx+1,profile=[];for(let z=0;z<=1000;z+=50){const targetY=maxy-Math.round(z/1000*(bh-1)),r=rows.get(targetY);profile.push({z,width:r?+(1000*(r[1]-r[0]+1)/bh).toFixed(2):0,center:r?+(1000*(((r[0]+r[1])/2-(minx+maxx)/2))/bh).toFixed(2):0})}return {ok:true,bbox:[minx+roi.x0,miny+roi.y0,maxx+roi.x0+1,maxy+roi.y0+1],pixels:points.length,aspect:+(bw/bh).toFixed(4),widthProfile:profile};
+};
+
+window.__rpmxCharacterLabReferenceFit=async()=>{
+  const actual=window.__rpmxCharacterLabSilhouette(),master=await loadRPMMasterReference(),angle=$('angleSelect')?.value||'front',view=angle==='side'?'side':angle==='back'?'back':'front',target=master.views?.[view];
+  if(!actual?.ok||!target)return {ok:false,view};const byZ=new Map((target.width_profile||[]).map(p=>[Number(p.z),Number(p.width)]));let sum=0,n=0;for(const p of actual.widthProfile||[]){if(!byZ.has(Number(p.z)))continue;sum+=Math.abs(Number(p.width)-byZ.get(Number(p.z)));n++}const widthProfileMAE=n?sum/n:Infinity,targetAspect=Number(target.width_px)/Number(target.height_px),aspectDelta=Math.abs(Number(actual.aspect)-targetAspect);
+  return {ok:aspectDelta<=.06&&widthProfileMAE<=80,view,actualAspect:actual.aspect,targetAspect:+targetAspect.toFixed(4),aspectDelta:+aspectDelta.toFixed(4),widthProfileMAE:+widthProfileMAE.toFixed(2)};
+};
 
 window.__rpmxCharacterLabDebug=()=>({
   version:2,assetId,presentationId,view,angle:$('angleSelect')?.value||null,

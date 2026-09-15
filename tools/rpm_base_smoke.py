@@ -1,9 +1,13 @@
 import bpy, json
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
-ASSET=ROOT/'character-assets/rpm/rpm-base-v2-2.glb'
-BLUEPRINT=ROOT/'character-assets/rpm/rpm-canonical-blueprint-v1.json'
+ASSET=ROOT/'character-assets/rpm/rpm-base-v3-0.glb'
+BLUEPRINT=ROOT/'character-assets/rpm/rpm-canonical-blueprint-v2.json'
+MASTER=ROOT/'character-assets/rpm/master-reference/rpm-character-master-reference-v1.json'
 bp=json.loads(BLUEPRINT.read_text())
+master=json.loads(MASTER.read_text())
+assert master['schema']=='rpm.character.master-reference.v1'
+assert bp['source_master_reference'].endswith('rpm-character-master-reference-v1.json')
 bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.ops.import_scene.gltf(filepath=str(ASSET))
 arms=[o for o in bpy.context.scene.objects if o.type=='ARMATURE']
