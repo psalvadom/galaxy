@@ -1,6 +1,6 @@
 import bpy, sys
 from pathlib import Path
-ASSET=Path('/home/seisxfbz/apps/rpmx-game-worktrees/character-rpm-base-v1/character-assets/rpm/rpm-base-v1-5.glb')
+ASSET=Path('/home/seisxfbz/apps/rpmx-game-worktrees/character-rpm-base-v1/character-assets/rpm/rpm-base-v1-7.glb')
 bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.ops.import_scene.gltf(filepath=str(ASSET))
 arms=[o for o in bpy.context.scene.objects if o.type=='ARMATURE']

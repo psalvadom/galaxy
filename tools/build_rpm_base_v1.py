@@ -1,7 +1,7 @@
 import bpy, math
 from pathlib import Path
 SRC=Path('/home/seisxfbz/apps/rpmx-game-worktrees/character-rpm-base-v1/character-assets/third-party/kenney-mini/character-male-a.glb')
-OUT=Path('/home/seisxfbz/apps/rpmx-game-worktrees/character-rpm-base-v1/character-assets/rpm/rpm-base-v1-5.glb')
+OUT=Path('/home/seisxfbz/apps/rpmx-game-worktrees/character-rpm-base-v1/character-assets/rpm/rpm-base-v1-7.glb')
 OUT.parent.mkdir(parents=True,exist_ok=True)
 bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.ops.import_scene.gltf(filepath=str(SRC))
@@ -11,7 +11,7 @@ for o in list(bpy.context.scene.objects):
 
 def mat(name,color):
     m=bpy.data.materials.new(name);m.diffuse_color=(*color,1);m.roughness=.9;return m
-M_SKIN=mat('rpm_skin',(0.78,0.48,0.29));M_SHIRT=mat('rpm_base_shirt',(0.92,0.90,0.84))
+M_SKIN=mat('rpm_skin',(0.78,0.48,0.29));M_HAND=mat('rpm_hand',(0.78,0.48,0.29));M_SHIRT=mat('rpm_base_shirt',(0.92,0.90,0.84))
 M_PANTS=mat('rpm_base_pants',(0.08,0.09,0.10));M_SHOE=mat('rpm_base_shoes',(0.035,0.04,0.045))
 
 def sphere(name,loc,scale,bone,material,segments=16,rings=10,rot=(0,0,0)):
@@ -21,11 +21,13 @@ def sphere(name,loc,scale,bone,material,segments=16,rings=10,rot=(0,0,0)):
     return o
 parts=[]
 parts.append(sphere('torso',(0,0.018,0.292),(0.130,0.100,0.184),'torso',M_SHIRT))
-# Curved, hanging arms: two rigid pieces per arm, all weighted to the existing one-bone arm rig.
-parts.append(sphere('arm-left-upper',(0.166,0.014,0.302),(0.090,0.036,0.034),'arm-left',M_SKIN,14,8,rot=(0,.42,0)))
-parts.append(sphere('arm-left-hand',(0.246,0.010,0.242),(0.035,0.035,0.043),'arm-left',M_SKIN,12,8))
-parts.append(sphere('arm-right-upper',(-0.166,0.014,0.302),(0.090,0.036,0.034),'arm-right',M_SKIN,14,8,rot=(0,-.42,0)))
-parts.append(sphere('arm-right-hand',(-0.246,0.010,0.242),(0.035,0.035,0.043),'arm-right',M_SKIN,12,8))
+# Curved hanging arms split into a shirt sleeve + skin forearm + hand; one-bone rig stays unchanged.
+parts.append(sphere('sleeve-left',(0.145,0.014,0.314),(0.050,0.036,0.034),'arm-left',M_SHIRT,14,8,rot=(0,.34,0)))
+parts.append(sphere('forearm-left',(0.205,0.012,0.270),(0.061,0.032,0.031),'arm-left',M_SKIN,14,8,rot=(0,.52,0)))
+parts.append(sphere('arm-left-hand',(0.253,0.010,0.235),(0.034,0.034,0.041),'arm-left',M_HAND,12,8))
+parts.append(sphere('sleeve-right',(-0.145,0.014,0.314),(0.050,0.036,0.034),'arm-right',M_SHIRT,14,8,rot=(0,-.34,0)))
+parts.append(sphere('forearm-right',(-0.205,0.012,0.270),(0.061,0.032,0.031),'arm-right',M_SKIN,14,8,rot=(0,-.52,0)))
+parts.append(sphere('arm-right-hand',(-0.253,0.010,0.235),(0.034,0.034,0.041),'arm-right',M_HAND,12,8))
 parts.append(sphere('leg-left',(0.055,0.025,0.120),(0.044,0.049,0.130),'leg-left',M_PANTS,14,8))
 parts.append(sphere('leg-right',(-0.055,0.025,0.120),(0.044,0.049,0.130),'leg-right',M_PANTS,14,8))
 parts.append(sphere('shoe-left',(0.056,-0.020,0.031),(0.063,0.078,0.030),'leg-left',M_SHOE,14,8))

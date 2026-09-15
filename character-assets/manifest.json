@@ -28,20 +28,20 @@
       "archive_sha256": "a95a02b556735246570549d0c4a1fcd13ea46ede18187c63d463575a56fd6e1d"
     },
     {
-      "id": "rpm-base-v1-5",
-      "name": "RPM Canonical Body v1.5",
+      "id": "rpm-base-v1-7",
+      "name": "RPM Canonical Body v1.7",
       "author": "RPM project",
       "source": "Procedurally generated in-repo with Blender headless",
       "license": "Project-original geometry; animation carrier/rig derived from Kenney Mini Characters under CC0-1.0",
       "commercial_use": true,
       "model": {
-        "path": "rpm/rpm-base-v1-5.glb",
-        "sha256": "5a32463d623f6fdddd7b42d572356726dfc8c534f6b489639aad9fa281379f9b"
+        "path": "rpm/rpm-base-v1-7.glb",
+        "sha256": "10ec3bff27d21ac41b6e65e819391c9ca33f05347cb2958c563f866c113651b5"
       },
       "build_script": "../tools/build_rpm_base_v1.py",
       "rig": "7 joints; root, legs, torso, arms, head",
       "animations": 32,
-      "notes": "Original RPM body geometry generated on server1. Uses the proven Kenney CC0 rig/action carrier only for animation compatibility; appearance is project-authored and remains behind the visual adapter."
+      "notes": "Original RPM body geometry generated on server1. v1.7 adds split shirt sleeves, provider-specific role palettes, compact props and dishwasher hand-material support. Uses the proven Kenney CC0 rig/action carrier only for animation compatibility; appearance is project-authored and remains behind the visual adapter."
     },
     {
       "id": "quaternius-universal-base-superhero-male-v1",
