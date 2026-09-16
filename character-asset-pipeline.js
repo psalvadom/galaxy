@@ -151,7 +151,7 @@ function faceVariantForKey(key){
 function rebuildFaceFeatures(root,refs,skinColor,hairColor,emotion='NEUTRAL',emotionLevel=null,variant=root.userData.characterFaceVariant){
   if(!refs?.features)return;
   disposeOwnedGroup(refs.features);
-  const state=normalizeCharacterEmotion(emotion,emotionLevel),mood=state.id,intensity=state.intensity,rpm=isRPMBase(root),rpm2=isRPMV2(root);
+  const state=normalizeCharacterEmotion(emotion,emotionLevel),mood=state.id,intensity=state.intensity,rpm=isRPMBase(root),rpm2=isRPMV2(root),mouthVisible=!isRPMCandidateV33(root);
   const eyeMat=new THREE.MeshStandardMaterial({color:0x172126,roughness:.82});
   const browMat=new THREE.MeshStandardMaterial({color:new THREE.Color(hairColor||0x3a281d).lerp(new THREE.Color(0x241a18),.45),roughness:.88});
   const mouthMat=new THREE.MeshStandardMaterial({color:0x5f3633,roughness:.9});
@@ -162,14 +162,14 @@ function rebuildFaceFeatures(root,refs,skinColor,hairColor,emotion='NEUTRAL',emo
     for(const x of [-spacing,spacing]){const eye=new THREE.Mesh(new THREE.SphereGeometry(eyeRadius,14,9),eyeMat.clone());eye.position.set(x,eyeY,frontZ);eye.scale.set(.58,1.45,.18);refs.features.add(eye)}
     if(mood==='MOLESTO')for(const [x,sign] of [[-spacing,1],[spacing,-1]]){const brow=new THREE.Mesh(new THREE.BoxGeometry(m.H*.11,m.H*.018,m.H*.018),browMat.clone());brow.position.set(x,eyeY+m.H*.11,frontZ+m.H*.004);brow.rotation.z=-.20*intensity*sign;refs.features.add(brow)}
     const mouthY=panelY+m.H*Number(face.mouth_y_offset_h??-.20),tilt=mood==='FELIZ'?-0.20*intensity:mood==='MOLESTO'?0.18*intensity:0;
-    for(const [x,sign] of [[-m.H*.055,1],[m.H*.055,-1]]){const lip=new THREE.Mesh(new THREE.BoxGeometry(m.H*.11,m.H*.018,m.H*.018),mouthMat.clone());lip.position.set(x,mouthY,frontZ+m.H*.004);lip.rotation.z=tilt*sign;refs.features.add(lip)}
+    if(mouthVisible)for(const [x,sign] of [[-m.H*.055,1],[m.H*.055,-1]]){const lip=new THREE.Mesh(new THREE.BoxGeometry(m.H*.11,m.H*.018,m.H*.018),mouthMat.clone());lip.name='character-face-mouth';lip.position.set(x,mouthY,frontZ+m.H*.004);lip.rotation.z=tilt*sign;refs.features.add(lip)}
   }else{
     const eyeEmotionScale=mood==='FELIZ'?1+.055*intensity:mood==='MOLESTO'?1-.045*intensity:1;
     for(const x of [-v.eyeSpacing,v.eyeSpacing]){const eye=new THREE.Mesh(new THREE.SphereGeometry(rpm?.022:.014,10,7),eyeMat.clone());eye.position.set(x*(rpm?1.04:1),rpm?v.eyeY-.004:v.eyeY,rpm?.151:.143);eye.scale.set((rpm?.62:.82)*v.eyeScale*eyeEmotionScale,(rpm?1.34:1)*v.eyeScale*eyeEmotionScale,rpm?.28:.38);refs.features.add(eye)}
     const mouthTilt=mood==='FELIZ'?-.17*intensity:mood==='MOLESTO'?.145*intensity:0,mouthY=(rpm?.105:.112)+(mood==='FELIZ'?.003*intensity:mood==='MOLESTO'?-.002*intensity:0);
-    for(const [x,sign] of [[-.018,1],[.018,-1]]){const lip=new THREE.Mesh(new THREE.BoxGeometry((rpm?.030:.037)*v.mouthScale,.005,.005),mouthMat.clone());lip.position.set(x*v.mouthScale,mouthY,rpm?.153:.146);lip.rotation.z=mouthTilt*sign;refs.features.add(lip)}
+    if(mouthVisible)for(const [x,sign] of [[-.018,1],[.018,-1]]){const lip=new THREE.Mesh(new THREE.BoxGeometry((rpm?.030:.037)*v.mouthScale,.005,.005),mouthMat.clone());lip.name='character-face-mouth';lip.position.set(x*v.mouthScale,mouthY,rpm?.153:.146);lip.rotation.z=mouthTilt*sign;refs.features.add(lip)}
   }
-  root.userData.characterFaceExpression=mood;root.userData.characterEmotionLevel=state.level;root.userData.characterEmotionIntensity=state.intensity;
+  root.userData.characterFaceExpression=mood;root.userData.characterEmotionLevel=state.level;root.userData.characterEmotionIntensity=state.intensity;root.userData.characterMouthVisible=mouthVisible;
 }
 
 function applyDNAAppearance(root,traits,fingerprint){

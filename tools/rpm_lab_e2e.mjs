@@ -19,6 +19,9 @@ try{
   await page.goto(`${origin}/character-lab.html?asset=${labAsset}&t=${Date.now()}`,{waitUntil:'domcontentloaded'});
   await page.waitForFunction(asset=>document.getElementById('loadingState')?.hidden===true&&window.__rpmxCharacterLabDebug?.().assetId===asset,{timeout:40000},labAsset);
   assert.equal(await page.$eval('#assetName',e=>e.textContent),expectedAssetName);
+  const initialDebug=await page.evaluate(()=>window.__rpmxCharacterLabDebug?.());
+  if(labAsset==='rpm33')assert.equal(initialDebug?.visual?.mouthVisible,false,'rpm33 mouth must be hidden');
+  if(labAsset==='rpm')assert.equal(initialDebug?.visual?.mouthVisible,true,'rpm32 mouth must remain visible');
   const animations=await page.$$eval('#animationSelect option',options=>options.map(o=>o.value));
   await page.select('#emotionSelect','FELIZ');
   const shot=async name=>(await page.$('#characterCanvas')).screenshot({path:path.join(output,name+'.png')});
