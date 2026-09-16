@@ -151,15 +151,15 @@ function faceVariantForKey(key){
 function rebuildFaceFeatures(root,refs,skinColor,hairColor,emotion='NEUTRAL',emotionLevel=null,variant=root.userData.characterFaceVariant){
   if(!refs?.features)return;
   disposeOwnedGroup(refs.features);
-  const state=normalizeCharacterEmotion(emotion,emotionLevel),mood=state.id,intensity=state.intensity,rpm=isRPMBase(root),rpm2=isRPMV2(root),galaxy=isRPMCandidateV33(root),mouthVisible=!galaxy,eyeScale=galaxy?1.28:1,eyeSpacingScale=galaxy?1.06:1;
+  const state=normalizeCharacterEmotion(emotion,emotionLevel),mood=state.id,intensity=state.intensity,rpm=isRPMBase(root),rpm2=isRPMV2(root),galaxy=isRPMCandidateV33(root),mouthVisible=!galaxy,eyeScale=galaxy?1.36:1,eyeSpacingScale=galaxy?1.08:1,happySquint=galaxy&&mood==='FELIZ',eyeShape=happySquint?'happy-squint':'vertical';
   const eyeMat=new THREE.MeshStandardMaterial({color:0x172126,roughness:.82});
   const browMat=new THREE.MeshStandardMaterial({color:new THREE.Color(hairColor||0x3a281d).lerp(new THREE.Color(0x241a18),.45),roughness:.88});
   const mouthMat=new THREE.MeshStandardMaterial({color:0x5f3633,roughness:.9});
   const v=variant||faceVariantForKey('character');
   if(rpm2&&refs.metrics){
     const m=refs.metrics,face=m.bp?.face||{},panelY=m.headCenterY,frontZ=m.headHalfD+m.panelD*.70,spacing=m.H*Number(face.eye_spacing_h??(m.panelW/m.H*.20))*eyeSpacingScale;
-    const eyeRadius=m.H*Number(face.eye_radius_h??.050),eyeY=panelY+m.H*Number(face.eye_y_offset_h??.08);
-    for(const x of [-spacing,spacing]){const eye=new THREE.Mesh(new THREE.SphereGeometry(eyeRadius,14,9),eyeMat.clone());eye.name='character-face-eye';eye.position.set(x,eyeY,frontZ);eye.scale.set(.58*eyeScale,1.45*eyeScale,.18);refs.features.add(eye)}
+    const eyeRadius=m.H*Number(face.eye_radius_h??.050),eyeY=panelY+m.H*Number(face.eye_y_offset_h??.08),eyeShapeX=happySquint?1.38:1,eyeShapeY=happySquint?.32:1,eyeLift=happySquint?m.H*.015*intensity:0;
+    for(const x of [-spacing,spacing]){const eye=new THREE.Mesh(new THREE.SphereGeometry(eyeRadius,14,9),eyeMat.clone());eye.name='character-face-eye';eye.position.set(x,eyeY+eyeLift,frontZ);eye.scale.set(.58*eyeScale*eyeShapeX,1.45*eyeScale*eyeShapeY,.18);if(happySquint)eye.rotation.z=x<0?.10:-.10;refs.features.add(eye)}
     if(mood==='MOLESTO')for(const [x,sign] of [[-spacing,1],[spacing,-1]]){const brow=new THREE.Mesh(new THREE.BoxGeometry(m.H*.11,m.H*.018,m.H*.018),browMat.clone());brow.position.set(x,eyeY+m.H*.11,frontZ+m.H*.004);brow.rotation.z=-.20*intensity*sign;refs.features.add(brow)}
     const mouthY=panelY+m.H*Number(face.mouth_y_offset_h??-.20),tilt=mood==='FELIZ'?-0.20*intensity:mood==='MOLESTO'?0.18*intensity:0;
     if(mouthVisible)for(const [x,sign] of [[-m.H*.055,1],[m.H*.055,-1]]){const lip=new THREE.Mesh(new THREE.BoxGeometry(m.H*.11,m.H*.018,m.H*.018),mouthMat.clone());lip.name='character-face-mouth';lip.position.set(x,mouthY,frontZ+m.H*.004);lip.rotation.z=tilt*sign;refs.features.add(lip)}
@@ -169,7 +169,7 @@ function rebuildFaceFeatures(root,refs,skinColor,hairColor,emotion='NEUTRAL',emo
     const mouthTilt=mood==='FELIZ'?-.17*intensity:mood==='MOLESTO'?.145*intensity:0,mouthY=(rpm?.105:.112)+(mood==='FELIZ'?.003*intensity:mood==='MOLESTO'?-.002*intensity:0);
     if(mouthVisible)for(const [x,sign] of [[-.018,1],[.018,-1]]){const lip=new THREE.Mesh(new THREE.BoxGeometry((rpm?.030:.037)*v.mouthScale,.005,.005),mouthMat.clone());lip.name='character-face-mouth';lip.position.set(x*v.mouthScale,mouthY,rpm?.153:.146);lip.rotation.z=mouthTilt*sign;refs.features.add(lip)}
   }
-  root.userData.characterFaceExpression=mood;root.userData.characterEmotionLevel=state.level;root.userData.characterEmotionIntensity=state.intensity;root.userData.characterMouthVisible=mouthVisible;root.userData.characterEyeScale=eyeScale;root.userData.characterEyeSpacingScale=eyeSpacingScale;
+  root.userData.characterFaceExpression=mood;root.userData.characterEmotionLevel=state.level;root.userData.characterEmotionIntensity=state.intensity;root.userData.characterMouthVisible=mouthVisible;root.userData.characterEyeScale=eyeScale;root.userData.characterEyeSpacingScale=eyeSpacingScale;root.userData.characterEyeShape=eyeShape;
 }
 
 function applyDNAAppearance(root,traits,fingerprint){

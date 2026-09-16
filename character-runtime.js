@@ -10,7 +10,7 @@ import {
   loadActiveCharacterVisualProvider,
   normalizeCharacterVisualProvider
 } from './character-system.js?v=3';
-import {humanoidCharacterVisualAdapter,rpmCandidateCharacterVisualAdapter} from './character-asset-pipeline.js?v=25';
+import {humanoidCharacterVisualAdapter,rpmCandidateCharacterVisualAdapter} from './character-asset-pipeline.js?v=26';
 import {characterIsTargeted} from './character-targeting.js?v=1';
 import {quaterniusCookCharacterVisualAdapter} from './character-outfit-quaternius.js';
 
@@ -151,6 +151,7 @@ export function characterRuntimeDiagnostics(){
     mouthVisible:state.handle?.instance?.root?.userData?.characterMouthVisible??null,
     eyeScale:state.handle?.instance?.root?.userData?.characterEyeScale??null,
     eyeSpacingScale:state.handle?.instance?.root?.userData?.characterEyeSpacingScale??null,
+    eyeShape:state.handle?.instance?.root?.userData?.characterEyeShape??null,
     emotionLevel:state.handle?.instance?.root?.userData?.characterEmotionLevel??null,
     emotionPose:state.handle?.instance?.root?.userData?.characterEmotionPose??null,
     primitiveHidden:primitiveNodes(state.actorRoot).some(node=>node.visible===false),
