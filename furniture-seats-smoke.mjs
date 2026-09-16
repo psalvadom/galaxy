@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {createStoryState,addAsset,cashBalance} from './world-engine.js';
-import {normalizeStorySeatAssets,chairInventory,assignedChairsForTable,markTableForIndependentSeats,purchaseBasicChair,assignStoredChair,storeChairAsset,detachChairsForTable} from './furniture-seat-engine.js';
+import {normalizeStorySeatAssets,chairInventory,assignedChairsForTable,markTableForIndependentSeats,purchaseBasicChair,chairResaleQuote,sellStoredChairAsset,assignStoredChair,storeChairAsset,detachChairsForTable} from './furniture-seat-engine.js';
 import {furnitureCatalog} from './furniture-catalog.js';
 
 const state=createStoryState({initialCash:5000,day:2});
@@ -19,12 +19,15 @@ const before=cashBalance(state),purchase=purchaseBasicChair(state,{id:'chair-new
 assert.equal(before-purchase.cashAfter,500);assert.equal(chairInventory(state).stored.length,5);
 assignStoredChair(state,'chair-new','fresh-table');assert.equal(assignedChairsForTable(state,'fresh-table').length,1);
 storeChairAsset(state,'chair-new');assert.equal(assignedChairsForTable(state,'fresh-table').length,0);
+const resale=chairResaleQuote(state.assets.find(a=>a.id==='chair-new'),{baseResaleRate:.6});assert.equal(resale.salePrice,300);assert.equal(resale.recoveryPercent,60);const cashBeforeSale=cashBalance(state);sellStoredChairAsset(state,'chair-new',{day:2,baseResaleRate:.6});assert.equal(cashBalance(state),cashBeforeSale+300);assert.equal(state.assets.find(a=>a.id==='chair-new').meta.saleSnapshot.salePrice,300);assert.equal(chairResaleQuote(state.assets.find(a=>a.id==='legacy-chair:legacy-stored:1'),{baseResaleRate:.6}).eligible,false);
 assert.equal(detachChairsForTable(state,'legacy-installed').detached,4);assert.equal(assignedChairsForTable(state,'legacy-installed').length,0);
 const chair=furnitureCatalog().find(x=>x.definitionId==='dining.chair.basic');assert(chair?.available&&chair.price===500);
 const app=fs.readFileSync(new URL('./app.js',import.meta.url),'utf8'),html=fs.readFileSync(new URL('./index.html',import.meta.url),'utf8'),css=fs.readFileSync(new URL('./styles.css',import.meta.url),'utf8');
 assert(html.includes('id="tableSeatStatus"')&&html.includes('id="attachSeatBtn"')&&html.includes('id="storeSeatBtn"'));
-assert(html.includes('app.js?v=165')&&html.includes('styles.css?v=81'));
+assert(html.includes('app.js?v=166')&&html.includes('styles.css?v=81'));
 assert(app.includes("capacity=Math.max(0,Math.floor(Number(table.capacity)||0))")&&app.includes("reason='SIN ASIENTOS'"));
-assert(app.includes('tableChairObstacleOffsets')&&app.includes('purchaseStoryChairInPreopen')&&app.includes('attachStoredChairToSelectedTable'));
+assert(app.includes('tableChairObstacleOffsets')&&app.includes('purchaseStoryChairInPreopen')&&app.includes('attachStoredChairToSelectedTable')&&app.includes('sellStoredStoryChairFromInventory'));
+assert(app.includes("furniture-seat-engine.js?v=2")&&app.includes("data-furniture-action=\"sell-chair\""));
+assert(app.includes("cashNow=storyState?cashBalance(storyState):0,rate=storyTableLifecyclePolicy().baseResaleRate"));
 assert(css.includes('.furnitureThumb.chair-basic')&&css.includes('.tableSeatControl'));
 console.log('furniture-seats-smoke PASS');

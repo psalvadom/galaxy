@@ -1,6 +1,6 @@
 import {addAsset,appendLedgerEntry,cashBalance} from './world-engine.js';
 
-export const FURNITURE_SEAT_ENGINE_VERSION=1;
+export const FURNITURE_SEAT_ENGINE_VERSION=2;
 export const BASIC_CHAIR_DEFINITION='dining.chair.basic';
 const clone=value=>JSON.parse(JSON.stringify(value));
 const num=(value,fallback=0)=>Number.isFinite(Number(value))?Number(value):fallback;
@@ -38,6 +38,23 @@ export function purchaseBasicChair(state,{id,price=500,day=1,currency='MXN'}={})
  appendLedgerEntry(state,{kind:'asset_purchase',amount:-paid,currency,reference:`asset-purchase:${id}:day:${purchaseSnapshot.day}`,meta:{day:purchaseSnapshot.day,assetId:id,definitionId:BASIC_CHAIR_DEFINITION,purchaseSnapshot:clone(purchaseSnapshot)}});
  const asset=addAsset(state,{id,definitionId:BASIC_CHAIR_DEFINITION,quantity:1,status:'stored',meta:{source:'cash',purchaseSnapshot,cashResaleEligible:true,seatLifecycle:{version:1,state:'stored'},attachedTableAssetId:null,seatSlot:null}});
  return {asset:clone(asset),paid,cashAfter:cashBalance(state)};
+}
+
+
+export function chairResaleQuote(asset,{baseResaleRate=.6,condition=1,marketFactor=1}={}){
+ const purchase=asset?.meta?.purchaseSnapshot??{},paid=Math.max(0,num(purchase.paid)),eligible=chair(asset)&&asset.status!=='removed'&&asset.meta?.cashResaleEligible===true&&paid>0;
+ const rate=Math.max(0,Math.min(1,num(baseResaleRate,.6))),conditionRate=Math.max(0,Math.min(1,num(condition,1))),market=Math.max(0,num(marketFactor,1));
+ const salePrice=eligible?Math.max(0,Math.round(paid*rate*conditionRate*market)):0,recoveryPercent=paid>0?+(salePrice/paid*100).toFixed(1):0;
+ return {version:1,eligible,paid,salePrice,recoveryPercent,loss:Math.max(0,paid-salePrice),baseResaleRate:rate,condition:conditionRate,marketFactor:market,currency:'MXN'};
+}
+
+export function sellStoredChairAsset(state,chairId,{day=1,baseResaleRate=.6,condition=1,marketFactor=1}={}){
+ const inventory=chairInventory(state),asset=inventory.stored.find(a=>a.id===chairId);required(asset,'stored chair not found');
+ const quote=chairResaleQuote(asset,{baseResaleRate,condition,marketFactor});required(quote.eligible,'chair cannot be resold for restaurant cash');
+ const saleSnapshot={version:1,salePrice:quote.salePrice,currency:'MXN',day:Math.max(1,Math.floor(num(day,1))),condition:quote.condition,marketFactor:quote.marketFactor,recoveryPercent:quote.recoveryPercent,purchasePaid:quote.paid};
+ asset.status='removed';asset.meta={...(asset.meta??{}),saleSnapshot,seatLifecycle:{version:1,state:'sold'},attachedTableAssetId:null,seatSlot:null};
+ appendLedgerEntry(state,{kind:'asset_sale',amount:quote.salePrice,currency:'MXN',reference:`asset-sale:${asset.id}:day:${saleSnapshot.day}`,meta:{day:saleSnapshot.day,assetId:asset.id,definitionId:asset.definitionId,purchaseSnapshot:clone(asset.meta.purchaseSnapshot),saleSnapshot:clone(saleSnapshot)}});
+ return {assetId:asset.id,quote,saleSnapshot,cashAfter:cashBalance(state),storedAfter:Math.max(0,inventory.stored.length-1)};
 }
 
 export function assignStoredChair(state,chairId,tableAssetId,{slot=null}={}){
