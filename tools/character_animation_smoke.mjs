@@ -71,11 +71,16 @@ export async function runCharacterAnimationSmoke(origin,rpmVariant='rpm'){
   }
   const sit=await make('rpm','cook-v4','sit','FELIZ');sit.play('sit');advance(sit,1,60);const seated=snapshot(sit.root);advance(sit,30,60);
   require(difference(seated,snapshot(sit.root))<1e-6,'Sit drifts over 30 seconds');
-  const dna=C.customizeCharacterDNA(C.generateCharacterDNA('42'),{head:1.02,shoulders:1.03,torso:1.02,legs:.98});P.applyHumanoidDNA(sit,dna);advance(sit,1,60);
-  require(Math.abs(sit.root.getObjectByName('head').scale.x-1.02)<1e-6,'animation erased edited head proportion');
-  require(Math.abs(sit.root.getObjectByName('torso').scale.x-1.03)<1e-6,'animation erased edited shoulder proportion');
+  const dna=C.customizeCharacterDNA(C.generateCharacterDNA('42'),{head:1.02,shoulders:1.03,torso:1.02,legs:.98,height:1.04});P.applyHumanoidDNA(sit,dna);advance(sit,1,60);
+  const proportions=sit.root.userData.characterRenderedProportions||{};
+  if(rpmVariant==='rpm33'){
+    for(const key of ['height','shoulders','torso','legs','head'])require(Math.abs(Number(proportions[key])-1)<1e-6,{error:'Galaxy base avatar accepted body customization',key,value:proportions[key]});
+  }else{
+    require(Math.abs(sit.root.getObjectByName('head').scale.x-1.02)<1e-6,'animation erased edited head proportion');
+    require(Math.abs(sit.root.getObjectByName('torso').scale.x-1.03)<1e-6,'animation erased edited shoulder proportion');
+  }
   P.applyHumanoidPresentation(sit,R.presentationForPresetId('cook-v4','idle','NEUTRAL'));sit.play('idle');sit.tick(0);
   const fresh=await P[rpmFactory]({dna,presentation:R.presentationForPresetId('cook-v4','idle','NEUTRAL')});fresh.tick(0);
   require(difference(snapshot(sit.root),snapshot(fresh.root))<1e-6,'return to idle restored stale DNA or pose');
-  return {ok:true,rpmVariant,cases:cases.length,providers:['rpm','kenney'],roles,aliases,emotions:['NEUTRAL','FELIZ','MOLESTO'],maxFrozenPoseDelta,seams,timing,quaternius,neutralSitArmsAligned:true,seated30SecondsStable:true,dnaEditsPreserved:true,idleRestored:true};
+  return {ok:true,rpmVariant,cases:cases.length,providers:['rpm','kenney'],roles,aliases,emotions:['NEUTRAL','FELIZ','MOLESTO'],maxFrozenPoseDelta,seams,timing,quaternius,neutralSitArmsAligned:true,seated30SecondsStable:true,dnaEditsPreserved:rpmVariant!=='rpm33',bodyCustomizationLocked:rpmVariant==='rpm33',idleRestored:true};
 }

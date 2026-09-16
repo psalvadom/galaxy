@@ -48,9 +48,13 @@ try{
   await page.select('#animationSelect','walk');await page.click('#studioViewBtn');await page.select('#angleSelect','front');await page.click('#castViewBtn');await pause(600);
   let cast=await page.evaluate(()=>window.__rpmxCharacterLabDebug());assert.equal(cast.cast.length,4);assert.deepEqual(cast.cast.map(x=>x.phaseOffset),[0,.19,.37,.56]);assert.equal(new Set(cast.cast.map(x=>x.fingerprint)).size,1);result.castCount=4;result.castPhaseOffsets=cast.cast.map(x=>x.phaseOffset);result.castSharedDNA=true;await shot('cast');
   await page.select('#angleSelect','back');await pause(200);cast=await page.evaluate(()=>window.__rpmxCharacterLabDebug());assert.equal(cast.view,'cast');assert.equal(cast.angle,'back');assert.ok(Math.abs(cast.camera.castYaw-Math.PI)<.002);result.castBackAngle=true;await shot('cast-back');
-  // RPM activation must remain gated; clicks must not change persisted runtime state.
   const runtimeState=()=>({feature:localStorage.getItem('rpmx.character.humanoid.v1'),provider:localStorage.getItem('rpmx.character.activeProvider.v1'),targets:localStorage.getItem('rpmx.character.targets.v1')});
-  const before=await page.evaluate(runtimeState);await page.click('#activeBtn');await page.click('#activeDuoBtn');assert.deepEqual(await page.evaluate(runtimeState),before);result.runtimeBlocked=true;
+  const before=await page.evaluate(runtimeState);
+  if(labAsset==='rpm33'){
+    await page.click('#activeDuoBtn');const active=await page.evaluate(runtimeState);assert.equal(active.feature,'true');assert.equal(active.provider,'rpm33');assert.deepEqual(JSON.parse(active.targets),['cook','waiter','busser','dishwasher']);result.runtimeReady=true;
+  }else{
+    await page.click('#activeBtn');await page.click('#activeDuoBtn');assert.deepEqual(await page.evaluate(runtimeState),before);result.runtimeBlocked=true;
+  }
   await page.click('#studioViewBtn');await page.select('#presentationSelect','base');await page.select('#animationSelect','idle');await page.select('#emotionSelect','NEUTRAL');
   await page.evaluate(()=>{const root=document.getElementById('traitControls');for(const input of root.querySelectorAll('input[type=range]')){input.value='1';input.dispatchEvent(new Event('input',{bubbles:true}));input.dispatchEvent(new Event('change',{bubbles:true}))}const hair=[...root.querySelectorAll('select')][1];hair.value='short';hair.dispatchEvent(new Event('change',{bubbles:true}))});
   await pause(300);

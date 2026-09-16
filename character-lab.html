@@ -5,7 +5,8 @@
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <meta name="theme-color" content="#06171f" />
   <title>Character Lab — RPMX</title>
-  <link rel="stylesheet" href="./character-lab.css?v=3" />
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="./character-lab.css?v=4" />
 </head>
 <body>
   <main class="labShell">
@@ -18,6 +19,8 @@
         <div class="sectionTitle"><span>GENERADOR</span><small>Seed determinista + edición manual</small></div>
         <label class="seedField"><span>SEED</span><input id="seedInput" value="42" autocomplete="off" /></label>
         <div class="buttonRow"><button id="generateBtn">GENERAR</button><button id="randomizeBtn">🎲 ALEATORIO</button></div>
+        <div class="sectionTitle secondary"><span>CARACTERIZACIÓN</span><small>Misma figura · módulos intercambiables</small></div>
+        <div id="lookControls" class="lookControls" hidden></div>
         <div id="traitControls" class="traitControls"></div>
         <div class="sectionTitle secondary"><span>ESTADO</span><small>Persistencia local del laboratorio</small></div>
         <div class="buttonGrid">
@@ -61,8 +64,8 @@
         <details class="dnaDetails"><summary>VER CHARACTER DNA</summary><pre id="dnaOutput"></pre></details>
       </section>
     </section>
-    <footer class="labFooter">Laboratorio aislado. No modifica gameplay, jobs, energía, navegación ni economía.</footer>
+    <footer class="labFooter">Galaxy Character Lab · avatar base fijo · caracterización modular. Gameplay y economía permanecen separados.</footer>
   </main>
-  <script type="module" src="./character-lab.js?v=25"></script>
+  <script type="module" src="./character-lab.js?v=26"></script>
 </body>
 </html>

@@ -1,17 +1,18 @@
 import * as THREE from './vendor/three.module.js';
 import {CHARACTER_FEATURE_KEY,CHARACTER_TARGET_KEY,CHARACTER_TRAITS,customizeCharacterDNA,generateCharacterDNA} from './character-contracts.js';
-import {applyHumanoidDNA as applyKenneyDNA,applyHumanoidPresentation as applyKenneyPresentation,createHumanoidInstance as createKenneyInstance,createRPMBaseInstance,createRPMCandidateInstance} from './character-asset-pipeline.js?v=21';
+import {applyHumanoidDNA as applyKenneyDNA,applyHumanoidPresentation as applyKenneyPresentation,createHumanoidInstance as createKenneyInstance,createRPMBaseInstance,createRPMCandidateInstance} from './character-asset-pipeline.js?v=22';
 import {applyQuaterniusCookDNA,applyQuaterniusCookPresentation,createQuaterniusCookCapableInstance} from './character-outfit-quaternius.js';
 import {presentationForPresetId} from './character-presentation-presets.js?v=7';
 import {CHARACTER_CAST,CHARACTER_CAST_BASE_OVERRIDES,CHARACTER_CAST_BASE_SEED} from './character-cast.js?v=3';
 import {loadCharacterLabState,randomizeCharacterDNA,saveActiveCharacterDNA,saveActiveCharacterVisualProvider,saveCharacterLabState} from './character-system.js?v=2';
 import {clearCharacterTargets,saveCharacterTargets} from './character-targeting.js?v=1';
+import {CHARACTER_CANONICAL_BODY_OVERRIDES,CHARACTER_LOOK_SLOTS,resolveCharacterLook} from './character-look.js?v=1';
 
 const RPM_MASTER_REFERENCE_URL=new URL('./character-assets/rpm/master-reference/rpm-character-master-reference-v1.json',import.meta.url).href;
 let rpmMasterReferencePromise=null;
 const loadRPMMasterReference=()=>rpmMasterReferencePromise??=(fetch(RPM_MASTER_REFERENCE_URL,{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error(`RPM master reference HTTP ${r.status}`);return r.json()}));
 const $=id=>document.getElementById(id);
-const canvas=$('characterCanvas'),controls=$('traitControls'),status=$('labStatus');
+const canvas=$('characterCanvas'),controls=$('traitControls'),lookControls=$('lookControls'),status=$('labStatus');
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.75));
 renderer.outputColorSpace=THREE.SRGBColorSpace;
@@ -35,7 +36,7 @@ const assetProviders=Object.freeze({
   quaternius:{label:'QUATERNIUS MODULAR',badge:'QUATERNIUS · CC0',create:createQuaterniusCookCapableInstance,apply:applyQuaterniusCookDNA,present:applyQuaterniusCookPresentation,runtimeReady:true},
   kenney:{label:'KENNEY MINI',badge:'KENNEY · CC0',create:createKenneyInstance,apply:applyKenneyDNA,present:applyKenneyPresentation,runtimeReady:true},
   rpm:{label:'RPM BASE v3.2',badge:'RPM · ORIGINAL',create:createRPMBaseInstance,apply:applyKenneyDNA,present:applyKenneyPresentation,runtimeReady:false},
-  rpm33:{label:'RPM BASE v3.3 · CANDIDATO',badge:'RPM · CANDIDATO',create:createRPMCandidateInstance,apply:applyKenneyDNA,present:applyKenneyPresentation,runtimeReady:false}
+  rpm33:{label:'RPM BASE v3.3 · CANDIDATO',badge:'RPM · FIELD TEST',create:createRPMCandidateInstance,apply:applyKenneyDNA,present:applyKenneyPresentation,runtimeReady:true}
 });
 const isRPMAsset=id=>id==='rpm'||id==='rpm33';
 const requestedAsset=new URLSearchParams(location.search).get('asset');
@@ -43,7 +44,7 @@ let assetId=assetProviders[requestedAsset]?requestedAsset:'kenney';
 const PRESENTATION_IDS=new Set(['base','cook-v4','waiter-v1','busser-v1','dishwasher-v1']);
 const requestedPresentation=new URLSearchParams(location.search).get('presentation');
 let presentationId=PRESENTATION_IDS.has(requestedPresentation)?requestedPresentation:'cook-v4';
-let dna=generateCharacterDNA('42'),locks=new Set(),instance=null,castInstances=[],view='studio',mountToken=0;
+let dna=generateCharacterDNA('42'),locks=new Set(),instance=null,castInstances=[],view='studio',mountToken=0,look=resolveCharacterLook(presentationId);
 const STUDIO_ANGLES=Object.freeze({front:0,threeQuarter:.72,side:Math.PI/2,back:Math.PI});
 const CAST_PHASE_OFFSETS=Object.freeze([0,.19,.37,.56]);
 let studioYaw=STUDIO_ANGLES.threeQuarter,lastFrame=performance.now(),dragging=false,lastX=0;
@@ -58,13 +59,15 @@ function emotionSelection(member=null){
   if(selected==='MIXTO'&&member?.previewEmotion)return member.previewEmotion;
   const emotion=selected==='MIXTO'?'NEUTRAL':selected;return {emotion,level:EMOTION_LEVEL_BY_ID[emotion]??2};
 }
-function currentPresentation(){const activity=$('animationSelect').value||'idle',{emotion,level}=emotionSelection();if(assetId==='quaternius')return presentationId==='base'?{activity,emotion,emotionLevel:level}:{roleId:'cook',uniformId:'cook',activity,emotion,emotionLevel:level};const presentation=presentationForPresetId(presentationId,activity,emotion,level),propActivity=$('propActivitySelect')?.value||'auto';if(presentationId==='waiter-v1'&&propActivity!=='auto')presentation.propActivity=propActivity;return presentation}
+function canonicalLabDNA(input){return assetId==='rpm33'?customizeCharacterDNA(input,CHARACTER_CANONICAL_BODY_OVERRIDES):input}
+function currentPresentation(){const activity=$('animationSelect').value||'idle',{emotion,level}=emotionSelection();if(assetId==='quaternius')return presentationId==='base'?{activity,emotion,emotionLevel:level}:{roleId:'cook',uniformId:'cook',activity,emotion,emotionLevel:level};const presentation=presentationForPresetId(presentationId,activity,emotion,level),propActivity=$('propActivitySelect')?.value||'auto';if(presentationId==='waiter-v1'&&propActivity!=='auto')presentation.propActivity=propActivity;if(assetId==='rpm33')presentation.look=look;return presentation}
 function updateAssetMeta(){
   const provider=currentProvider();
   if(assetId==='quaternius'&&!['base','cook-v4'].includes(presentationId))presentationId='cook-v4';
   $('assetSelect').value=assetId;$('presentationSelect').value=presentationId;$('assetName').textContent=provider.label;$('assetBadge').textContent=provider.badge;
   for(const option of $('presentationSelect').options)option.disabled=assetId==='quaternius'&&!['base','cook-v4'].includes(option.value);
-  const cookRuntimeReady=provider.runtimeReady&&assetId==='kenney'&&presentationId==='cook-v4';$('activeBtn').disabled=!cookRuntimeReady;$('activeBtn').title=cookRuntimeReady?'Activar este DNA en el cocinero experimental':'Este preset permanece sólo en Character Lab';
+  const singleRuntimeReady=provider.runtimeReady&&((assetId==='kenney'&&presentationId==='cook-v4')||assetId==='rpm33');$('activeBtn').disabled=!singleRuntimeReady;$('activeBtn').title=singleRuntimeReady?'Activar este avatar en el cocinero experimental':'Este preset permanece sólo en Character Lab';
+  if($('activeDuoBtn'))$('activeDuoBtn').textContent=assetId==='rpm33'?'PROBAR EQUIPO GALAXY':'PROBAR COCINERO + MESERO';
   if($('propActivitySelect'))$('propActivitySelect').disabled=!['kenney','rpm','rpm33'].includes(assetId)||presentationId!=='waiter-v1'||view==='cast';
 }
 function applyView(){
@@ -112,8 +115,15 @@ function traitControl(key,spec){
   return row;
 }
 function buildControls(){
-  controls.replaceChildren();for(const [key,spec] of Object.entries(CHARACTER_TRAITS))controls.append(traitControl(key,spec));syncControls();
+  const visible=assetId==='rpm33'?new Set(['skin','hairColor']):null;controls.replaceChildren();for(const [key,spec] of Object.entries(CHARACTER_TRAITS)){if(visible&&!visible.has(key))continue;controls.append(traitControl(key,spec))}syncControls();
 }
+function buildLookControls(){
+  if(!lookControls)return;lookControls.hidden=assetId!=='rpm33';lookControls.replaceChildren();if(assetId!=='rpm33')return;
+  const labels={hairId:'CABELLO',headwearId:'GORRO',topId:'PRENDA',apronId:'MANDIL',accessoryId:'ACCESORIO',glovesId:'GUANTES'};
+  for(const [slot,registry] of Object.entries(CHARACTER_LOOK_SLOTS)){const label=document.createElement('label');label.className='lookField';const span=document.createElement('span');span.textContent=labels[slot]||slot;const select=document.createElement('select');select.dataset.lookSlot=slot;for(const module of Object.values(registry)){const option=document.createElement('option');option.value=module.id;option.textContent=module.label;select.append(option)}select.value=look[slot];select.addEventListener('change',()=>updateLook(slot,select.value));label.append(span,select);lookControls.append(label)}
+}
+function syncLookControls(){if(!lookControls||assetId!=='rpm33')return;for(const input of lookControls.querySelectorAll('[data-look-slot]'))input.value=look[input.dataset.lookSlot]||''}
+function updateLook(slot,value){try{look=resolveCharacterLook(presentationId,{...look,[slot]:value});syncLookControls();currentProvider().present(instance,currentPresentation());setStatus(`Caracterización · ${slot} → ${value}`)}catch(error){setStatus(error.message,'error')}}
 function syncControls(){
   for(const [key,spec] of Object.entries(CHARACTER_TRAITS)){
     const input=controls.querySelector(`[data-trait-input="${key}"]`),lock=controls.querySelector(`[data-lock="${key}"]`);if(!input)continue;
@@ -122,7 +132,7 @@ function syncControls(){
   }
 }
 function setDNA(next,{message='DNA actualizado'}={}){
-  dna=next;currentProvider().apply(instance,dna);syncControls();refreshMeta();setStatus(message);
+  dna=canonicalLabDNA(next);currentProvider().apply(instance,dna);currentProvider().present(instance,currentPresentation());syncControls();refreshMeta();setStatus(message);
 }
 function updateTrait(key,value){
   try{setDNA(customizeCharacterDNA(dna,{[key]:value}),{message:`${CHARACTER_TRAITS[key].label} actualizado`})}
@@ -137,7 +147,7 @@ async function mountCast(){
   const activity=$('animationSelect').value||'idle',provider=currentProvider(),spacing=isRPMAsset(assetId)?.46:.58;
   const sharedCastDNA=customizeCharacterDNA(generateCharacterDNA(CHARACTER_CAST_BASE_SEED),CHARACTER_CAST_BASE_OVERRIDES);
   for(let i=0;i<CHARACTER_CAST.length;i++){
-    const member=CHARACTER_CAST[i],castDNA=sharedCastDNA,emotionState=emotionSelection(member),presentation=presentationForPresetId(member.presentationId,activity,emotionState.emotion,emotionState.level);
+    const member=CHARACTER_CAST[i],castDNA=sharedCastDNA,emotionState=emotionSelection(member),presentation=presentationForPresetId(member.presentationId,activity,emotionState.emotion,emotionState.level);if(assetId==='rpm33')presentation.look=resolveCharacterLook(member.presentationId);
     const castInstance=await provider.create({dna:castDNA,presentation});
     if(token!==mountToken){castInstance.mixer?.stopAllAction?.();castInstance.root?.removeFromParent?.();return}
     castInstance.root.position.set((i-(CHARACTER_CAST.length-1)/2)*spacing,0,0);castInstance.play(activity);
@@ -149,7 +159,7 @@ async function mountCast(){
 }
 async function mountCharacter(){
   const token=++mountToken,provider=currentProvider(),activity=$('animationSelect').value||'idle';
-  $('loadingState').hidden=false;$('loadingState').textContent='CARGANDO HUMANOIDE…';updateAssetMeta();
+  $('loadingState').hidden=false;$('loadingState').textContent='CARGANDO HUMANOIDE…';dna=canonicalLabDNA(dna);buildControls();buildLookControls();updateAssetMeta();
   const previous=instance;instance=null;
   if(previous){previous.mixer?.stopAllAction?.();previous.root?.removeFromParent?.()}
   const next=await provider.create({dna,presentation:currentPresentation()});
@@ -179,11 +189,11 @@ $('loadBtn').addEventListener('click',()=>{
   catch(error){setStatus(error.message,'error')}
 });
 $('activeBtn').addEventListener('click',()=>{
-  try{if(!currentProvider().runtimeReady)return setStatus('Provider todavía no disponible en runtime','error');saveActiveCharacterDNA(localStorage,dna);saveActiveCharacterVisualProvider(localStorage,assetId);localStorage.setItem(CHARACTER_FEATURE_KEY,'true');localStorage.setItem(CHARACTER_TARGET_KEY,'cook');saveCharacterTargets(localStorage,['cook']);setStatus(`${currentProvider().label} activo para COCINERO · abre o recarga el juego`)}
+  try{if(!currentProvider().runtimeReady)return setStatus('Provider todavía no disponible en runtime','error');const activeDNA=canonicalLabDNA(dna);saveActiveCharacterDNA(localStorage,activeDNA);saveActiveCharacterVisualProvider(localStorage,assetId);localStorage.setItem(CHARACTER_FEATURE_KEY,'true');localStorage.setItem(CHARACTER_TARGET_KEY,'cook');saveCharacterTargets(localStorage,['cook']);setStatus(`${currentProvider().label} activo para COCINERO · abre o recarga el juego`)}
   catch(error){setStatus(error.message,'error')}
 });
 $('activeDuoBtn')?.addEventListener('click',()=>{
-  try{if(assetId!=='kenney'||!currentProvider().runtimeReady)return setStatus('El dúo runtime usa Kenney en esta iteración','error');saveActiveCharacterDNA(localStorage,dna);saveActiveCharacterVisualProvider(localStorage,'kenney');localStorage.setItem(CHARACTER_FEATURE_KEY,'true');localStorage.setItem(CHARACTER_TARGET_KEY,'cook');saveCharacterTargets(localStorage,['cook','waiter']);setStatus('KENNEY activo para COCINERO + MESERO · abre o recarga el juego')}
+  try{if(!currentProvider().runtimeReady)return setStatus('Provider todavía no disponible en runtime','error');const activeDNA=canonicalLabDNA(dna);saveActiveCharacterDNA(localStorage,activeDNA);saveActiveCharacterVisualProvider(localStorage,assetId);localStorage.setItem(CHARACTER_FEATURE_KEY,'true');localStorage.setItem(CHARACTER_TARGET_KEY,'cook');const targets=assetId==='rpm33'?['cook','waiter','busser','dishwasher']:['cook','waiter'];saveCharacterTargets(localStorage,targets);setStatus(`${assetId==='rpm33'?'GALAXY':'KENNEY'} activo para ${assetId==='rpm33'?'EQUIPO COMPLETO':'COCINERO + MESERO'} · abre o recarga el juego`)}
   catch(error){setStatus(error.message,'error')}
 });
 $('primitiveBtn').addEventListener('click',()=>{
@@ -191,7 +201,7 @@ $('primitiveBtn').addEventListener('click',()=>{
   catch(error){setStatus(error.message,'error')}
 });
 $('resetBtn').addEventListener('click',()=>{
-  locks.clear();$('seedInput').value='42';setDNA(generateCharacterDNA('42'),{message:'Laboratorio restablecido a seed 42'})
+  locks.clear();$('seedInput').value='42';look=resolveCharacterLook(presentationId);buildLookControls();setDNA(generateCharacterDNA('42'),{message:'Laboratorio restablecido a seed 42'})
 });
 const leaveCast=next=>{if($('emotionSelect')?.value==='MIXTO')$('emotionSelect').value='NEUTRAL';view=next;applyView()};
 $('studioViewBtn').addEventListener('click',()=>leaveCast('studio'));
@@ -199,11 +209,11 @@ $('gameViewBtn').addEventListener('click',()=>leaveCast('game'));
 $('castViewBtn')?.addEventListener('click',async()=>{view='cast';if(assetId==='quaternius'){assetId='kenney';$('assetSelect').value='kenney'}if($('emotionSelect'))$('emotionSelect').value='MIXTO';updateAssetMeta();try{await mountCast()}catch(error){console.error(error);setStatus(error.message,'error')}});
 $('angleSelect')?.addEventListener('change',event=>{studioYaw=STUDIO_ANGLES[event.target.value]??STUDIO_ANGLES.threeQuarter;if(view!=='cast')view='studio';applyView();setStatus(`Vista ${event.target.options[event.target.selectedIndex]?.textContent||event.target.value}`)});
 $('assetSelect').addEventListener('change',async event=>{
-  assetId=event.target.value;if(view==='cast')view='studio';history.replaceState(null,'',`${location.pathname}?asset=${encodeURIComponent(assetId)}&presentation=${encodeURIComponent(presentationId)}`);
+  assetId=event.target.value;if(view==='cast')view='studio';if(assetId==='rpm33'){look=resolveCharacterLook(presentationId);dna=canonicalLabDNA(dna)}history.replaceState(null,'',`${location.pathname}?asset=${encodeURIComponent(assetId)}&presentation=${encodeURIComponent(presentationId)}`);
   try{await mountCharacter()}catch(error){console.error(error);$('loadingState').textContent='NO SE PUDO CARGAR EL HUMANOIDE';setStatus(error.message,'error')}
 });
 $('presentationSelect').addEventListener('change',event=>{
-  presentationId=PRESENTATION_IDS.has(event.target.value)?event.target.value:'base';if(assetId==='quaternius'&&!['base','cook-v4'].includes(presentationId))presentationId='cook-v4';$('presentationSelect').value=presentationId;history.replaceState(null,'',`${location.pathname}?asset=${encodeURIComponent(assetId)}&presentation=${encodeURIComponent(presentationId)}`);
+  presentationId=PRESENTATION_IDS.has(event.target.value)?event.target.value:'base';if(assetId==='quaternius'&&!['base','cook-v4'].includes(presentationId))presentationId='cook-v4';$('presentationSelect').value=presentationId;if(assetId==='rpm33'){look=resolveCharacterLook(presentationId);buildLookControls()}history.replaceState(null,'',`${location.pathname}?asset=${encodeURIComponent(assetId)}&presentation=${encodeURIComponent(presentationId)}`);
   try{currentProvider().present(instance,currentPresentation());updateAssetMeta();setStatus(`Presentación ${event.target.options[event.target.selectedIndex]?.textContent||presentationId} aplicada`)}catch(error){setStatus(error.message,'error')}
 });
 $('emotionSelect')?.addEventListener('change',async event=>{try{if(view==='cast')await mountCast();else currentProvider().present(instance,currentPresentation());setStatus(`Emoción ${event.target.value}`)}catch(error){setStatus(error.message,'error')}});
@@ -245,9 +255,9 @@ window.__rpmxCharacterLabReferenceFit=async()=>{
 window.__rpmxCharacterLabDebug=()=>({
   version:2,assetId,presentationId,view,angle:$('angleSelect')?.value||null,
   activity:$('animationSelect')?.value||'idle',propActivity:$('propActivitySelect')?.value||'auto',emotion:$('emotionSelect')?.value||null,dna:JSON.parse(JSON.stringify(dna)),
-  visual:{presetId:instance?.root?.userData?.characterPresentationPresetId??null,outfitId:instance?.root?.userData?.characterOutfitId??null,propId:instance?.root?.userData?.characterPresentationProp??null,carryPose:instance?.root?.userData?.characterPresentationCarryPose??null,faceExpression:instance?.root?.userData?.characterFaceExpression??null,emotionLevel:instance?.root?.userData?.characterEmotionLevel??null,emotionIntensity:instance?.root?.userData?.characterEmotionIntensity??null,emotionPose:instance?.root?.userData?.characterEmotionPose??null,animation:instance?.animation??null},
+  visual:{presetId:instance?.root?.userData?.characterPresentationPresetId??null,outfitId:instance?.root?.userData?.characterOutfitId??null,baseAvatarId:instance?.root?.userData?.characterBaseAvatarId??null,look:instance?.root?.userData?.characterLook?JSON.parse(JSON.stringify(instance.root.userData.characterLook)):null,lookFingerprint:instance?.root?.userData?.characterLookFingerprint??null,renderedProportions:instance?.root?.userData?.characterRenderedProportions?JSON.parse(JSON.stringify(instance.root.userData.characterRenderedProportions)):null,propId:instance?.root?.userData?.characterPresentationProp??null,carryPose:instance?.root?.userData?.characterPresentationCarryPose??null,faceExpression:instance?.root?.userData?.characterFaceExpression??null,emotionLevel:instance?.root?.userData?.characterEmotionLevel??null,emotionIntensity:instance?.root?.userData?.characterEmotionIntensity??null,emotionPose:instance?.root?.userData?.characterEmotionPose??null,animation:instance?.animation??null},
   castBaseSeed:CHARACTER_CAST_BASE_SEED,
-  cast:castInstances.map(entry=>({characterId:entry.member.characterId,roleId:entry.member.roleId,seed:entry.member.seed,phaseOffset:entry.phaseOffset??0,presetId:entry.instance?.root?.userData?.characterPresentationPresetId??null,fingerprint:entry.instance?.root?.userData?.characterDNAFingerprint??null,faceVariant:entry.instance?.root?.userData?.characterFaceVariant??null,emotion:entry.instance?.root?.userData?.characterFaceExpression??null,emotionLevel:entry.instance?.root?.userData?.characterEmotionLevel??null,emotionPose:entry.instance?.root?.userData?.characterEmotionPose??null})),
+  cast:castInstances.map(entry=>({characterId:entry.member.characterId,roleId:entry.member.roleId,seed:entry.member.seed,phaseOffset:entry.phaseOffset??0,presetId:entry.instance?.root?.userData?.characterPresentationPresetId??null,fingerprint:entry.instance?.root?.userData?.characterDNAFingerprint??null,baseAvatarId:entry.instance?.root?.userData?.characterBaseAvatarId??null,look:entry.instance?.root?.userData?.characterLook?JSON.parse(JSON.stringify(entry.instance.root.userData.characterLook)):null,renderedProportions:entry.instance?.root?.userData?.characterRenderedProportions?JSON.parse(JSON.stringify(entry.instance.root.userData.characterRenderedProportions)):null,faceVariant:entry.instance?.root?.userData?.characterFaceVariant??null,emotion:entry.instance?.root?.userData?.characterFaceExpression??null,emotionLevel:entry.instance?.root?.userData?.characterEmotionLevel??null,emotionPose:entry.instance?.root?.userData?.characterEmotionPose??null})),
   camera:{fov:+camera.fov.toFixed(2),position:camera.position.toArray().map(v=>+v.toFixed(3)),castYaw:+castPivot.rotation.y.toFixed(3)}
 });
 

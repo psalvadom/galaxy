@@ -3,44 +3,31 @@ import fs from 'node:fs';
 
 const app=fs.readFileSync('./app.js','utf8');
 const required=[
-  "from './character-runtime.js?v=10'",
+  "from './character-runtime.js?v=11'",
   "g.userData.primitiveVisualNodes=[body,head]",
   "person.userData.primitiveVisualNodes.push(m)",
-  "mountExperimentalCharacter({actorRoot:cook,characterId:'cook'",
+  'const sharedCharacterDNA=customizeCharacterDNA',
   'function syncCookCharacterVisual()',
   'function syncWaiterCharacterVisual()',
-  "mountExperimentalCharacter({actorRoot:waiter,characterId:'waiter'",
-  "uniformId:'waiter-v1'",
-  "uniformId:'cook-v4'",
+  'function syncBusserCharacterVisual()',
+  'function syncDishwasherCharacterVisual()',
   'tickCharacterVisualRuntime(visualDt)',
   'window.__rpmxCharacterDebug',
   'window.__rpmxPartyRuntimeDebug',
   'BREAK_EVEN_COVERS'
 ];
 for(const token of required)assert.ok(app.includes(token),`missing ${token}`);
-
-assert.equal((app.match(/mountExperimentalCharacter\(\{/g)||[]).length,2);
-assert.ok(app.includes("mountExperimentalCharacter({actorRoot:waiter"));
-assert.ok(!app.includes("mountExperimentalCharacter({actorRoot:busser"));
-assert.ok(!app.includes("mountExperimentalCharacter({actorRoot:dishwasher"));
+for(const role of ['cook','waiter','busser','dishwasher'])assert.ok(app.includes(`mountExperimentalCharacter({actorRoot:${role},characterId:'${role}'`),`missing ${role} runtime mount`);
+assert.equal((app.match(/mountExperimentalCharacter\(\{/g)||[]).length,4);
 assert.ok(!app.includes("mountExperimentalCharacter({actorRoot:ownerPerson"));
+for(const uniform of ['cook-v4','waiter-v1','busser-v1','dishwasher-v1'])assert.ok(app.includes(`uniformId:'${uniform}'`),`missing ${uniform}`);
 
 const immutableFiles=['game-domain-engine.js','staff-roster-engine.js','world-engine.js'];
 for(const file of immutableFiles)assert.ok(fs.existsSync(file),`${file} missing`);
-const forbiddenGameplayMutations=[
-  'characterDNA.energy',
-  'characterDNA.jobs',
-  'characterDNA.skills',
-  'characterDNA.navigation'
-];
-for(const token of forbiddenGameplayMutations)assert.ok(!app.includes(token));
+for(const token of ['characterDNA.energy','characterDNA.jobs','characterDNA.skills','characterDNA.navigation'])assert.ok(!app.includes(token));
 
 console.log(JSON.stringify({
-  ok:true,
-  target:'cook+waiter',
-  stableActorRoot:true,
-  primitiveNodesTracked:true,
-  runtimeTickWired:true,
-  diagnostics:true,
-  partyRuntimePreserved:true
+  ok:true,target:'cook+waiter+busser+dishwasher',sharedBaseDNA:true,
+  stableActorRoot:true,primitiveNodesTracked:true,runtimeTickWired:true,
+  diagnostics:true,partyRuntimePreserved:true
 }));
