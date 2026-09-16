@@ -63,6 +63,8 @@ try{
  result.steps.surfaceAuthority=await page.evaluate(()=>window.__rpmxServiceSurfaceDebug?.()??null);
  assert.equal(result.steps.surfaceAuthority?.version,1);assert(result.steps.surfaceAuthority.surfaces.every(s=>s.invariants?.recordAddressable===true));
  assert.equal(await page.evaluate(()=>!!window.__rpmxBrowserQa),true);
+ result.steps.seatFacing=await page.evaluate(()=>__rpmxBrowserQa.probeSeatFacing(0));
+ assert.equal(result.steps.seatFacing.version,1);assert.equal(result.steps.seatFacing.invariants.allFaceSurface,true);assert(result.steps.seatFacing.rows.length>=2);
  result.steps.normalPrepared=await page.evaluate(()=>__rpmxBrowserQa.prepareNormalCleaningBacklog(0));
  assert.equal(result.steps.normalPrepared.state,'cleaning');assert.equal(result.steps.normalPrepared.waiterJob?.kind,'clean');assert.equal(result.steps.normalPrepared.busserHired,false);
  await page.$eval('#upgradeBuy',el=>el.click());

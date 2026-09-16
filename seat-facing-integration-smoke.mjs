@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+const app=fs.readFileSync(new URL('./app.js',import.meta.url),'utf8');
+assert.match(app,/import \{SEAT_FACING_VERSION,deriveSeatFacingYaw,seatFacingError\} from '\.\/seat-facing-engine\.js\?v=1'/);
+assert.match(app,/function expectedSeatFacingYaw\(/);
+assert.match(app,/function applySeatFacing\(/);
+const applied=(app.match(/customer\.mesh\.position\.copy\(customer\.target\);applySeatFacing\(customer,tableIndex,customer\.seatSlot\)/g)||[]).length;
+assert.equal(applied,2,'seating and guest return must both apply canonical seat facing');
+assert.match(app,/probeSeatFacing:browserQaProbeSeatFacing/);
+console.log('seat-facing-integration-smoke PASS');
