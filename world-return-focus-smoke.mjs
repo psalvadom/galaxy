@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+const app=fs.readFileSync(new URL('./app.js',import.meta.url),'utf8');
+const html=fs.readFileSync(new URL('./index.html',import.meta.url),'utf8');
+assert(html.includes('app.js?v=171'),'cache guard');
+assert(app.includes('function snapWorldCameraToTarget()'),'immediate camera snap helper');
+assert(app.includes('function focusActiveWorldAnchorLocal('),'local anchor focus helper');
+assert(app.includes("worldCam.targetRadius=isMobile()?3.9:3.05"),'local return radius');
+assert(app.includes("focusActiveWorldAnchorLocal(returnAnchor,{immediate:true})"),'runtime return uses active anchor');
+assert(!app.includes("worldFocusTarget.set(isMobile()?0:-.25,0,0)"),'old territorial recenter removed');
+assert(!app.includes("worldCam.targetRadius=isMobile()?7.2:5.65"),'old overview radius removed');
+assert(app.includes("if(returnStoryId&&focusStoryPortfolioWorldEntity(returnStoryId,{syncView:false}))snapWorldCameraToTarget()"),'story lobby returns focused to restaurant');
+console.log('world-return-focus-smoke PASS');
