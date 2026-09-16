@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+const app=fs.readFileSync(new URL('./app.js',import.meta.url),'utf8');
+const css=fs.readFileSync(new URL('./styles.css',import.meta.url),'utf8');
+assert(app.includes('function ownerActionLatchSnapshot(kind,label=\'\',focus=null)'));
+assert(app.includes('ownerActionLatchSnapshot(kind,label,group?.focus??null)'));
+assert(app.includes("button.addEventListener('pointerdown',()=>{if(!button.disabled)holdOwnerAction"));
+assert(app.includes("button.addEventListener('pointerup',()=>releaseOwnerActionHold"));
+assert(app.includes('function startOwnerTask(kind,preferredTarget=null)'));
+assert(app.includes("const latch=consumeOwnerActionLatch(kind),preferred=(kind==='service'||kind==='clean')?latch?.target??null:null"));
+assert(app.includes("preferredTarget.visitId==null||(x.visitId??null)===preferredTarget.visitId"));
+assert(app.includes('No se reasignó a otro cliente.'));
+assert(css.includes(':not([data-action-latched="true"])'));
+assert(css.includes('button[data-action-latched="true"]{display:block!important'));
+console.log('operator-action-latch-smoke PASS');

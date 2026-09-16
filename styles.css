@@ -804,7 +804,8 @@ body.operation-context .ownerDock.active .ownerMetrics,
 body.operation-context .ownerDock.active .ownerResources,
 body.operation-context .ownerDock.active .ownerNote{display:none!important}
 body.operation-context .ownerDock.active .ownerActions{grid-template-columns:1fr 1fr;gap:5px}
-body.operation-context .ownerDock.active .ownerActions button:disabled:not(.active){display:none!important}
+body.operation-context .ownerDock.active .ownerActions button:disabled:not(.active):not([data-action-latched="true"]){display:none!important}
+body.operation-context .ownerDock.active .ownerActions button[data-action-latched="true"]{display:block!important;opacity:.62!important;border-style:dashed!important;color:var(--ui-muted)!important}
 body.operation-context .ownerDock.active .ownerActions button{min-height:40px;padding:7px 6px;font-size:7.4px}
 body.operation-context .ownerDock.active .managementBtn{margin-top:6px;min-height:40px}
 body.operation-context .roomCamControls .roomZoomGroup{display:none!important}

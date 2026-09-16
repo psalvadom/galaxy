@@ -1,8 +1,11 @@
 import assert from 'node:assert/strict';
-import {partyBadge,tablePartySuffix,kdsPartyPresentation} from './party-presentation-engine.js';
+import {PARTY_PRESENTATION_VERSION,partyBadge,tablePartySuffix,kdsPartyPresentation} from './party-presentation-engine.js';
+assert.equal(PARTY_PRESENTATION_VERSION,2);
 assert.equal(partyBadge({size:4,selected:true}),'PARTY ×4 · MESA');
 assert.equal(tablePartySuffix(1),'');
 assert.equal(tablePartySuffix(3),' ×3');
 const k=kdsPartyPresentation({tableIndex:1,partySize:4,status:'cooking',productionUnits:4,serviceUnits:4,order:{items:[{name:'PASTA',qty:1},{name:'TACOS',qty:1},{name:'PASTA',qty:1},{name:'ENSALADA',qty:1}]}});
 assert.deepEqual(k,{title:'M2 · ×4',status:'COCINANDO · 4',detail:'2 PASTA · TACOS · ENSALADA',partySize:4,units:4});
-console.log(JSON.stringify({ok:true,kds:k}));
+const bar=kdsPartyPresentation({tableIndex:0,unitLabel:'B1·2',partySize:2,status:'ready',serviceUnits:2,order:{items:[{name:'TACOS',qty:2}]}});
+assert.equal(bar.title,'B1·2 · ×2');assert.equal(bar.status,'LISTO · 2');
+console.log(JSON.stringify({ok:true,kds:k,bar}));

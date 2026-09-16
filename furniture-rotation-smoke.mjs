@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+const app=fs.readFileSync(new URL('./app.js',import.meta.url),'utf8');
+const html=fs.readFileSync(new URL('./index.html',import.meta.url),'utf8');
+assert(html.includes('id="rotateTableAssetBtn">ROTAR 90°</button>'));
+assert(app.includes('function rotateSelectedFurniture90()'));
+assert(app.includes('installedRotation:+next.toFixed(4)'));
+assert(app.includes('installedRotation:+t.group.rotation.y.toFixed(4)'));
+assert(app.includes('t.group.rotation.y=Number(asset.meta?.installedRotation)||0'));
+assert(app.includes('function rotateLocalXZ(dx,dz,rotation=0)'));
+assert(app.includes('const [rx,rz]=rotateLocalXZ(dx,dz,rotation)'));
+assert(app.includes('Math.abs(quarter)%2===1)[halfX,halfZ]=[halfZ,halfX]'));
+assert(app.includes("rotateTableAssetBtn?.addEventListener('click',rotateSelectedFurniture90)"));
+assert(app.includes("t.group.rotation.y=0;configureRuntimeTableDefinition(t,'dining.table')"));
+console.log('furniture-rotation-smoke PASS');

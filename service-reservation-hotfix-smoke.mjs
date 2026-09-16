@@ -3,7 +3,7 @@ import fs from 'node:fs';
 const app=fs.readFileSync(new URL('./app.js',import.meta.url),'utf8');
 const html=fs.readFileSync(new URL('./index.html',import.meta.url),'utf8');
 const lobby=fs.readFileSync(new URL('./story-zero-lobby.js',import.meta.url),'utf8');
-const start=app.indexOf('function clearOrphanServiceJob(tableIndex)');
+const start=app.indexOf('function clearOrphanServiceJob(tableIndex,visitId=null)');
 const end=app.indexOf('function reconcileTableLifecycle()',start);
 const block=app.slice(start,end);
 assert(start>=0&&end>start,'orphan service cleanup block exists');
@@ -14,5 +14,5 @@ assert(app.includes("storeTableAssetBtn.textContent=canRemove?'ALMACENAR'"),'ass
 assert(app.includes("installStoredTableBtn.textContent='USA MI MOBILIARIO'")&&app.includes("bar?'BARRA ALMACENADA':'MESA ALMACENADA'"),'asset state copy updated');
 assert(html.includes('id="storeTableAssetBtn">ALMACENAR</button>'),'html fallback copy updated');
 assert(lobby.includes('almacenadas'),'lobby inventory copy updated');
-assert(html.includes('app.js?v=169')&&app.includes('story-zero-lobby.js?v=9'),'cache guards bumped');
+assert(html.includes('app.js?v=170')&&app.includes('story-zero-lobby.js?v=9'),'cache guards bumped');
 console.log('service-reservation-hotfix-smoke PASS');

@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import {SHARED_BAR_VISIT_VERSION,createBarVisit,addBarVisit,barVisitForParty,removeBarVisit,aggregateBarState,barVisitDiagnostics} from './shared-bar-visit-engine.js';
+assert.equal(SHARED_BAR_VISIT_VERSION,2);
+const bar={barVisits:[]};
+const a=createBarVisit({id:'v:a',partyId:'a',guestIndexes:[1],seatSlots:[0],taskSince:2,ordinal:1});
+const b=createBarVisit({id:'v:b',partyId:'b',guestIndexes:[2,3],seatSlots:[1,2],taskSince:3,ordinal:2});
+addBarVisit(bar,a);addBarVisit(bar,b);
+assert.equal(barVisitForParty(bar,'a').id,'v:a');
+assert.equal(aggregateBarState(bar),'reserved');
+assert.deepEqual(a.seatSlots,[0]);
+assert.deepEqual(b.seatSlots,[1,2]);
+a.state='eating';b.state='ready';assert.equal(aggregateBarState(bar),'ready');
+const diag=barVisitDiagnostics(bar);assert.equal(diag.invariants.uniqueParties,true);assert.equal(diag.invariants.uniqueOrdinals,true);assert.equal(diag.invariants.seatSlotsArrays,true);
+removeBarVisit(bar,'v:a');assert.equal(bar.barVisits.length,1);assert.equal(bar.barVisits[0].ordinal,2);
+console.log('shared-bar-visit-smoke PASS');

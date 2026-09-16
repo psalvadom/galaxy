@@ -1,4 +1,4 @@
-export const PARTY_PRESENTATION_VERSION=1;
+export const PARTY_PRESENTATION_VERSION=2;
 const n=v=>Math.max(0,Math.round(Number(v)||0));
 export function partyBadge({size=1,selected=false,state='waiting'}={}){
  const count=Math.max(1,n(size));
@@ -15,7 +15,7 @@ export function aggregateItemNames(items=[]){
 export function kdsPartyPresentation(row={}){
  const size=Math.max(1,n(row.partySize)||1),units=Math.max(1,n(row.serviceUnits)||n(row.productionUnits)||1),items=aggregateItemNames(row.order?.items??[]);
  return {
-  title:`M${n(row.tableIndex)+1}${size>1?` · ×${size}`:''}`,
+  title:`${String(row.unitLabel||`M${n(row.tableIndex)+1}`)}${size>1?` · ×${size}`:''}`,
   status:row.status==='ready'?`LISTO · ${units}`:`COCINANDO · ${units}`,
   detail:items.length?items.join(' · '):(units===1?'1 UNIDAD':`${units} UNIDADES`),
   partySize:size,units

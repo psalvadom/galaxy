@@ -1,26 +1,27 @@
-export const ACTION_SIGNAL_SYSTEM_VERSION=1;
+export const ACTION_SIGNAL_SYSTEM_VERSION=2;
 export const ACTION_SIGNAL_STATES=Object.freeze(['available','inProgress','covered','blocked']);
 
 const clamp=(v,min=0,max=1)=>Math.max(min,Math.min(max,Number(v)||0));
 const tableLabel=i=>Number.isInteger(Number(i))?`M${Number(i)+1}`:'—';
+const targetLabel=task=>String(task?.unitLabel||tableLabel(task?.tableIndex));
 const signalStateForAction=status=>status==='available'?'available':status==='active'?'inProgress':status==='claimed'?'covered':'blocked';
 
 function serviceLabel(task){
- const table=tableLabel(task.tableIndex);
- if(task.kind==='order')return `TOMAR PEDIDO ${table}`;
+ const target=targetLabel(task);
+ if(task.kind==='order')return `TOMAR PEDIDO ${target}`;
  if(task.kind==='serve'){
   const total=Math.max(1,Math.round(Number(task.serviceUnits)||1)),done=Math.max(0,Math.round(Number(task.serviceDelivered)||0)),left=Math.max(1,total-done);
-  return left>1?`SERVIR ${left} · ${table}`:`SERVIR ${table}`;
+  return left>1?`SERVIR ${left} · ${target}`:`SERVIR ${target}`;
  }
- if(task.kind==='bill')return `LLEVAR CUENTA ${table}`;
- if(task.kind==='payment')return `COBRAR ${table}`;
- return `SERVICIO ${table}`;
+ if(task.kind==='bill')return `LLEVAR CUENTA ${target}`;
+ if(task.kind==='payment')return `COBRAR ${target}`;
+ return `SERVICIO ${target}`;
 }
-function workLabel(task){if(task.group==='service')return serviceLabel(task);if(task.group==='clean')return `LIMPIAR ${tableLabel(task.tableIndex)}`;return String(task.label??'ACCIÓN')}
-function coveredLabel(task){const target=Number.isInteger(Number(task.tableIndex))?` · ${tableLabel(task.tableIndex)}`:'';return `CUBIERTO${target}`}
+function workLabel(task){if(task.group==='service')return serviceLabel(task);if(task.group==='clean')return `LIMPIAR ${targetLabel(task)}`;return String(task.label??'ACCIÓN')}
+function coveredLabel(task){const target=targetLabel(task);return `CUBIERTO · ${target}`}
 function ownerInProgressLabel(snapshot,group,task){
  const job=snapshot.ownerJob??{},travel=String(job.phase??'').startsWith('to')||job.phase==='backToTable';
- if(group==='service'||group==='clean')return `${travel?'EN CAMINO':'EN CURSO'} · ${tableLabel(job.tableIndex??task?.tableIndex)}`;
+ if(group==='service'||group==='clean')return `${travel?'EN CAMINO':'EN CURSO'} · ${targetLabel(task)}`;
  if(group==='wash')return `${travel?'EN CAMINO':'EN CURSO'} · LAVADO`;
  if(group==='kitchen')return `${travel?'EN CAMINO':'EN CURSO'} · COCINA`;
  return 'EN CURSO';
@@ -34,10 +35,11 @@ export function deriveActionSignals(snapshot={},operational={}){
   const group=task.group,action=actions[group]??{status:'unavailable'};
   let state;
   if(task.status!=='pending')state=task.assignee==='owner'?'inProgress':'covered';
-  else if(group==='service'&&task.kind==='serve'&&snapshot.career&&Number(snapshot.cleanPlates)<=0)state='blocked';
+  else if(task.executable===false)state='blocked';
+  else if(task.executable==null&&group==='service'&&task.kind==='serve'&&snapshot.career&&Number(snapshot.cleanPlates)<=0)state='blocked';
   else state=action.status==='available'?'available':'blocked';
   if(state==='inProgress'&&task.assignee!=='owner'&&snapshot.ownerJob?.kind!==group)state='covered';
-  signals.push({id:task.id,group,kind:task.kind,state,tableIndex:task.tableIndex,assignee:task.assignee??null,urgency:clamp(task.urgency),critical:clamp(task.urgency)>=.8,pulse:state==='available',label:state==='covered'?coveredLabel(task):state==='inProgress'?ownerInProgressLabel(snapshot,group,task):workLabel(task),taskId:task.id});
+  signals.push({id:task.id,group,kind:task.kind,state,tableIndex:task.tableIndex,visitId:task.visitId??null,unitLabel:task.unitLabel??null,assignee:task.assignee??null,urgency:clamp(task.urgency),critical:clamp(task.urgency)>=.8,pulse:state==='available',label:state==='covered'?coveredLabel(task):state==='inProgress'?ownerInProgressLabel(snapshot,group,task):workLabel(task),blockedReason:task.blockedReason??null,taskId:task.id});
  }
  const seating=Array.isArray(snapshot.seatingCandidates)?snapshot.seatingCandidates:[];
  for(const candidate of seating){
@@ -58,8 +60,7 @@ export function summarizeActionGroups(signals=[]){
   const pool=inProgress.length?inProgress:available.length?available:covered.length?covered:blocked,state=inProgress.length?'inProgress':available.length?'available':covered.length?'covered':'blocked',focus=pool[0]??null;
   let label;
   if(!focus)label=group==='service'?'SERVICIO · —':group==='kitchen'?'COCINA · —':group==='clean'?'LIMPIAR · —':'LAVAR · —';
-  else if(state==='available'&&available.length>1)label=`${group==='service'?'SERVICIO':group==='clean'?'LIMPIEZA':group==='wash'?'LAVADO':'COCINA'} · ${available.length}`;
-  else if(state==='covered'&&covered.length>1)label=`${group==='service'?'SERVICIO':group==='clean'?'LIMPIEZA':group==='wash'?'LAVADO':'COCINA'} CUBIERTO · ${covered.length}`;
+  else if((state==='available'||state==='covered')&&pool.length>1)label=`${focus.label} · +${pool.length-1}`;
   else label=focus.label;
   groups[group]={group,state,label,count:pool.length,availableCount:available.length,coveredCount:covered.length,blockedCount:blocked.length,critical:pool.some(s=>s.critical),focus,signals:all};
  }
