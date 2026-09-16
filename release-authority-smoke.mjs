@@ -7,6 +7,8 @@ assert(gate.includes("git(['rev-parse','main']"));
 assert(gate.includes("assert.equal(main,prod"));
 assert(gate.includes("assert.equal(docrootSha,sourceSha"));
 assert(gate.includes("assert.equal(publicSha,hashes[file].source"));
+assert(gate.includes("'staff-assignment-engine.js'"));
+assert(gate.includes("'staff-roster-engine.js'"));
 assert(gate.includes("'staff-route-dispatch-engine.js'"));
 assert(gate.includes("'service-surface-engine.js'"));
 assert(deployment.includes('## P0.36.8 — Release Authority'));

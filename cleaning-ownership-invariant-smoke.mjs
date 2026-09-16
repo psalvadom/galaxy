@@ -17,7 +17,7 @@ const records=[0,1,2].map((_,i)=>({state:'cleaning',cleanRemaining:1.15,taskSinc
 const tables=records.map(()=>({group:{visible:true}}));
 const ctx={
   simTime:100,workers:{waiter:{hired:true},busser:{hired:false}},staffManualMoves:new Map(),
-  waiterJob:null,busserJob:null,ownerJob:null,customers:[],tables,
+  staffJobs:{waiter:null,busser:null,dishwasher:null},ownerJob:null,customers:[],tables,
   workerResting:()=>false,workerExhausted:()=>false,tableSeatStatus:()=>({available:false}),
   serviceRecords:()=>records.map((record,tableIndex)=>({tableIndex,visitId:null,record,table:tables[tableIndex]})),
   serviceRecord:i=>records[i],serviceRecordServeAvailability:()=>({available:true}),serviceTargetKey:(i,v)=>`M${i+1}:${v??'table'}`,
@@ -32,12 +32,12 @@ assert.equal(ctx.api.reconcileCleaningOwnership(),3,'all orphan cleaning records
 assert.deepEqual(records.map(r=>r.state),['dirty','dirty','dirty']);
 assert.equal(ctx.marked,1,'repair invalidates selectable state once');
 assert.equal(ctx.api.chooseWaiterJob(),true,'waiter immediately reclaims repaired cleaning backlog');
-assert.ok(ctx.waiterJob,'waiter receives a cleaning job');
+assert.ok(ctx.staffJobs.waiter,'waiter receives a cleaning job');
 assert.equal(records.filter(r=>r.state==='cleaning').length,1,'one repaired surface becomes active cleaning');
 // Active ownership must never be disturbed.
-const activeIndex=ctx.waiterJob.tableIndex;
+const activeIndex=ctx.staffJobs.waiter.tableIndex;
 assert.equal(ctx.api.reconcileCleaningOwnership(),0,'active cleaning owner is preserved');
 assert.equal(records[activeIndex].state,'cleaning');
 assert(app.includes('updateTables(dt);reconcileCleaningOwnership();if(!manualMoves.has(\'waiter\'))updateWaiter(dt)'), 'ownership invariant runs before staff dispatch');
-assert(html.includes('app.js?v=182'),'cache guard v180');
+assert(html.includes('app.js?v=183'),'cache guard v180');
 console.log('cleaning-ownership-invariant-smoke PASS');
