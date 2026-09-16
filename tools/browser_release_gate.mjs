@@ -63,6 +63,9 @@ try{
  result.steps.surfaceAuthority=await page.evaluate(()=>window.__rpmxServiceSurfaceDebug?.()??null);
  assert.equal(result.steps.surfaceAuthority?.version,1);assert(result.steps.surfaceAuthority.surfaces.every(s=>s.invariants?.recordAddressable===true));
  assert.equal(await page.evaluate(()=>!!window.__rpmxBrowserQa),true);
+ result.steps.wallBar=await page.evaluate(()=>__rpmxBrowserQa.probeWallBarPlacement());
+ assert.equal(result.steps.wallBar.version,1);assert.equal(result.steps.wallBar.side.mode,'wall');assert.equal(result.steps.wallBar.side.wallId,'left');assert.equal(result.steps.wallBar.side.geometry.ok,true);assert.equal(result.steps.wallBar.side.coreNavigation,true);assert(result.steps.wallBar.side.service.x>result.steps.wallBar.side.candidate.x);
+ assert.equal(result.steps.wallBar.back.mode,'wall');assert.equal(result.steps.wallBar.back.wallId,'back');assert.equal(result.steps.wallBar.back.geometry.ok,true);assert.equal(result.steps.wallBar.back.coreNavigation,true);assert.equal(result.steps.wallBar.back.navigation,true);assert(result.steps.wallBar.back.service.z<result.steps.wallBar.back.candidate.z);
  result.steps.seatFacing=await page.evaluate(()=>__rpmxBrowserQa.probeSeatFacing(0));
  assert.equal(result.steps.seatFacing.version,1);assert.equal(result.steps.seatFacing.invariants.allFaceSurface,true);assert(result.steps.seatFacing.rows.length>=2);
  result.steps.normalPrepared=await page.evaluate(()=>__rpmxBrowserQa.prepareNormalCleaningBacklog(0));
