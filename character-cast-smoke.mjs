@@ -3,7 +3,7 @@ import {CHARACTER_CAST,CHARACTER_CAST_VERSION,validateCharacterCast} from './cha
 import {generateCharacterDNA,characterDNAFingerprint} from './character-contracts.js';
 import {CHARACTER_PRESENTATION_PRESETS} from './character-presentation-presets.js';
 
-assert.equal(CHARACTER_CAST_VERSION,1);
+assert.equal(CHARACTER_CAST_VERSION,2);
 assert.equal(validateCharacterCast().ok,true);
 assert.equal(CHARACTER_CAST.length,4);
 const fingerprints=new Set();
