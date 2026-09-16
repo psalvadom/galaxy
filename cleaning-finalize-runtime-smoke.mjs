@@ -18,7 +18,7 @@ function table({dishCount=0,state='cleaning',cleanRemaining=0}={}){
 function context(t){
   const ctx={tables:[t],simTime:100,waiterJob:null,busserJob:null,ownerJob:null,markSelectable(){},refreshTask(){},Number,Math};
   ctx.isSharedBar=x=>x?.seatType==='bar'; ctx.serviceRecords=()=>[{tableIndex:0,visitId:null,record:t,table:t}];
-  ctx.removeBarServiceVisit=()=>{}; ctx.syncSharedBarSurface=()=>{};
+  ctx.clearServiceVisits=surface=>{if(surface)surface.barVisits=[];return true};ctx.removeBarServiceVisit=()=>{}; ctx.syncSharedBarSurface=()=>{};
   vm.createContext(ctx); vm.runInContext(code+'\nthis.api={clearServiceRecord,reconcileCleaningOwnership};',ctx); return ctx;
 }
 {

@@ -31,9 +31,11 @@ try{
   mode:window.__rpmxDebug?.mode?.()??null,
   browserQaExposed:!!window.__rpmxBrowserQa,
   cspViolations:[...(window.__rpmxCspViolations??[])],
-  character:window.__rpmxCharacterDebug?.()??null
+  character:window.__rpmxCharacterDebug?.()??null,
+  serviceSurface:window.__rpmxServiceSurfaceDebug?.()??null
  }));
  assert.equal(result.snapshot.worldReady,true);assert.equal(result.snapshot.browserQaExposed,false);
+ assert.equal(result.snapshot.serviceSurface?.version,1);assert(result.snapshot.serviceSurface.surfaces.every(s=>s.invariants?.recordAddressable===true));
  assert.deepEqual(result.snapshot.cspViolations,[],'CSP violations');
  assert.deepEqual(result.pageErrors,[],'page errors');
  assert.deepEqual(result.consoleErrors,[],'console errors');
