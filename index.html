@@ -7,7 +7,7 @@
   <title>Puerto Morelos — Mapa Operativo P0.35.37.3</title>
   <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
   <link rel="stylesheet" href="./vendor/cesium/Widgets/widgets.css?v=1145" />
-  <link rel="stylesheet" href="./styles.css?v=79" />
+  <link rel="stylesheet" href="./styles.css?v=80" />
 </head>
 <body class="mode-choice">
   <div id="app">
@@ -224,7 +224,7 @@
     <button class="helpBtn hud" id="helpBtn" type="button" aria-label="Ayuda">?</button>
     <div class="roomCamControls hud" id="roomCamControls" aria-hidden="true" aria-label="Vista del restaurante">
       <button id="roomBuildMode" class="buildModeButton" type="button">CONSTRUIR</button>
-      <button id="roomBuildBuyTable" class="buildContextButton" type="button" hidden>+ MESA</button>
+      <button id="roomBuildBuyTable" class="buildContextButton" type="button" aria-expanded="false" hidden>MOBILIARIO</button>
       <button id="roomBuildStaffToggle" class="buildContextButton" type="button" aria-expanded="false" hidden>PERSONAL</button>
       <button id="roomFrontView" type="button" class="active">FRONTAL</button>
       <button id="roomTopView" type="button">CENITAL</button>
@@ -238,6 +238,18 @@
       <button type="button" data-build-staff-key="busser">GAR</button>
       <button type="button" data-build-staff-key="dishwasher">LAV</button>
     </div>
+    <section class="furniturePanel hud hidden" id="furniturePanel" aria-hidden="true">
+      <button class="close" id="closeFurniturePanel" type="button" aria-label="Cerrar">×</button>
+      <p class="eyebrow">CONSTRUIR · INVENTARIO</p>
+      <h2>MOBILIARIO</h2>
+      <div class="furnitureTabs" role="tablist" aria-label="Mobiliario">
+        <button type="button" class="active" data-furniture-tab="owned" role="tab" aria-selected="true">MI MOBILIARIO</button>
+        <button type="button" data-furniture-tab="shop" role="tab" aria-selected="false">TIENDA</button>
+      </div>
+      <div class="furnitureGrid" id="furnitureOwnedGrid" data-furniture-view="owned"></div>
+      <div class="furnitureGrid" id="furnitureShopGrid" data-furniture-view="shop" hidden></div>
+      <small class="furnitureFoot">La reventa se calcula por activo según su snapshot de compra.</small>
+    </section>
     <section class="tableAssetPanel hud hidden" id="tableAssetPanel" aria-hidden="true">
       <button class="close" id="closeTableAssetPanel" type="button" aria-label="Cerrar">×</button>
       <p class="eyebrow">MOBILIARIO · ACTIVO</p>
@@ -334,6 +346,6 @@
   <script src="./vendor/cesium/Cesium.js?v=1146" defer></script>
   <script src="./geo.js?v=39" defer></script>
   <script src="./boot.js?v=34" defer></script>
-  <script type="module" src="./app.js?v=163"></script>
+  <script type="module" src="./app.js?v=164"></script>
 </body>
 </html>
