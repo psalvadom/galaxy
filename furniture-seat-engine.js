@@ -1,4 +1,5 @@
 import {addAsset,appendLedgerEntry,cashBalance} from './world-engine.js';
+import {isDiningTableAsset} from './furniture-table-family.js';
 
 export const FURNITURE_SEAT_ENGINE_VERSION=2;
 export const BASIC_CHAIR_DEFINITION='dining.chair.basic';
@@ -6,7 +7,7 @@ const clone=value=>JSON.parse(JSON.stringify(value));
 const num=(value,fallback=0)=>Number.isFinite(Number(value))?Number(value):fallback;
 const required=(condition,message)=>{if(!condition)throw new Error(`FURNITURE_SEAT: ${message}`)};
 const chair=asset=>asset?.definitionId===BASIC_CHAIR_DEFINITION;
-const activeTable=asset=>asset?.definitionId==='dining.table'&&asset.status!=='removed';
+const activeTable=asset=>isDiningTableAsset(asset)&&asset.status!=='removed';
 
 export function chairInventory(state){const all=(state?.assets??[]).filter(chair);return {
  assigned:all.filter(a=>a.status!=='removed'&&a.meta?.seatLifecycle?.state==='assigned'),
@@ -30,7 +31,7 @@ export function normalizeStorySeatAssets(state,{legacySeatsPerTable=4}={}){
  return {version:1,changed,created,inventory:chairInventory(state)};
 }
 
-export function markTableForIndependentSeats(tableAsset){required(tableAsset?.definitionId==='dining.table','table asset required');tableAsset.meta={...(tableAsset.meta??{}),seatingModel:{version:1,migratedLegacyBundle:false}};return tableAsset;}
+export function markTableForIndependentSeats(tableAsset){required(isDiningTableAsset(tableAsset),'table asset required');tableAsset.meta={...(tableAsset.meta??{}),seatingModel:{version:1,migratedLegacyBundle:false}};return tableAsset;}
 
 export function purchaseBasicChair(state,{id,price=500,day=1,currency='MXN'}={}){
  required(id,'chair id required');const paid=Math.max(0,num(price));required(currency==='MXN','MXN required');required(cashBalance(state)>=paid,'insufficient restaurant cash');

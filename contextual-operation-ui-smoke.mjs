@@ -10,6 +10,6 @@ assert(css.includes('.ownerActions button:disabled:not(.active)'));
 assert(css.includes('.roomZoomGroup{display:none!important}'));
 assert(app.includes("function moneyTone(direction='in',amount=0)"));
 assert(app.includes("new Set(['sale','asset_purchase','asset_sale','staff_shift','extraordinary'])"));
-assert(app.includes("moneyTone('in',result.quote.salePrice)")&&app.includes("moneyTone('out',Number(item.price)||0)"));
-assert(html.includes('app.js?v=166')&&html.includes('styles.css?v=81'));
+assert(app.includes("moneyTone('in',result.quote.salePrice)")&&app.includes("moneyTone('out',price)"));
+assert(html.includes('app.js?v=167')&&html.includes('styles.css?v=81'));
 console.log('contextual-operation-ui-smoke PASS');
