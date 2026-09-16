@@ -71,6 +71,6 @@ export function purchaseTableAsset(state,{id,price,day=1,currency='MXN',source='
  required(id,'asset id required');const paid=Math.max(0,num(price));required(currency==='MXN','MXN required');required(source==='cash','operating purchase must use cash');required(cashBalance(state)>=paid,'insufficient restaurant cash');
  const purchaseSnapshot={version:1,paid,currency,day:Math.max(1,Math.floor(num(day,1))),source,inferred:false};
  appendLedgerEntry(state,{kind:'asset_purchase',amount:-paid,currency,reference:`asset-purchase:${id}:day:${purchaseSnapshot.day}`,meta:{day:purchaseSnapshot.day,assetId:id,definitionId:'dining.table',setupItemId,purchaseSnapshot:clone(purchaseSnapshot)}});
- const asset=addAsset(state,{id,definitionId:'dining.table',quantity:1,status:'installed',meta:{setupItemId,source,purchaseSnapshot,cashResaleEligible:true,assetLifecycle:{version:1,state:'installed'}}});
+ const asset=addAsset(state,{id,definitionId:'dining.table',quantity:1,status:'installed',meta:{setupItemId,source,purchaseSnapshot,cashResaleEligible:true,assetLifecycle:{version:1,state:'installed'},seatingModel:{version:1,migratedLegacyBundle:false}}});
  return {asset:clone(asset),paid,cashAfter:cashBalance(state)};
 }

@@ -1,8 +1,9 @@
-export const FURNITURE_CATALOG_VERSION=1;
+export const FURNITURE_CATALOG_VERSION=2;
 
 const CATALOG=Object.freeze([
-  {id:'round-table-basic',definitionId:'dining.table',name:'MESA REDONDA BÁSICA',category:'MESAS',thumbnail:'round-table',available:true,capacity:4,description:'Mesa de comedor para hasta 4 personas.'},
+  {id:'round-table-basic',definitionId:'dining.table',name:'MESA REDONDA BÁSICA',category:'MESAS',thumbnail:'round-table',available:true,seatSlots:4,description:'Superficie de comedor. Admite hasta 4 asientos; las sillas son activos separados.'},
   {id:'square-table-basic',definitionId:'dining.table.square',name:'MESA CUADRADA',category:'MESAS',thumbnail:'square-table',available:false,capacity:4,description:'Alternativa compacta para comedores modulares.'},
+  {id:'basic-chair',definitionId:'dining.chair.basic',name:'SILLA BÁSICA',category:'ASIENTOS',thumbnail:'chair-basic',available:true,price:500,capacity:1,description:'Asiento individual para mesas de comedor.'},
   {id:'service-bar',definitionId:'furniture.service-bar',name:'BARRA AUXILIAR',category:'SERVICIO',thumbnail:'bar',available:false,description:'Superficie de apoyo para servicio y despacho.'},
   {id:'child-highchair',definitionId:'furniture.child-highchair',name:'PERIQUERA INFANTIL',category:'FAMILIAR',thumbnail:'child-seat',available:false,description:'Asiento seguro para parties con bebé.'},
   {id:'adult-high-stool',definitionId:'furniture.adult-high-stool',name:'BANCO ALTO',category:'ASIENTOS',thumbnail:'high-stool',available:false,description:'Asiento alto para barra o comedor.'},

@@ -7,7 +7,7 @@
   <title>Puerto Morelos — Mapa Operativo P0.35.37.3</title>
   <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
   <link rel="stylesheet" href="./vendor/cesium/Widgets/widgets.css?v=1145" />
-  <link rel="stylesheet" href="./styles.css?v=80" />
+  <link rel="stylesheet" href="./styles.css?v=81" />
 </head>
 <body class="mode-choice">
   <div id="app">
@@ -259,6 +259,11 @@
         <div><span>VENTA</span><b id="tableAssetSale">—</b><small id="tableAssetSaleMeta">snapshot</small></div>
       </div>
       <p class="tableAssetStatus" id="tableAssetStatus">INSTALADA</p>
+      <div class="tableSeatControl">
+        <div><span>ASIENTOS</span><b id="tableSeatStatus">4/4</b></div>
+        <button type="button" id="attachSeatBtn">+ ASIENTO</button>
+        <button type="button" id="storeSeatBtn">ALMACENAR ASIENTO</button>
+      </div>
       <div class="tableAssetActions">
         <button type="button" id="storeTableAssetBtn">ALMACENAR</button>
         <button type="button" id="sellTableAssetBtn">VENDER</button>
@@ -346,6 +351,6 @@
   <script src="./vendor/cesium/Cesium.js?v=1146" defer></script>
   <script src="./geo.js?v=39" defer></script>
   <script src="./boot.js?v=34" defer></script>
-  <script type="module" src="./app.js?v=164"></script>
+  <script type="module" src="./app.js?v=165"></script>
 </body>
 </html>

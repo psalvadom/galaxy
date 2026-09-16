@@ -1,10 +1,10 @@
 import {cashBalance} from './world-engine.js';
-import {deriveOpeningReadiness,prepAvailableForPhase,storySetupItemApplicationCount} from './story-zero-rules.js';
+import {deriveOpeningReadiness,prepAvailableForPhase,storySetupItemApplicationCount} from './story-zero-rules.js?v=5';
 import {deriveProjectBenefitOptions} from './story-zero-reinvestment-engine.js';
 import {deriveStoryRecoverableValue} from './story-zero-value-engine.js';
 import {portfolioPointsBalance} from './story-portfolio-engine.js';
-import {premiseProfiles,selectedPremiseProfile} from './story-zero-business-model.js';
-import {tableAssetInventory} from './story-zero-asset-lifecycle-engine.js?v=1';
+import {premiseProfiles,selectedPremiseProfile} from './story-zero-business-model.js?v=2';
+import {tableAssetInventory} from './story-zero-asset-lifecycle-engine.js?v=2';
 
 export const STORY_ZERO_LOBBY_VERSION=2;
 const money=n=>`$${Math.round(Number(n)||0).toLocaleString('es-MX')}`;
