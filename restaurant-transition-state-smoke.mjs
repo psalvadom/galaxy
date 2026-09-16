@@ -6,7 +6,7 @@ assert(html.includes('app.js?v=182'));
 assert(app.includes('function clearRestaurantInteractionContext()'));
 assert(app.includes("document.body.classList.remove('build-mode','furniture-open','mobile-blocking-modal','mobile-owner-sheet','operation-context')"));
 assert(app.includes('furniturePanelOpen=false;buildStaffPaletteOpen=false'));
-assert(app.includes("function resetQuickTurnState(){clearAllManualStaffMoves();clearRestaurantInteractionContext();"));
+assert(app.includes("function resetQuickTurnState(){clearAllManualStaffMoves();staffRouteBlocks.clear();clearRestaurantInteractionContext();"));
 assert(app.includes("setTimeout(()=>enterRestaurant({source:'quick-auto'}),140)"));
 assert(app.includes("setTimeout(()=>enterRestaurant({source:'story-continue'}),120)"));
 assert(app.includes("recordRestaurantTransition('approach',{source})"));

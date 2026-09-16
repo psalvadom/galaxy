@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import {STAFF_ROUTE_DISPATCH_VERSION,buildStaffTaskRoutePlan,makeStaffRouteBlock,staffRouteBlockActive,staffRouteTaskKey} from './staff-route-dispatch-engine.js';
+const P=(x,z)=>({x,z}),points={origin:P(0,0),servicePoint:P(1,0),kitchenPoint:P(2,2),cashierPoint:P(-2,2),washPoint:P(2,1)};
+assert.equal(STAFF_ROUTE_DISPATCH_VERSION,1);
+assert.deepEqual(buildStaffTaskRoutePlan({actorKey:'waiter',task:{kind:'bill'},...points}).map(x=>x.label),['toCashier','toTable']);
+assert.deepEqual(buildStaffTaskRoutePlan({actorKey:'waiter',task:{kind:'order'},...points}).map(x=>x.label),['toTable','toKitchen']);
+assert.deepEqual(buildStaffTaskRoutePlan({actorKey:'waiter',task:{kind:'payment'},paymentMode:'cashier',...points}).map(x=>x.label),['toTable','toCashier','backToTable']);
+assert.deepEqual(buildStaffTaskRoutePlan({actorKey:'busser',task:{kind:'clean'},...points}).map(x=>x.label),['toTable']);
+const task={kind:'bill',tableIndex:1,visitId:'v1',targetKey:'1:v1'},key=staffRouteTaskKey('waiter',task),block=makeStaffRouteBlock({actorKey:'waiter',task,now:10,layoutSignature:'A',cooldown:7});
+assert.equal(block.key,key);assert.equal(staffRouteBlockActive(block,{now:16,layoutSignature:'A'}),true);assert.equal(staffRouteBlockActive(block,{now:17,layoutSignature:'A'}),false);assert.equal(staffRouteBlockActive(block,{now:11,layoutSignature:'B'}),false);
+console.log('staff-route-dispatch-smoke PASS');

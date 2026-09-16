@@ -10,7 +10,7 @@ function extract(name){
   }
   throw new Error(`unterminated ${name}`);
 }
-const names=['staffRolePolicy','staffRoleCapabilities','busserOwnsCleaningQueue','busserCanStartCleaning','cleaningJobMatches','cleaningRecordHasActiveOwner','busserCandidates','chooseBusserJob','reconcileStaffActivation'];
+const names=['staffRolePolicy','staffRoleCapabilities','busserOwnsCleaningQueue','busserCanStartCleaning','cleaningJobMatches','cleaningRecordHasActiveOwner','busserCandidates','startBusserCandidate','chooseBusserJob','reconcileStaffActivation'];
 const code=names.map(extract).join('\n');
 function scenario({waiterPhase='toTable',second='dirty',orphan=false}={}){
   const records=[{state:orphan?'cleaning':'cleaning',cleanRemaining:1.15,taskSince:10,manualBoostUntil:0},{state:second,cleanRemaining:1.15,taskSince:20,manualBoostUntil:0}];
@@ -25,6 +25,7 @@ function scenario({waiterPhase='toTable',second='dirty',orphan=false}={}){
     serviceRecords:()=>records.map((record,tableIndex)=>({tableIndex,visitId:null,record,table:ctx.tables[tableIndex]})),
     serviceRecord:(i)=>records[i], serviceTargetKey:(i,v)=>`surface-${i}:${v??'table'}`,
     isSharedBar:()=>false, syncSharedBarSurface:()=>{}, acknowledgeManualDispatch:()=>{},
+    selectRouteEligibleCandidate:(actor,candidates)=>candidates.length?{candidate:candidates[0],check:{ok:true,key:'qa-route'}}:null,clearStaffRouteBlock:()=>{},STAFF_ROUTE_DISPATCH_VERSION:1,
     markSelectable:()=>{}, refreshTask:()=>{}, chooseDishwasherJob:()=>{ctx.dishwasherStarted=true},
     Set,Map,Math,Number
   };

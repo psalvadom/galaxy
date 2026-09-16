@@ -24,6 +24,7 @@ const ctx={
   servicePolicy:{basePriority:{clean:50},agingPerSecond:{clean:10},maxAgeBonus:120,cleanPerWaiting:0,cleanBlockedCapacityBonus:0,manualBoost:75},
   isSharedBar:()=>false,syncSharedBarSurface:()=>{},markSelectable:()=>{ctx.marked=(ctx.marked||0)+1},refreshTask:()=>{},
   acknowledgeManualDispatch:()=>{},waiter:{userData:{navRoute:null}},ownedUpgrades:{serviceTray:false,portableTerminal:false},upgradeCatalog:{},
+  selectRouteEligibleCandidate:(actor,candidates)=>candidates.length?{candidate:candidates[0],check:{ok:true,key:'qa-route'}}:null,clearStaffRouteBlock:()=>{},STAFF_ROUTE_DISPATCH_VERSION:1,
   reserveTableServiceBatch:()=>null,Set,Map,Math,Number
 };
 vm.createContext(ctx);vm.runInContext(code+'\nthis.api={reconcileCleaningOwnership,chooseWaiterJob};',ctx);
