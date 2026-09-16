@@ -44,7 +44,7 @@
       "notes": "v3.1 keeps the pixel-derived master reference, uses one unified skin surface for the face, enforces a continuous shoulder/arm/hand chain, and renders aprons as real outer garment shells with clearance to prevent shirt bleed-through/intersections.",
       "blueprint": {
         "path": "rpm/rpm-canonical-blueprint-v3.json",
-        "sha256": "f799e17d420a899e94014bb2caafd7987eecfc0952a648b731498041c2642b02",
+        "sha256": "2a10cbc8c9ee2ceb938e38ffc1d091aa3477c1dfe01328752f93e5a9add0f4a5",
         "schema": "rpm.character.blueprint.v3",
         "version": 3
       },

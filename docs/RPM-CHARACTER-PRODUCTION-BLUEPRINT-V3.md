@@ -13,13 +13,13 @@ Measured artwork wins over descriptive annotations.
 The face is the head surface. `face.mode = unified_skin_surface`, `front_material_zone = false`, and `lighten_mix = 0`. No floating face mesh and no required second skin color.
 
 ## Arm-chain contract
-The 7-bone carrier remains compatible, but the visible extremity is continuous: torso-owned sleeve/shoulder cap → arm skin → mitten hand. Arm-root translation is zero. Walk swing is damped by the blueprint contract. Sleeve/skin and skin/hand seams must each remain ≤ `0.008` scene units.
+The 7-bone carrier remains compatible, but the visible extremity is continuous: torso-owned sleeve/shoulder cap → arm skin → mitten hand. The source clip cannot translate the arm freely. A derived bone-position compensation keeps the visual pivot fixed inside the sleeve after animation, emotion and carry layers. Carrier arm rotations are rebased from the neutral idle clip into the modeled RPM rest pose before mixing. Walk swing is damped by the blueprint contract. Sleeve/skin and skin/hand seams must each remain ≤ `0.008` scene units.
 
 ## Garment contract
 Role garments are real outer shells. Aprons use curved extruded panels with explicit thickness and clearance; the dishwasher front is one connected shell from bib to skirt, with its belt on the outer surface; draw order is not used to hide intersections. The dishwasher apron must keep the dark shirt behind the apron surface in Idle and Walk.
 
 ## Gates
-Required: GLB structure, unified-face smoke, shoulder seam, full arm-chain seam, garment-clearance smoke, Front/3⁄4/Side/Back, Cast x4, Idle/Walk/Interact, Game View FOV 47°, reference-fit, and primitive/Kenney runtime regressions. RPM runtime remains disabled until separately certified.
+Required: GLB structure, unified-face smoke, shoulder seam, full arm-chain seam, garment-clearance smoke, Front/3⁄4/Side/Back, Cast x4, Idle/Walk/Interact/Sit with all supported emotions, Game View FOV 47°, reference-fit, and primitive/Kenney runtime regressions. RPM runtime remains disabled until separately certified.
 
 ## Headwear contract
 The dishwasher cap is a continuous shell derived from the same measured head cross-sections as the GLB. It cancels the legacy presentation-group scale so head-bone coordinates remain exact, covers DNA hair while worn, and restores it when removed. Short/buzz/bun hair selects the measured head profile by data availability, including Blueprint v3.

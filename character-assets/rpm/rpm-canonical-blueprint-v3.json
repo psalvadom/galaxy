@@ -696,7 +696,11 @@
       "skin_hand_overlap_h": 0.13,
       "max_sleeve_skin_seam_scene_units": 0.008,
       "max_skin_hand_seam_scene_units": 0.008,
-      "principle": "arm skin and mitten hand read as one continuous extremity; hand remains aligned to the arm axis"
+      "principle": "arm skin and mitten hand read as one continuous extremity; hand remains aligned to the arm axis",
+      "fixed_visual_pivot": true,
+      "pivot_source": "arm_parts.skin_sections[0]",
+      "root_translation_policy": "clip_translation_forbidden; position derived only to preserve the fixed visual pivot after all pose layers",
+      "rotation_reference_clip": "idle"
     }
   },
   "hair_modules": {

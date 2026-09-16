@@ -1,5 +1,5 @@
 import * as THREE from '../vendor/three.module.js';
-import {createRPMBaseInstance,applyHumanoidDNA,applyHumanoidPresentation} from '../character-asset-pipeline.js?v=18';
+import {createRPMBaseInstance,applyHumanoidDNA,applyHumanoidPresentation} from '../character-asset-pipeline.js?v=19';
 import {generateCharacterDNA,customizeCharacterDNA} from '../character-contracts.js';
 import {presentationForPresetId} from '../character-presentation-presets.js?v=6';
 

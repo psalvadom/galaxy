@@ -42,7 +42,6 @@ function loadRPMTemplate(){
 export function preloadRPMBaseAsset(){return loadRPMTemplate()}
 function isRPMV2(root){return /^rpm-base-v(?:2|3)/.test(String(root?.userData?.characterAssetId||''))}
 function isRPMV3(root){return String(root?.userData?.characterAssetId||'').startsWith('rpm-base-v3')}
-function isRPMV31(root){return String(root?.userData?.characterAssetId||'').startsWith('rpm-base-v3-1')}
 function rpmBlueprintMetrics(root){
   const bp=root?.userData?.rpmBlueprint;if(!bp)return null;
   const H=Number(bp.model?.head_unit)||.24,head=bp.head||{},carrier=bp.rig?.carrier_rest_model||{};
@@ -529,48 +528,95 @@ function clipByAlias(clips,alias){
   const name=HUMANOID_ANIMATION_ALIASES[alias]||alias;
   return clips.find(clip=>clip.name===name)||null;
 }
+function retargetRPMArmClips(clips,contract,poses){
+  if(!contract?.rotation_reference_clip)return clips;
+  const reference=clips.find(clip=>clip.name===contract.rotation_reference_clip),corrections=new Map();
+  if(!reference)throw new Error('RPM arm reference clip is missing');
+  for(const [bone,{rest}] of poses){
+    if(!['arm-left','arm-right'].includes(bone.name))continue;
+    const name=bone.name+'.quaternion',track=reference.tracks.find(track=>track.name===name);
+    if(!track)throw new Error('RPM arm reference rotation is missing: '+bone.name);
+    corrections.set(name,new THREE.Quaternion().fromArray(track.values).normalize().invert().multiply(rest.quaternion));
+  }
+  return clips.map(source=>{
+    const clip=source.clone(),rotation=new THREE.Quaternion();
+    for(const track of clip.tracks){const correction=corrections.get(track.name);if(!correction)continue;
+      for(let offset=0;offset<track.values.length;offset+=4)rotation.fromArray(track.values,offset).multiply(correction).normalize().toArray(track.values,offset);
+    }
+    return clip;
+  });
+}
 async function createInstanceFromTemplate(template,assetId,{dna,presentation=null}={}){
   const root=cloneSkeleton(template.scene);
-  root.name='character-humanoid-visual';
-  root.userData.characterAssetId=assetId;
+  root.name='character-humanoid-visual';root.userData.characterAssetId=assetId;
   root.userData.characterPresentation=presentation;
   if(template.rpmBlueprint)root.userData.rpmBlueprint=template.rpmBlueprint;
-  applyDNAProportions(root,dna);
-  applyCharacterPresentation(root,presentation);
-  const clips=template.animations||[];
-  const mixer=new THREE.AnimationMixer(root),baseBonePose=new Map();
-  root.traverse(node=>{if(node.isBone)baseBonePose.set(node,{position:node.position.clone(),quaternion:node.quaternion.clone(),scale:node.scale.clone()})});
-  const restoreBaseBonePose=()=>{for(const [bone,pose] of baseBonePose){bone.position.copy(pose.position);bone.quaternion.copy(pose.quaternion);bone.scale.copy(pose.scale)}};
-  const armMotion=root.userData.rpmBlueprint?.motion_contract?.arm_chain||null,armBlendQ=new THREE.Quaternion();
+  // The mixer owns the raw animation pose; DNA and presentation never feed back into it.
+  const poses=new Map(),copyPose=node=>({position:node.position.clone(),quaternion:node.quaternion.clone(),scale:node.scale.clone()});
+  root.traverse(bone=>{if(bone.isBone)poses.set(bone,{rest:copyPose(bone),animated:copyPose(bone),dnaScale:new THREE.Vector3(1,1,1)})});
+  const restorePose=key=>{for(const [bone,state] of poses){const pose=state[key];bone.position.copy(pose.position);bone.quaternion.copy(pose.quaternion);bone.scale.copy(pose.scale)}};
+  const captureAnimation=()=>{for(const [bone,{animated}] of poses){animated.position.copy(bone.position);animated.quaternion.copy(bone.quaternion);animated.scale.copy(bone.scale)}};
+  const captureDNA=()=>{for(const [bone,state] of poses)state.dnaScale.copy(bone.scale).divide(state.rest.scale)};
+  const armMotion=root.userData.rpmBlueprint?.motion_contract?.arm_chain||null,armPivots=new Map();
+  if(armMotion?.fixed_visual_pivot){
+    const bp=root.userData.rpmBlueprint,section=bp.arm_parts.skin_sections[0],H=bp.model.head_unit,body=root.getObjectByName('body-mesh');
+    root.updateMatrixWorld(true);
+    for(const [name,sign] of [['arm-left',1],['arm-right',-1]]){
+      const bone=boneByName(root,name),world=body.localToWorld(new THREE.Vector3(sign*H*section.center_x,H*section.z,0));
+      armPivots.set(bone,{local:bone.worldToLocal(world.clone()),parent:bone.parent.worldToLocal(world.clone())});
+    }
+  }
+  applyDNAProportions(root,dna);captureDNA();applyCharacterPresentation(root,presentation);restorePose('animated');
+  const clips=retargetRPMArmClips(template.animations||[],armMotion,poses),mixer=new THREE.AnimationMixer(root);
+  const armBlendQ=new THREE.Quaternion(),pivotOffset=new THREE.Vector3();
   const applyRPMArmChainContract=alias=>{
-    if(!isRPMV31(root)||!armMotion)return;
-    const swing=Math.min(1,Math.max(0,Number(armMotion.walk_rotation_scale)||.58));
-    for(const name of ['arm-left','arm-right']){const bone=boneByName(root,name),base=bone?baseBonePose.get(bone):null;if(!bone||!base)continue;bone.position.copy(base.position);bone.scale.copy(base.scale);if(alias==='walk'){armBlendQ.copy(bone.quaternion);bone.quaternion.copy(base.quaternion).slerp(armBlendQ,swing)}}
+    if(!armMotion)return;
+    const swing=Math.min(1,Math.max(0,Number(armMotion.walk_rotation_scale??.58)));
+    for(const name of ['arm-left','arm-right']){
+      const bone=boneByName(root,name),base=bone?poses.get(bone)?.rest:null;if(!base)continue;
+      bone.position.copy(base.position);
+      if(alias==='walk'){armBlendQ.copy(bone.quaternion);bone.quaternion.copy(base.quaternion).slerp(armBlendQ,swing)}
+    }
   };
   let currentAction=null,currentAlias=null;
+  const composePresentation=()=>{
+    for(const [bone,state] of poses)bone.scale.multiply(state.dnaScale);
+    applyRPMArmChainContract(currentAlias);applyEmotionBodyLanguage(root);applyPresentationCarryPose(root);
+    // Keep the visual upper-arm anchor inside the torso-owned sleeve after every layer.
+    // The carrier's original joint is lower than the RPM shoulder; this is a fixed pivot,
+    // not free animation translation. All clips/roles share the same constraint.
+    for(const [bone,pivot] of armPivots){pivotOffset.copy(pivot.local).multiply(bone.scale).applyQuaternion(bone.quaternion);bone.position.copy(pivot.parent).sub(pivotOffset)}
+  };
   const play=alias=>{
+    if(alias===currentAlias)return true;
     if(isRPMV2(root)&&alias==='idle'){
-      mixer.stopAllAction();restoreBaseBonePose();currentAction=null;currentAlias='idle';return true;
+      restorePose('animated');mixer.stopAllAction();restorePose('rest');captureAnimation();currentAction=null;currentAlias='idle';composePresentation();return true;
     }
-    const clip=clipByAlias(clips,alias);
-    if(!clip||currentAlias===alias)return !!clip;
-    const next=mixer.clipAction(clip);
-    next.reset().play();
+    const clip=clipByAlias(clips,alias);if(!clip)return false;
+    // PropertyMixer captures original values when an action starts. Supply unlayered values.
+    restorePose('animated');const next=mixer.clipAction(clip);next.reset().play();
     const blend=Math.max(.05,Number(root.userData.characterAnimationBlend)||.14);
     if(currentAction&&currentAction!==next)currentAction.fadeOut(blend);
-    next.fadeIn(blend);
-    currentAction=next;currentAlias=alias;
-    return true;
+    next.fadeIn(blend);currentAction=next;currentAlias=alias;composePresentation();return true;
+  };
+  const tick=dt=>{
+    // Restore the prior raw sample, not rest pose: Three may skip unchanged track values.
+    restorePose('animated');mixer.update(Math.max(0,Number(dt)||0));
+    if(isRPMV2(root)&&currentAlias==='idle')restorePose('rest');
+    captureAnimation();composePresentation();
+  };
+  const updateDNA=nextDNA=>{
+    restorePose('rest');applyDNAProportions(root,nextDNA);captureDNA();restorePose('animated');composePresentation();
   };
   play('idle');
-  return {root,mixer,clips,play,tick:dt=>{mixer.update(Math.max(0,Number(dt)||0));if(isRPMV2(root)&&currentAlias==='idle')restoreBaseBonePose();else applyRPMArmChainContract(currentAlias);applyEmotionBodyLanguage(root);applyPresentationCarryPose(root)},get animation(){return currentAlias}};
+  return {root,mixer,clips,play,tick,updateDNA,get animation(){return currentAlias}};
 }
 export async function createHumanoidInstance(options={}){return createInstanceFromTemplate(await loadTemplate(),HUMANOID_ASSET_ID,options)}
 export async function createRPMBaseInstance(options={}){return createInstanceFromTemplate(await loadRPMTemplate(),RPM_BASE_ASSET_ID,options)}
 
 export function applyHumanoidDNA(instance,dna){
   if(!instance?.root)throw new Error('humanoid instance required');
-  applyDNAProportions(instance.root,dna);
+  if(instance.updateDNA)instance.updateDNA(dna);else applyDNAProportions(instance.root,dna);
   return instance;
 }
 export function applyHumanoidPresentation(instance,presentation={}){
