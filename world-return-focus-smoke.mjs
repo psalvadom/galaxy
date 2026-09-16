@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 const app=fs.readFileSync(new URL('./app.js',import.meta.url),'utf8');
 const html=fs.readFileSync(new URL('./index.html',import.meta.url),'utf8');
-assert(html.includes('app.js?v=180'),'cache guard');
+assert(html.includes('app.js?v=181'),'cache guard');
 assert(app.includes('function snapWorldCameraToTarget()'),'immediate camera snap helper');
 assert(app.includes('function focusActiveWorldAnchorLocal('),'local anchor focus helper');
 assert(app.includes("worldCam.targetRadius=isMobile()?3.9:3.05"),'local return radius');
