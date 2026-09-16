@@ -5,7 +5,7 @@ const required=[
  'function wallBarAttachmentFor(',
  'function resolveBuildTableCandidate(',
  'function buildSurfaceBounds(',
- 'boundsOverlap(a,o,.08)',
+ 'boundsOverlap(a,o,.02)',
  'resolveBuildTableCandidate(buildDrag.index,p.x,p.z)',
  'const candidate=resolveBuildTableCandidate(index,x,z)',
  "wallAttachment.mode==='wall'",
