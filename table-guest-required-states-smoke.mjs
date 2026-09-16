@@ -21,7 +21,7 @@ assert.equal(marked,1);
 const visit={id:'B1.1',state:'needsOrder',dishCount:0,guestIndex:0,guestIndexes:[0]};
 const bar={state:'needsOrder',visits:[visit]};
 let removed=0;
-const barCtx={tables:[bar],isSharedBar:()=>true,sharedBarVisits:t=>t.visits,serviceRecordActiveGuestIndexes:()=>[],removeBarVisit(t,id){t.visits=t.visits.filter(v=>v.id!==id);removed++},clearOrphanServiceJob(){},syncSharedBarSurface(){},simTime:10,tableLifecycleStats:{repairs:0},markSelectable(){}};
+const barCtx={tables:[bar],isSharedBar:()=>true,serviceVisitEntries:t=>t.visits.map(record=>({visitId:record.id,record})),serviceRecordActiveGuestIndexes:()=>[],removeServiceVisit(t,id){t.visits=t.visits.filter(v=>v.id!==id);removed++},clearOrphanServiceJob(){},syncSharedBarSurface(){},simTime:10,tableLifecycleStats:{repairs:0},markSelectable(){}};
 vm.runInNewContext(`${declText}\n${fn}\nreconcileTableLifecycle();`,barCtx);
 assert.equal(removed,1);
 assert.equal(bar.visits.length,0);
