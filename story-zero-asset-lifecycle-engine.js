@@ -1,11 +1,11 @@
 import {addAsset,appendLedgerEntry,cashBalance} from './world-engine.js';
-import {isDiningTableAsset,isDiningTableDefinition} from './furniture-table-family.js';
+import {isDiningTableAsset,isDiningSeatingSurfaceAsset,isDiningSeatingSurfaceDefinition} from './furniture-table-family.js?v=2';
 
 export const STORY_ZERO_ASSET_LIFECYCLE_VERSION=1;
 const clone=value=>JSON.parse(JSON.stringify(value));
 const num=(value,fallback=0)=>Number.isFinite(Number(value))?Number(value):fallback;
 const required=(condition,message)=>{if(!condition)throw new Error(`ASSET_LIFECYCLE: ${message}`)};
-const isTable=asset=>isDiningTableAsset(asset);
+const isTable=asset=>isDiningSeatingSurfaceAsset(asset);
 const activeTable=asset=>isTable(asset)&&asset.status!=='removed';
 
 function inferredPurchaseSnapshot(asset,{catalogPrice=0,day=1}={}){
@@ -48,7 +48,7 @@ export function tableResaleQuote(asset,{baseResaleRate=.6,condition=1,marketFact
  return {version:1,eligible,paid,salePrice,recoveryPercent,loss:Math.max(0,paid-salePrice),baseResaleRate:rate,condition:conditionRate,marketFactor:market,currency:'MXN'};
 }
 export function storeTableAsset(state,assetId,{position=null,minInstalled=1}={}){
- const inventory=tableAssetInventory(state),asset=inventory.installed.find(a=>a.id===assetId);required(asset,'installed table not found');required(inventory.installed.length>Math.max(0,num(minInstalled,1)),'minimum installed tables reached');
+ const inventory=tableAssetInventory(state),asset=inventory.installed.find(a=>a.id===assetId);required(asset,'installed table not found');if(isDiningTableAsset(asset)){const installedTables=inventory.installed.filter(isDiningTableAsset).length;required(installedTables>Math.max(0,num(minInstalled,1)),'minimum installed tables reached');}
  asset.status='stored';asset.meta={...(asset.meta??{}),assetLifecycle:{...(asset.meta?.assetLifecycle??{}),version:1,state:'stored'},storedPosition:Array.isArray(position)?[num(position[0]),num(position[1])]:asset.meta?.storedPosition??null};
  return {assetId:asset.id,state:'stored',installedAfter:inventory.installed.length-1,storedAfter:inventory.stored.length+1};
 }
@@ -60,7 +60,7 @@ export function installStoredTableAsset(state,assetId,{position=null}={}){
 }
 
 export function sellTableAsset(state,assetId,{day=1,baseResaleRate=.6,condition=1,marketFactor=1,minInstalled=1}={}){
- const inventory=tableAssetInventory(state),asset=[...inventory.installed,...inventory.stored].find(a=>a.id===assetId);required(asset,'table asset not found');if(asset.status!=='stored')required(inventory.installed.length>Math.max(0,num(minInstalled,1)),'minimum installed tables reached');
+ const inventory=tableAssetInventory(state),asset=[...inventory.installed,...inventory.stored].find(a=>a.id===assetId);required(asset,'table asset not found');if(asset.status!=='stored'&&isDiningTableAsset(asset)){const installedTables=inventory.installed.filter(isDiningTableAsset).length;required(installedTables>Math.max(0,num(minInstalled,1)),'minimum installed tables reached');}
  const quote=tableResaleQuote(asset,{baseResaleRate,condition,marketFactor});required(quote.eligible,'table cannot be resold for restaurant cash');
  const wasStored=asset.status==='stored';
  const saleSnapshot={version:1,salePrice:quote.salePrice,currency:'MXN',day:Math.max(1,Math.floor(num(day,1))),condition:quote.condition,marketFactor:quote.marketFactor,recoveryPercent:quote.recoveryPercent,purchasePaid:quote.paid};
@@ -69,7 +69,7 @@ export function sellTableAsset(state,assetId,{day=1,baseResaleRate=.6,condition=
  return {assetId:asset.id,quote,saleSnapshot,cashAfter:cashBalance(state),installedAfter:inventory.installed.length-(wasStored?0:1)};
 }
 export function purchaseTableAsset(state,{id,definitionId='dining.table',price,day=1,currency='MXN',source='cash',setupItemId=definitionId}={}){
- required(id,'asset id required');required(isDiningTableDefinition(definitionId),'dining table definition required');const paid=Math.max(0,num(price));required(currency==='MXN','MXN required');required(source==='cash','operating purchase must use cash');required(cashBalance(state)>=paid,'insufficient restaurant cash');
+ required(id,'asset id required');required(isDiningSeatingSurfaceDefinition(definitionId),'dining seating surface definition required');const paid=Math.max(0,num(price));required(currency==='MXN','MXN required');required(source==='cash','operating purchase must use cash');required(cashBalance(state)>=paid,'insufficient restaurant cash');
  const purchaseSnapshot={version:1,paid,currency,day:Math.max(1,Math.floor(num(day,1))),source,inferred:false};
  appendLedgerEntry(state,{kind:'asset_purchase',amount:-paid,currency,reference:`asset-purchase:${id}:day:${purchaseSnapshot.day}`,meta:{day:purchaseSnapshot.day,assetId:id,definitionId,setupItemId,purchaseSnapshot:clone(purchaseSnapshot)}});
  const asset=addAsset(state,{id,definitionId,quantity:1,status:'installed',meta:{setupItemId,source,purchaseSnapshot,cashResaleEligible:true,assetLifecycle:{version:1,state:'installed'},seatingModel:{version:1,migratedLegacyBundle:false}}});

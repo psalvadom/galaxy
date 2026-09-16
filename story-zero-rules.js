@@ -1,7 +1,7 @@
 import {createRestaurantStory,validateRestaurantStory} from './story-portfolio-engine.js';
 import {addAsset,addEmployee,appendLedgerEntry,cashBalance} from './world-engine.js';
-import {premiseTableLimit,selectedPremiseProfile,validateBusinessModelConfig} from './story-zero-business-model.js?v=3';
-import {diningTableQuantity,isDiningTableDefinition} from './furniture-table-family.js';
+import {premiseTableLimit,selectedPremiseProfile,validateBusinessModelConfig} from './story-zero-business-model.js?v=4';
+import {diningTableQuantity,isDiningTableDefinition} from './furniture-table-family.js?v=2';
 
 export const STORY_ZERO_RULES_VERSION=1;
 const clone=value=>JSON.parse(JSON.stringify(value));

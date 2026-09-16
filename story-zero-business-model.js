@@ -1,5 +1,5 @@
 import {validateRestaurantStory} from './story-portfolio-engine.js';
-import {diningTableQuantity} from './furniture-table-family.js';
+import {diningTableQuantity} from './furniture-table-family.js?v=2';
 
 export const STORY_ZERO_BUSINESS_MODEL_VERSION=1;
 const clone=value=>JSON.parse(JSON.stringify(value));
