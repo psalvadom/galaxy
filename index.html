@@ -7,7 +7,7 @@
   <title>Puerto Morelos — Mapa Operativo P0.35.37.3</title>
   <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
   <link rel="stylesheet" href="./vendor/cesium/Widgets/widgets.css?v=1145" />
-  <link rel="stylesheet" href="./styles.css?v=76" />
+  <link rel="stylesheet" href="./styles.css?v=77" />
 </head>
 <body class="mode-choice">
   <div id="app">
@@ -236,6 +236,22 @@
       <button type="button" data-build-staff-key="busser">GAR</button>
       <button type="button" data-build-staff-key="dishwasher">LAV</button>
     </div>
+    <section class="tableAssetPanel hud hidden" id="tableAssetPanel" aria-hidden="true">
+      <button class="close" id="closeTableAssetPanel" type="button" aria-label="Cerrar">×</button>
+      <p class="eyebrow">MOBILIARIO · ACTIVO</p>
+      <h2 id="tableAssetTitle">MESA</h2>
+      <div class="tableAssetSnapshots">
+        <div><span>COMPRA</span><b id="tableAssetPurchase">—</b><small id="tableAssetPurchaseMeta">snapshot</small></div>
+        <div><span>VENTA</span><b id="tableAssetSale">—</b><small id="tableAssetSaleMeta">snapshot</small></div>
+      </div>
+      <p class="tableAssetStatus" id="tableAssetStatus">INSTALADA</p>
+      <div class="tableAssetActions">
+        <button type="button" id="storeTableAssetBtn">GUARDAR</button>
+        <button type="button" id="sellTableAssetBtn">VENDER</button>
+        <button type="button" id="installStoredTableBtn">REINSTALAR</button>
+        <button type="button" id="buyTableAssetBtn">COMPRAR MESA</button>
+      </div>
+    </section>
     <section class="staffStrip hud" id="staffStrip" aria-hidden="true" aria-label="Equipo del restaurante">
       <button type="button" class="staffChip owner" data-staff-key="owner"><span>TÚ</span><b id="staffOwnerEnergy">100%</b><small id="staffOwnerState">LIBRE</small></button>
       <button type="button" class="staffChip" data-staff-key="waiter"><span>MESERO</span><b id="staffWaiterEnergy">100%</b><small id="staffWaiterState">LIBRE</small></button>
@@ -316,6 +332,6 @@
   <script src="./vendor/cesium/Cesium.js?v=1146" defer></script>
   <script src="./geo.js?v=39" defer></script>
   <script src="./boot.js?v=34" defer></script>
-  <script type="module" src="./app.js?v=159"></script>
+  <script type="module" src="./app.js?v=160"></script>
 </body>
 </html>

@@ -80,7 +80,7 @@
       "id": "asset.table",
       "kind": "asset",
       "definitionId": "dining.table",
-      "minimum": 4,
+      "minimum": 1,
       "label": "MESA"
     },
     {
@@ -362,6 +362,12 @@
     "reserveHorizonDays": 2,
     "bankruptAfterInsolventCloses": 2,
     "assetRecoveryRate": 0.35
+  },
+  "assetLifecycle": {
+    "table": {
+      "baseResaleRate": 0.6,
+      "minInstalled": 1
+    }
   },
   "businessModel": {
     "version": 1,
