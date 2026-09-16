@@ -794,3 +794,21 @@ body.build-mode .roomCamControls .buildContextButton.active{background:#f4f5f2;c
 body.build-mode .tableAssetActions #buyTableAssetBtn{display:none!important}
 body.build-mode .tableAssetPanel{top:132px}
 @media(max-width:760px){body.build-mode .tableAssetPanel{top:auto}body.build-mode .roomCamControls{max-width:calc(100vw - 74px)}}
+
+/* Contextual Operation UI v1: persistent chrome only supports live decisions. */
+body.operation-context .topbar .stats>div:not(:first-child){display:none!important}
+body.operation-context .ownerDock.active{width:min(236px,calc(100vw - 36px))}
+body.operation-context .ownerDock.active .ownerOperatorCard{padding:9px}
+body.operation-context .ownerDock.active .ownerHeader{margin-bottom:6px}
+body.operation-context .ownerDock.active .ownerMetrics,
+body.operation-context .ownerDock.active .ownerResources,
+body.operation-context .ownerDock.active .ownerNote{display:none!important}
+body.operation-context .ownerDock.active .ownerActions{grid-template-columns:1fr 1fr;gap:5px}
+body.operation-context .ownerDock.active .ownerActions button:disabled:not(.active){display:none!important}
+body.operation-context .ownerDock.active .ownerActions button{min-height:40px;padding:7px 6px;font-size:7.4px}
+body.operation-context .ownerDock.active .managementBtn{margin-top:6px;min-height:40px}
+body.operation-context .roomCamControls .roomZoomGroup{display:none!important}
+body.operation-context .roomCamControls .buildModeButton:disabled{display:none!important}
+@media(max-width:760px){body.operation-context .ownerDock.active{width:auto}}
+body.operation-context .ownerActions button[data-owner-task="prep"],
+body.operation-context .mobileOwnerActions button[data-mobile-owner-task="prep"]{display:none!important}

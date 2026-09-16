@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+const app=fs.readFileSync(new URL('./app.js',import.meta.url),'utf8');
+const css=fs.readFileSync(new URL('./styles.css',import.meta.url),'utf8');
+const html=fs.readFileSync(new URL('./index.html',import.meta.url),'utf8');
+assert(app.includes("classList.toggle('operation-context',gameMode==='career'&&mode==='restaurant'&&!dayClosed&&!dayPreparing&&!buildModeActive)"));
+assert(app.includes("kds.count>0")&&app.includes("kdsPanelEl.classList.toggle('active',active)"));
+assert(css.includes('body.operation-context .topbar .stats>div:not(:first-child)'));
+assert(css.includes('.ownerActions button:disabled:not(.active)'));
+assert(css.includes('.roomZoomGroup{display:none!important}'));
+assert(app.includes("function moneyTone(direction='in',amount=0)"));
+assert(app.includes("new Set(['sale','asset_purchase','asset_sale','staff_shift','extraordinary'])"));
+assert(app.includes("moneyTone('in',result.quote.salePrice)")&&app.includes("moneyTone('out',Number(item.price)||0)"));
+assert(html.includes('app.js?v=162')&&html.includes('styles.css?v=79'));
+console.log('contextual-operation-ui-smoke PASS');
