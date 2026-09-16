@@ -20,10 +20,10 @@ try{
   await page.waitForFunction(asset=>document.getElementById('loadingState')?.hidden===true&&window.__rpmxCharacterLabDebug?.().assetId===asset,{timeout:40000},labAsset);
   assert.equal(await page.$eval('#assetName',e=>e.textContent),expectedAssetName);
   const initialDebug=await page.evaluate(()=>window.__rpmxCharacterLabDebug?.());
-  if(labAsset==='rpm33'){assert.equal(initialDebug?.visual?.mouthVisible,false,'rpm33 mouth must be hidden');assert.equal(initialDebug?.visual?.eyeScale,1.36,'rpm33 eye scale');assert.equal(initialDebug?.visual?.eyeSpacingScale,1.08,'rpm33 eye spacing');assert.equal(initialDebug?.visual?.eyeShape,initialDebug?.visual?.faceExpression==='FELIZ'?'happy-squint':'vertical','rpm33 initial eye shape must match emotion');}
+  if(labAsset==='rpm33'){assert.equal(initialDebug?.visual?.mouthVisible,false,'rpm33 mouth must be hidden');assert.equal(initialDebug?.visual?.eyeScale,1.36,'rpm33 eye scale');assert.equal(initialDebug?.visual?.eyeSpacingScale,1.08,'rpm33 eye spacing');assert.equal(initialDebug?.visual?.eyeShape,initialDebug?.visual?.faceExpression==='FELIZ'?'happy-arc':'vertical','rpm33 initial eye shape must match emotion');}
   if(labAsset==='rpm'){assert.equal(initialDebug?.visual?.mouthVisible,true,'rpm32 mouth must remain visible');assert.equal(initialDebug?.visual?.eyeScale,1,'rpm32 eye scale');assert.equal(initialDebug?.visual?.eyeSpacingScale,1,'rpm32 eye spacing');}
   const animations=await page.$$eval('#animationSelect option',options=>options.map(o=>o.value));
-  await page.select('#emotionSelect','FELIZ');await pause(250);if(labAsset==='rpm33')assert.equal((await page.evaluate(()=>window.__rpmxCharacterLabDebug())).visual.eyeShape,'happy-squint','rpm33 happy eye shape');
+  await page.select('#emotionSelect','FELIZ');await pause(250);if(labAsset==='rpm33')assert.equal((await page.evaluate(()=>window.__rpmxCharacterLabDebug())).visual.eyeShape,'happy-arc','rpm33 happy eye shape');
   const shot=async name=>(await page.$('#characterCanvas')).screenshot({path:path.join(output,name+'.png')});
   for(const role of ['cook-v4','waiter-v1','busser-v1','dishwasher-v1']){
     await page.select('#presentationSelect',role);await page.select('#angleSelect','threeQuarter');

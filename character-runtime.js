@@ -10,7 +10,7 @@ import {
   loadActiveCharacterVisualProvider,
   normalizeCharacterVisualProvider
 } from './character-system.js?v=3';
-import {humanoidCharacterVisualAdapter,rpmCandidateCharacterVisualAdapter} from './character-asset-pipeline.js?v=26';
+import {humanoidCharacterVisualAdapter,rpmCandidateCharacterVisualAdapter} from './character-asset-pipeline.js?v=27';
 import {characterIsTargeted} from './character-targeting.js?v=1';
 import {quaterniusCookCharacterVisualAdapter} from './character-outfit-quaternius.js';
 
