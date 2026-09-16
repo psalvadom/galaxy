@@ -20,6 +20,7 @@ page.on('pageerror',e=>result.pageErrors.push(String(e)));
 page.on('console',m=>{if(m.type()==='error')result.consoleErrors.push(m.text())});
 page.on('requestfailed',r=>result.requestFailures.push({url:r.url(),error:r.failure()?.errorText||''}));
 page.on('response',r=>{if(r.status()>=400)result.httpErrors.push({url:r.url(),status:r.status()})});
+await page.evaluateOnNewDocument(()=>{window.__rpmxCspViolations=[];document.addEventListener('securitypolicyviolation',e=>window.__rpmxCspViolations.push({effectiveDirective:e.effectiveDirective,blockedURI:e.blockedURI,sourceFile:e.sourceFile,lineNumber:e.lineNumber}))});
 try{
  await page.goto(`${target}/?browsergate=${Date.now()}`,{waitUntil:'domcontentloaded',timeout:45000});
  await page.waitForFunction(()=>window.__rpmxWorldReady===true,{timeout:45000});
@@ -29,9 +30,11 @@ try{
   geoReady:window.__rpmxGeoReady??null,
   mode:window.__rpmxDebug?.mode?.()??null,
   browserQaExposed:!!window.__rpmxBrowserQa,
+  cspViolations:[...(window.__rpmxCspViolations??[])],
   character:window.__rpmxCharacterDebug?.()??null
  }));
  assert.equal(result.snapshot.worldReady,true);assert.equal(result.snapshot.browserQaExposed,false);
+ assert.deepEqual(result.snapshot.cspViolations,[],'CSP violations');
  assert.deepEqual(result.pageErrors,[],'page errors');
  assert.deepEqual(result.consoleErrors,[],'console errors');
  assert.deepEqual(result.requestFailures,[],'request failures');

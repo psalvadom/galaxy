@@ -13,10 +13,10 @@ assert.ok(guardAt >= 0 && viewerAt > guardAt, 'Story QA must exit before Cesium 
 assert.match(geo, /__rpmxGeoDisabled = 'story-zero-qa-three-only'/);
 assert.doesNotMatch(cesium, /\(0,eval\)\("this"\)/, 'Cesium must not use eval for global object detection');
 assert.match(cesium, /this\|\|globalThis/);
-assert.match(index, /Cesium\.js\?v=1146/);
-assert.match(index, /geo\.js\?v=40/);
-assert.match(app, /function startStoryZeroLocationPicker/);
-assert.match(app, /projectGeoToPlanet\(saved\.lat,saved\.lng\)/, 'Story Zero location picker must remain on Three projection');
-assert.match(htaccess, /script-src 'self' 'wasm-unsafe-eval' blob:/, 'Cesium classic workers import blob scripts, so script-src must allow blob:');
+assert.match(index, /Cesium\.js\?v=1146/);assert.match(index, /geo\.js\?v=40/);
+assert.match(app, /function startStoryZeroLocationPicker/);assert.match(app, /projectGeoToPlanet\(saved\.lat,saved\.lng\)/);
+assert.match(htaccess, /script-src 'self' 'wasm-unsafe-eval' blob:/, 'Cesium classic workers import blob scripts');
+assert.match(htaccess, /style-src-elem 'self' 'sha256-gM2CWYHXIHTu7Ts6ncwv0GMWZ9LXGrz2qqqjyuDojl8='/, 'Cesium injected style element must be hash-scoped');
+assert.match(htaccess, /style-src-attr 'unsafe-inline'/, 'Cesium runtime positions widgets with style attributes');
 assert.match(htaccess, /worker-src 'self' blob:/, 'Cesium workers require blob: worker-src');
 console.log('STORY_ZERO_WEBGL_CSP_SMOKE_PASS');
