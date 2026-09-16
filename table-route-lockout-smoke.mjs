@@ -11,5 +11,5 @@ assert(app.includes("t.routeLockedDay=0;t.routeLockReason=''"));
 assert(app.includes("const routeReady=reservations.every"));
 assert(app.includes("operational=tables.filter(t=>t.group.visible&&!tableRouteLocked(t))"));
 assert(!app.includes("feedbackLabel='REINTENTA MESA'}for(const c of members"));
-assert(html.includes('app.js?v=174'));
+assert(html.includes('app.js?v=175'));
 console.log('table-route-lockout-smoke PASS',JSON.stringify({lockout:true,noRetry:true,nextDayReset:true,capacityExcludesBlocked:true,app:156}));
