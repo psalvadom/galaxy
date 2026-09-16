@@ -1,11 +1,12 @@
 // Self-contained browser test; the runner can execute it against local or public assets.
-export async function runCharacterAnimationSmoke(origin){
+export async function runCharacterAnimationSmoke(origin,rpmVariant='rpm'){
   const url=name=>new URL(name,origin).href;
-  const [P,C,R,T]=await Promise.all([import(url('character-asset-pipeline.js?v=20')),import(url('character-contracts.js')),import(url('character-presentation-presets.js?v=6')),import(url('vendor/three.module.js'))]);
+  const [P,C,R,T]=await Promise.all([import(url('character-asset-pipeline.js?v=21')),import(url('character-contracts.js')),import(url('character-presentation-presets.js?v=6')),import(url('vendor/three.module.js'))]);
   const require=(ok,detail)=>{if(!ok)throw new Error(JSON.stringify(detail))};
   const snapshot=root=>{const values=[];root.traverse(n=>{if(n.isBone)values.push(...n.position.toArray(),...n.quaternion.toArray(),...n.scale.toArray())});require(values.every(Number.isFinite),'nonfinite bone pose');return values};
   const difference=(a,b)=>Math.max(...a.map((x,i)=>Math.abs(x-b[i])));
-  const make=(provider,role,alias,emotion)=>P[provider==='rpm'?'createRPMBaseInstance':'createHumanoidInstance']({dna:C.generateCharacterDNA('42'),presentation:R.presentationForPresetId(role,alias,emotion)});
+  const rpmFactory=rpmVariant==='rpm33'?'createRPMCandidateInstance':'createRPMBaseInstance';
+  const make=(provider,role,alias,emotion)=>P[provider==='rpm'?rpmFactory:'createHumanoidInstance']({dna:C.generateCharacterDNA('42'),presentation:R.presentationForPresetId(role,alias,emotion)});
   const advance=(i,seconds,fps)=>{for(let n=0;n<Math.round(seconds*fps);n++)i.tick(1/fps)};
   const roles=['base','cook-v4','waiter-v1','busser-v1','dishwasher-v1'],aliases=Object.keys(P.HUMANOID_ANIMATION_ALIASES),cases=[];
   let maxFrozenPoseDelta=0;
@@ -74,7 +75,7 @@ export async function runCharacterAnimationSmoke(origin){
   require(Math.abs(sit.root.getObjectByName('head').scale.x-1.02)<1e-6,'animation erased edited head proportion');
   require(Math.abs(sit.root.getObjectByName('torso').scale.x-1.03)<1e-6,'animation erased edited shoulder proportion');
   P.applyHumanoidPresentation(sit,R.presentationForPresetId('cook-v4','idle','NEUTRAL'));sit.play('idle');sit.tick(0);
-  const fresh=await P.createRPMBaseInstance({dna,presentation:R.presentationForPresetId('cook-v4','idle','NEUTRAL')});fresh.tick(0);
+  const fresh=await P[rpmFactory]({dna,presentation:R.presentationForPresetId('cook-v4','idle','NEUTRAL')});fresh.tick(0);
   require(difference(snapshot(sit.root),snapshot(fresh.root))<1e-6,'return to idle restored stale DNA or pose');
-  return {ok:true,cases:cases.length,providers:['rpm','kenney'],roles,aliases,emotions:['NEUTRAL','FELIZ','MOLESTO'],maxFrozenPoseDelta,seams,timing,quaternius,neutralSitArmsAligned:true,seated30SecondsStable:true,dnaEditsPreserved:true,idleRestored:true};
+  return {ok:true,rpmVariant,cases:cases.length,providers:['rpm','kenney'],roles,aliases,emotions:['NEUTRAL','FELIZ','MOLESTO'],maxFrozenPoseDelta,seams,timing,quaternius,neutralSitArmsAligned:true,seated30SecondsStable:true,dnaEditsPreserved:true,idleRestored:true};
 }

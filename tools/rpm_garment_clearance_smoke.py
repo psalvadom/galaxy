@@ -1,7 +1,8 @@
-import json, sys
+import json, os, sys
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
-bp=json.loads((ROOT/'character-assets/rpm/rpm-canonical-blueprint-v3.json').read_text())
+BLUEPRINT=Path(os.environ.get('RPM_BLUEPRINT', str(ROOT/'character-assets/rpm/rpm-canonical-blueprint-v3.json')))
+bp=json.loads(BLUEPRINT.read_text())
 H=float(bp['model']['head_unit'])
 contract=bp['garment_contract']['apron']
 ap=bp['presentation_modules']['dishwasher-v1']['apron']

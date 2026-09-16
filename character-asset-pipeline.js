@@ -12,13 +12,17 @@ export const HUMANOID_MODEL_URL=new URL('./character-assets/third-party/kenney-m
 export const RPM_BASE_ASSET_ID='rpm-base-v3-2';
 export const RPM_BASE_MODEL_URL=new URL('./character-assets/rpm/rpm-base-v3-2.glb',import.meta.url).href;
 export const RPM_BLUEPRINT_URL=new URL('./character-assets/rpm/rpm-canonical-blueprint-v3.json',import.meta.url).href;
+export const RPM_CANDIDATE_ASSET_ID='rpm-base-v3-3';
+export const RPM_CANDIDATE_MODEL_URL=new URL('./character-assets/rpm/rpm-base-v3-3.glb',import.meta.url).href;
+export const RPM_CANDIDATE_BLUEPRINT_URL=new URL('./character-assets/rpm/rpm-canonical-blueprint-v3-3.json',import.meta.url).href;
 export const HUMANOID_BASE_SCALE=1.05;
 export const HUMANOID_SUPPORTED_TRAITS=Object.freeze(['height','shoulders','torso','legs','head','skin','hairStyle','hairColor']);
 export const HUMANOID_ANIMATION_ALIASES=Object.freeze({
   idle:'idle',walk:'walk',sprint:'sprint',sit:'sit',pickup:'pick-up',interact:'interact-right'
 });
 
-let templatePromise=null,rpmTemplatePromise=null,rpmBlueprintPromise=null;
+let templatePromise=null;
+const rpmTemplatePromises=new Map();
 function loadTemplate(){
   if(!templatePromise){
     templatePromise=new Promise((resolve,reject)=>{
@@ -29,18 +33,18 @@ function loadTemplate(){
 }
 
 export function preloadHumanoidAsset(){return loadTemplate()}
-function loadRPMBlueprint(){
-  if(!rpmBlueprintPromise)rpmBlueprintPromise=fetch(RPM_BLUEPRINT_URL,{cache:'no-store'}).then(response=>{if(!response.ok)throw new Error(`RPM blueprint HTTP ${response.status}`);return response.json()});
-  return rpmBlueprintPromise;
-}
-function loadRPMTemplate(){
-  if(!rpmTemplatePromise){
-    const modelPromise=new Promise((resolve,reject)=>new GLTFLoader().load(RPM_BASE_MODEL_URL,gltf=>resolve(gltf),undefined,reject));
-    rpmTemplatePromise=Promise.all([modelPromise,loadRPMBlueprint()]).then(([gltf,blueprint])=>{gltf.rpmBlueprint=blueprint;return gltf});
+function loadRPMTemplateFor(assetId,modelUrl,blueprintUrl){
+  if(!rpmTemplatePromises.has(assetId)){
+    const modelPromise=new Promise((resolve,reject)=>new GLTFLoader().load(modelUrl,gltf=>resolve(gltf),undefined,reject));
+    const blueprintPromise=fetch(blueprintUrl,{cache:'no-store'}).then(response=>{if(!response.ok)throw new Error(`RPM blueprint HTTP ${response.status}`);return response.json()});
+    rpmTemplatePromises.set(assetId,Promise.all([modelPromise,blueprintPromise]).then(([gltf,blueprint])=>{gltf.rpmBlueprint=blueprint;return gltf}));
   }
-  return rpmTemplatePromise;
+  return rpmTemplatePromises.get(assetId);
 }
+function loadRPMTemplate(){return loadRPMTemplateFor(RPM_BASE_ASSET_ID,RPM_BASE_MODEL_URL,RPM_BLUEPRINT_URL)}
+function loadRPMCandidateTemplate(){return loadRPMTemplateFor(RPM_CANDIDATE_ASSET_ID,RPM_CANDIDATE_MODEL_URL,RPM_CANDIDATE_BLUEPRINT_URL)}
 export function preloadRPMBaseAsset(){return loadRPMTemplate()}
+export function preloadRPMCandidateAsset(){return loadRPMCandidateTemplate()}
 function isRPMV2(root){return /^rpm-base-v(?:2|3)/.test(String(root?.userData?.characterAssetId||''))}
 function isRPMV3(root){return String(root?.userData?.characterAssetId||'').startsWith('rpm-base-v3')}
 function rpmBlueprintMetrics(root){
@@ -116,9 +120,11 @@ function rebuildHair(refs,style,color){
       // the approved art reads as one continuous cap with an integrated hairline.
       cap(spec,.40);
     }else if(style==='curly'){
-      const R=m.H*Number(spec.radius_h||.19);for(const [x0,y0,z0,k] of [[-.34,.34,.02,1],[-.12,.43,-.02,1.06],[.12,.43,-.02,1.06],[.34,.34,.02,1],[-.38,.18,.12,.92],[.38,.18,.12,.92]])add(new THREE.SphereGeometry(R*k,14,9),m.H*x0,m.headCenterY+m.H*y0,m.H*z0);
+      if(spec.hairline_z_h)cap(spec,.42);
+      const R=m.H*Number(spec.radius_h||.19),points=Array.isArray(spec.curl_points)?spec.curl_points:[[-.34,.34,.02,1],[-.12,.43,-.02,1.06],[.12,.43,-.02,1.06],[.34,.34,.02,1],[-.38,.18,.12,.92],[.38,.18,.12,.92]];
+      for(const [x0,y0,z0,k] of points)add(new THREE.SphereGeometry(R*Number(k||1),14,9),m.H*Number(x0),m.headCenterY+m.H*Number(y0),m.H*Number(z0));
     }else if(style==='bun'){
-      cap(spec,.44);add(new THREE.SphereGeometry(m.H*Number(spec.bun_radius_h||.22),16,10),0,m.headCenterY+m.H*Number(spec.bun_y_h||.48),-m.H*.10);
+      cap(spec,.44);add(new THREE.SphereGeometry(m.H*Number(spec.bun_radius_h||.22),16,10),0,m.headCenterY+m.H*Number(spec.bun_y_h||.48),m.H*Number(spec.bun_back_h??-.10));
     }
     return;
   }
@@ -580,6 +586,7 @@ async function createInstanceFromTemplate(template,assetId,{dna,presentation=nul
 }
 export async function createHumanoidInstance(options={}){return createInstanceFromTemplate(await loadTemplate(),HUMANOID_ASSET_ID,options)}
 export async function createRPMBaseInstance(options={}){return createInstanceFromTemplate(await loadRPMTemplate(),RPM_BASE_ASSET_ID,options)}
+export async function createRPMCandidateInstance(options={}){return createInstanceFromTemplate(await loadRPMCandidateTemplate(),RPM_CANDIDATE_ASSET_ID,options)}
 
 export function applyHumanoidDNA(instance,dna){
   if(!instance?.root)throw new Error('humanoid instance required');

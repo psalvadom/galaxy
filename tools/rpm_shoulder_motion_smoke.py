@@ -1,8 +1,8 @@
-import bpy, json, math, sys
+import bpy, json, math, os, sys
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
-ASSET=ROOT/'character-assets/rpm/rpm-base-v3-2.glb'
-BLUEPRINT=ROOT/'character-assets/rpm/rpm-canonical-blueprint-v3.json'
+ASSET=Path(os.environ.get('RPM_ASSET', str(ROOT/'character-assets/rpm/rpm-base-v3-2.glb')))
+BLUEPRINT=Path(os.environ.get('RPM_BLUEPRINT', str(ROOT/'character-assets/rpm/rpm-canonical-blueprint-v3.json')))
 bp=json.loads(BLUEPRINT.read_text())
 bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.ops.import_scene.gltf(filepath=str(ASSET))

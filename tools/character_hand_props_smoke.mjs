@@ -1,10 +1,10 @@
-export async function runCharacterHandPropsSmoke(origin){
+export async function runCharacterHandPropsSmoke(origin,rpmVariant='rpm'){
   const url=name=>new URL(name,origin).href;
-  const [P,C,R,T]=await Promise.all([import(url('character-asset-pipeline.js?v=20')),import(url('character-contracts.js')),import(url('character-presentation-presets.js')),import(url('vendor/three.module.js'))]);
+  const [P,C,R,T]=await Promise.all([import(url('character-asset-pipeline.js?v=21')),import(url('character-contracts.js')),import(url('character-presentation-presets.js')),import(url('vendor/three.module.js'))]);
   const require=(ok,data)=>{if(!ok)throw new Error(JSON.stringify(data))};
-  const roles=['cook-v4','waiter-v1','busser-v1','dishwasher-v1'],aliases=Object.keys(P.HUMANOID_ANIMATION_ALIASES);
+  const roles=['cook-v4','waiter-v1','busser-v1','dishwasher-v1'],aliases=Object.keys(P.HUMANOID_ANIMATION_ALIASES),rpmFactory=rpmVariant==='rpm33'?'createRPMCandidateInstance':'createRPMBaseInstance';
   const base=C.generateCharacterDNA('42'),dnas=[base,C.customizeCharacterDNA(base,{height:.90,shoulders:.90,torso:.90,legs:.90,head:1.1}),C.customizeCharacterDNA(base,{height:1.1,shoulders:1.1,torso:1.1,legs:1.1,head:.92})];
-  const stats={ok:false,cases:0,frames:0,maxSupportGap:0,maxGripCenterError:0,maxLevelError:0,maxFrozenDelta:0,props:[],providers:['rpm','kenney']};
+  const stats={ok:false,rpmVariant,cases:0,frames:0,maxSupportGap:0,maxGripCenterError:0,maxLevelError:0,maxFrozenDelta:0,props:[],providers:['rpm','kenney']};
   const worldVerts=mesh=>{const a=[];for(let i=0;i<mesh.geometry.attributes.position.count;i++)a.push(mesh.getVertexPosition(i,new T.Vector3()).applyMatrix4(mesh.matrixWorld));return a};
   const triangleGap=(mesh,verts,point)=>{let best=Infinity;const index=mesh.geometry.index,tri=new T.Triangle(),closest=new T.Vector3();for(let i=0;i<index.count;i+=3){tri.set(verts[index.getX(i)],verts[index.getX(i+1)],verts[index.getX(i+2)]);tri.closestPointToPoint(point,closest);best=Math.min(best,point.distanceTo(closest))}return best};
   const volume=mesh=>{const verts=worldVerts(mesh);return {mesh,verts,bounds:new T.Box3().setFromPoints(verts)}};
@@ -15,7 +15,7 @@ export async function runCharacterHandPropsSmoke(origin){
     const unique=hits.sort((a,b)=>a-b).filter((x,i,a)=>x>1e-5&&(i===0||x-a[i-1]>1e-5));return unique.length%2===1;
   };
   for(const provider of stats.providers)for(const [dnaIndex,dna] of dnas.entries())for(const role of roles){
-    const instance=await P[provider==='rpm'?'createRPMBaseInstance':'createHumanoidInstance']({dna,presentation:R.presentationForPresetId(role)});
+    const instance=await P[provider==='rpm'?rpmFactory:'createHumanoidInstance']({dna,presentation:R.presentationForPresetId(role)});
     const root=instance.root,handMeshes=[],solids=[];root.traverse(m=>{if(m.isSkinnedMesh&&m.material.name==='rpm_hand')handMeshes.push(m);if(m.isSkinnedMesh&&(m.material.name==='rpm_base_shirt'||m.name==='head-mesh'))solids.push(m)});if(root.getObjectByName('rpm-apron-front'))solids.push(root.getObjectByName('rpm-apron-front'));
     for(const activity of role==='waiter-v1'?['tray','serve']:['interact'])for(const alias of aliases)for(const emotion of ['NEUTRAL','FELIZ','MOLESTO']){
       const ctx={provider,dnaIndex,role,activity,alias,emotion};

@@ -1,8 +1,8 @@
-import bpy, json
+import bpy, json, os
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
-ASSET=ROOT/'character-assets/rpm/rpm-base-v3-2.glb'
-BLUEPRINT=ROOT/'character-assets/rpm/rpm-canonical-blueprint-v3.json'
+ASSET=Path(os.environ.get('RPM_ASSET', str(ROOT/'character-assets/rpm/rpm-base-v3-2.glb')))
+BLUEPRINT=Path(os.environ.get('RPM_BLUEPRINT', str(ROOT/'character-assets/rpm/rpm-canonical-blueprint-v3.json')))
 MASTER=ROOT/'character-assets/rpm/master-reference/rpm-character-master-reference-v1.json'
 bp=json.loads(BLUEPRINT.read_text())
 master=json.loads(MASTER.read_text())

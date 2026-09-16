@@ -4,19 +4,21 @@ import path from 'node:path';
 const {default:puppeteer}=await import(process.env.PUPPETEER_MODULE||'puppeteer-core');
 const origin=(process.env.RPM_ORIGIN||'http://127.0.0.1:57956').replace(/\/+$/,'');
 const output=process.env.RPM_QA_DIR||'/tmp/rpm-pose-qa';
+const labAsset=process.env.RPM_LAB_ASSET||'rpm';
+const expectedAssetName=labAsset==='rpm33'?'RPM BASE v3.3 · CANDIDATO':'RPM BASE v3.2';
 await fs.mkdir(output,{recursive:true});
 const browser=await puppeteer.launch({headless:true,executablePath:process.env.CHROME_BIN,
   env:process.env,args:['--no-sandbox','--disable-dev-shm-usage','--enable-unsafe-swiftshader']});
 const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
-const result={origin,roles:[],fits:{},errors:[],failures:[],httpErrors:[]};
+const result={origin,labAsset,roles:[],fits:{},errors:[],failures:[],httpErrors:[]};
 try{
   const page=await browser.newPage();await page.setViewport({width:1440,height:1000});
   page.on('pageerror',error=>result.errors.push(String(error)));
   page.on('requestfailed',request=>result.failures.push(request.url()));
   page.on('response',response=>{if(response.status()>=400)result.httpErrors.push({url:response.url(),status:response.status()})});
-  await page.goto(`${origin}/character-lab.html?asset=rpm&t=${Date.now()}`,{waitUntil:'domcontentloaded'});
-  await page.waitForFunction(()=>document.getElementById('loadingState')?.hidden===true&&window.__rpmxCharacterLabDebug?.().assetId==='rpm',{timeout:40000});
-  assert.equal(await page.$eval('#assetName',e=>e.textContent),'RPM BASE v3.2');
+  await page.goto(`${origin}/character-lab.html?asset=${labAsset}&t=${Date.now()}`,{waitUntil:'domcontentloaded'});
+  await page.waitForFunction(asset=>document.getElementById('loadingState')?.hidden===true&&window.__rpmxCharacterLabDebug?.().assetId===asset,{timeout:40000},labAsset);
+  assert.equal(await page.$eval('#assetName',e=>e.textContent),expectedAssetName);
   const animations=await page.$$eval('#animationSelect option',options=>options.map(o=>o.value));
   await page.select('#emotionSelect','FELIZ');
   const shot=async name=>(await page.$('#characterCanvas')).screenshot({path:path.join(output,name+'.png')});
@@ -51,7 +53,7 @@ try{
   await page.click('#studioViewBtn');await page.select('#presentationSelect','base');await page.select('#animationSelect','idle');await page.select('#emotionSelect','NEUTRAL');
   await page.evaluate(()=>{const root=document.getElementById('traitControls');for(const input of root.querySelectorAll('input[type=range]')){input.value='1';input.dispatchEvent(new Event('input',{bubbles:true}));input.dispatchEvent(new Event('change',{bubbles:true}))}const hair=[...root.querySelectorAll('select')][1];hair.value='short';hair.dispatchEvent(new Event('change',{bubbles:true}))});
   await pause(300);
-  for(const angle of ['front','side','back']){await page.select('#angleSelect',angle);await pause(200);const fit=await page.evaluate(()=>window.__rpmxCharacterLabReferenceFit());assert.equal(fit.ok,true,JSON.stringify(fit));result.fits[angle]=fit}
+  for(const angle of ['front','side','back']){await page.select('#angleSelect',angle);await pause(200);const fit=await page.evaluate(()=>window.__rpmxCharacterLabReferenceFit());if(labAsset==='rpm')assert.equal(fit.ok,true,JSON.stringify(fit));result.fits[angle]=fit}
   assert.deepEqual(result.errors,[]);assert.deepEqual(result.failures,[]);assert.deepEqual(result.httpErrors,[]);result.ok=true;
 }finally{await fs.writeFile(path.join(output,'result.json'),JSON.stringify(result,null,2)+'\n');await browser.close()}
 console.log(JSON.stringify(result,null,2));

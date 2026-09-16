@@ -1,6 +1,6 @@
 import * as THREE from './vendor/three.module.js';
 import {CHARACTER_FEATURE_KEY,CHARACTER_TARGET_KEY,CHARACTER_TRAITS,customizeCharacterDNA,generateCharacterDNA} from './character-contracts.js';
-import {applyHumanoidDNA as applyKenneyDNA,applyHumanoidPresentation as applyKenneyPresentation,createHumanoidInstance as createKenneyInstance,createRPMBaseInstance} from './character-asset-pipeline.js?v=20';
+import {applyHumanoidDNA as applyKenneyDNA,applyHumanoidPresentation as applyKenneyPresentation,createHumanoidInstance as createKenneyInstance,createRPMBaseInstance,createRPMCandidateInstance} from './character-asset-pipeline.js?v=21';
 import {applyQuaterniusCookDNA,applyQuaterniusCookPresentation,createQuaterniusCookCapableInstance} from './character-outfit-quaternius.js';
 import {presentationForPresetId} from './character-presentation-presets.js?v=7';
 import {CHARACTER_CAST} from './character-cast.js?v=2';
@@ -34,8 +34,10 @@ const legB=legA.clone();legA.position.set(-1.85,.38,.6);legB.position.set(-.85,.
 const assetProviders=Object.freeze({
   quaternius:{label:'QUATERNIUS MODULAR',badge:'QUATERNIUS · CC0',create:createQuaterniusCookCapableInstance,apply:applyQuaterniusCookDNA,present:applyQuaterniusCookPresentation,runtimeReady:true},
   kenney:{label:'KENNEY MINI',badge:'KENNEY · CC0',create:createKenneyInstance,apply:applyKenneyDNA,present:applyKenneyPresentation,runtimeReady:true},
-  rpm:{label:'RPM BASE v3.2',badge:'RPM · ORIGINAL',create:createRPMBaseInstance,apply:applyKenneyDNA,present:applyKenneyPresentation,runtimeReady:false}
+  rpm:{label:'RPM BASE v3.2',badge:'RPM · ORIGINAL',create:createRPMBaseInstance,apply:applyKenneyDNA,present:applyKenneyPresentation,runtimeReady:false},
+  rpm33:{label:'RPM BASE v3.3 · CANDIDATO',badge:'RPM · CANDIDATO',create:createRPMCandidateInstance,apply:applyKenneyDNA,present:applyKenneyPresentation,runtimeReady:false}
 });
+const isRPMAsset=id=>id==='rpm'||id==='rpm33';
 const requestedAsset=new URLSearchParams(location.search).get('asset');
 let assetId=assetProviders[requestedAsset]?requestedAsset:'kenney';
 const PRESENTATION_IDS=new Set(['base','cook-v4','waiter-v1','busser-v1','dishwasher-v1']);
@@ -62,13 +64,13 @@ function updateAssetMeta(){
   $('assetSelect').value=assetId;$('presentationSelect').value=presentationId;$('assetName').textContent=provider.label;$('assetBadge').textContent=provider.badge;
   for(const option of $('presentationSelect').options)option.disabled=assetId==='quaternius'&&!['base','cook-v4'].includes(option.value);
   const cookRuntimeReady=provider.runtimeReady&&assetId==='kenney'&&presentationId==='cook-v4';$('activeBtn').disabled=!cookRuntimeReady;$('activeBtn').title=cookRuntimeReady?'Activar este DNA en el cocinero experimental':'Este preset permanece sólo en Character Lab';
-  if($('propActivitySelect'))$('propActivitySelect').disabled=!['kenney','rpm'].includes(assetId)||presentationId!=='waiter-v1'||view==='cast';
+  if($('propActivitySelect'))$('propActivitySelect').disabled=!['kenney','rpm','rpm33'].includes(assetId)||presentationId!=='waiter-v1'||view==='cast';
 }
 function applyView(){
   $('studioViewBtn').classList.toggle('active',view==='studio');
   $('gameViewBtn').classList.toggle('active',view==='game');
   $('castViewBtn')?.classList.toggle('active',view==='cast');
-  characterPivot.visible=view!=='cast';castPivot.visible=view==='cast';$('castLegend').hidden=view!=='cast';const showReference=view==='game'||(view==='studio'&&assetId!=='rpm');table.visible=showReference;legA.visible=showReference;legB.visible=showReference;
+  characterPivot.visible=view!=='cast';castPivot.visible=view==='cast';$('castLegend').hidden=view!=='cast';const showReference=view==='game'||(view==='studio'&&!isRPMAsset(assetId));table.visible=showReference;legA.visible=showReference;legB.visible=showReference;
   $('viewBadge').textContent=view==='game'?'GAME VIEW · CÁMARA REAL':view==='cast'?'CAST VIEW · 4 EMPLEADOS':'STUDIO VIEW';
   if(view==='game'){
     const theta=-1.05,phi=.92,radius=7.15,target=new THREE.Vector3(0,.50,.14);
@@ -79,7 +81,7 @@ function applyView(){
   }else{
     camera.fov=36;
     if(assetId==='quaternius'){camera.position.set(2.8,1.35,3.35);camera.lookAt(0,.92,0)}
-    else if(assetId==='rpm'){camera.position.set(0,.98,1.78);camera.lookAt(0,.39,0)}
+    else if(isRPMAsset(assetId)){camera.position.set(0,.98,1.78);camera.lookAt(0,.39,0)}
     else{camera.position.set(1.7,1.08,1.95);camera.lookAt(0,.43,0)}
     characterPivot.rotation.y=studioYaw;
   }
@@ -131,7 +133,7 @@ function disposeCast(){
 }
 async function mountCast(){
   const token=++mountToken;disposeCast();$('loadingState').hidden=false;$('loadingState').textContent='CARGANDO ELENCO…';
-  const activity=$('animationSelect').value||'idle',provider=currentProvider(),spacing=assetId==='rpm'?.46:.58;
+  const activity=$('animationSelect').value||'idle',provider=currentProvider(),spacing=isRPMAsset(assetId)?.46:.58;
   for(let i=0;i<CHARACTER_CAST.length;i++){
     const member=CHARACTER_CAST[i],castDNA=generateCharacterDNA(member.seed),emotionState=emotionSelection(member),presentation=presentationForPresetId(member.presentationId,activity,emotionState.emotion,emotionState.level);
     const castInstance=await provider.create({dna:castDNA,presentation});

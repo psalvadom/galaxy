@@ -1,13 +1,14 @@
 import * as THREE from '../vendor/three.module.js';
-import {createRPMBaseInstance,applyHumanoidDNA,applyHumanoidPresentation} from '../character-asset-pipeline.js?v=20';
+import {createRPMBaseInstance,createRPMCandidateInstance,applyHumanoidDNA,applyHumanoidPresentation} from '../character-asset-pipeline.js?v=21';
 import {generateCharacterDNA,customizeCharacterDNA} from '../character-contracts.js';
 import {presentationForPresetId} from '../character-presentation-presets.js?v=6';
 
 // Run in a browser against the actual skinned GLB and generated garment meshes.
-export async function runRPMHeadwearSmoke(){
+export async function runRPMHeadwearSmoke(rpmVariant='rpm'){
   const require=(ok,message)=>{if(!ok)throw new Error(message)};
+  const createRPM=rpmVariant==='rpm33'?createRPMCandidateInstance:createRPMBaseInstance;
   const dna=customizeCharacterDNA(generateCharacterDNA('rpm-headwear-regression'),{height:1,shoulders:1,torso:1,legs:1,head:1,hairStyle:'short'});
-  const instance=await createRPMBaseInstance({dna,presentation:presentationForPresetId('dishwasher-v1')});
+  const instance=await createRPM({dna,presentation:presentationForPresetId('dishwasher-v1')});
   const root=instance.root,bp=root.userData.rpmBlueprint,H=bp.model.head_unit,cap=bp.presentation_modules['dishwasher-v1'].cap;
   const head=root.getObjectByName('head'),sourceHead=root.getObjectByName('head-mesh'),hair=root.getObjectByName('character-dna-hair');
   const samples=[];let minimumClearance=Infinity;
@@ -39,5 +40,5 @@ export async function runRPMHeadwearSmoke(){
   require(Math.abs(hairMinY-(H*bp.hair_modules.short.hairline_z_h-bp.rig.carrier_rest_model.head_head_z))<1e-6,'v3 short hair did not use measured head profile');
   applyHumanoidPresentation(instance,presentationForPresetId('dishwasher-v1'));
   require(!hair.visible&&!!root.getObjectByName('rpm-cap-crown'),'cap not restored after role change');
-  return {ok:true,samples,minimumClearanceScene:Number(minimumClearance.toFixed(6)),hairRestored:true,hairUsesMeasuredProfile:true};
+  return {ok:true,rpmVariant,samples,minimumClearanceScene:Number(minimumClearance.toFixed(6)),hairRestored:true,hairUsesMeasuredProfile:true};
 }
