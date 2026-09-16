@@ -33,3 +33,10 @@ The request for a more androgynous appearance is an art direction proposal, inde
 
 No gender classifier or male/female body switch is needed. The proposed facial/silhouette redesign is not included in this release; it should be compared visually against the approved reference before replacing that reference.
 
+
+## Public release
+Source commit: `271cf45`. Published and verified on 2026-09-16. All eight public file hashes match the source commit. Public checks passed: 540 grip cases / 8,640 samples; 16 Lab role-animation cases and eight explicit carrying cases; zero Lab JavaScript, request or HTTP errors. RPM runtime activation remains blocked. Nine protected files, including the previous model, remain byte-identical.
+
+Primitive and experimental Kenney game visual contracts pass. The main-map smoke still reports the same pre-existing blob-worker importScripts errors (four in primitive, two in Kenney); raw results are retained, and no whole-map green claim is made.
+
+Backup, preimages, release hashes and complete JSON/PNG evidence: `/home/seisxfbz/apps/rpmx-game-backups/20260916-021936-rpm-v32-hand-grips`.
