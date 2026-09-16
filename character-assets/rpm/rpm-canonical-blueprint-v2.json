@@ -1,0 +1,717 @@
+{
+  "schema": "rpm.character.blueprint.v2",
+  "name": "RPM Canonical Body",
+  "version": 2,
+  "units": "H",
+  "description": "Authoritative orthographic/dimensional contract for RPM Canonical Body. H is true skull height from crown to chin, excluding hair/headwear.",
+  "model": {
+    "head_unit": 0.24,
+    "total_height": 3.0,
+    "ground_z": 0.0,
+    "coordinate_system": {
+      "x": "left-right",
+      "y": "front-back",
+      "z": "up"
+    },
+    "unit_semantics": "compatibility unit; total character height=3 units. It is NOT visual head height.",
+    "art_visual_heads": 2.187
+  },
+  "head": {
+    "width": 1.29,
+    "height": 1.37,
+    "depth": 1.16,
+    "center_z": 2.315,
+    "face_panel_width": 0.91,
+    "face_panel_height": 0.67,
+    "face_panel_depth": 0.0
+  },
+  "torso": {
+    "width": 1.04,
+    "height": 0.98,
+    "depth": 0.92,
+    "center_z": 1.39,
+    "shoulder_z": 1.78,
+    "hip_z": 0.9,
+    "top_width": 1.0,
+    "bottom_width": 0.92,
+    "top_depth": 0.86,
+    "bottom_depth": 0.82,
+    "bevel": 0.18
+  },
+  "arms": {
+    "shoulder_center_x": 0.58,
+    "upper_width": 0.3,
+    "length": 0.91,
+    "hand_width": 0.29,
+    "hand_height": 0.34,
+    "sleeve_width": 0.27,
+    "sleeve_height": 0.3,
+    "skin_width": 0.25,
+    "skin_height": 0.66,
+    "hand_rounding": 0.1,
+    "sleeve_top_width": 0.31,
+    "sleeve_bottom_width": 0.24,
+    "sleeve_depth": 0.34,
+    "sleeve_bevel": 0.105,
+    "skin_top_width": 0.22,
+    "skin_bottom_width": 0.32,
+    "skin_top_depth": 0.27,
+    "skin_bottom_depth": 0.32,
+    "skin_bevel": 0.11,
+    "skin_center_x": 0.755,
+    "skin_center_z": 1.18
+  },
+  "legs": {
+    "center_x": 0.235,
+    "width": 0.37,
+    "visual_height": 0.37,
+    "center_z": 0.425,
+    "depth": 0.42,
+    "bevel": 0.1
+  },
+  "feet": {
+    "width": 0.66,
+    "depth": 0.72,
+    "height": 0.26,
+    "center_z": 0.13,
+    "bevel": 0.1,
+    "center_x": 0.31,
+    "shape": "ellipsoid"
+  },
+  "dna_limits": {
+    "height": [
+      0.95,
+      1.05
+    ],
+    "shoulders": [
+      0.96,
+      1.04
+    ],
+    "torso": [
+      0.96,
+      1.04
+    ],
+    "legs": [
+      0.96,
+      1.04
+    ],
+    "head": [
+      0.97,
+      1.03
+    ]
+  },
+  "rig": {
+    "mode": "kenney-cc0-animation-carrier-v1",
+    "semantic_bones": [
+      "root",
+      "leg-left",
+      "leg-right",
+      "torso",
+      "arm-left",
+      "arm-right",
+      "head"
+    ],
+    "rest_pose": "preserved-from-carrier",
+    "carrier_rest_model": {
+      "root_tail_z": 0.178579,
+      "leg_x": 0.083571,
+      "leg_head_z": 0.17625,
+      "torso_head_z": 0.17625,
+      "torso_tail_z": 0.326396,
+      "arm_x": 0.099897,
+      "arm_head_z": 0.28775,
+      "head_head_z": 0.34325,
+      "head_tail_z": 0.493396
+    }
+  },
+  "anchors": {
+    "headwear": [
+      0,
+      0,
+      3.02
+    ],
+    "chest": [
+      0,
+      0.38,
+      1.46
+    ],
+    "waist": [
+      0,
+      0.37,
+      0.96
+    ],
+    "back": [
+      0,
+      -0.37,
+      1.43
+    ],
+    "hand_left": [
+      0.6,
+      0,
+      0.79
+    ],
+    "hand_right": [
+      -0.6,
+      0,
+      0.79
+    ]
+  },
+  "landmarks": {
+    "crown": [
+      0,
+      0,
+      3.0
+    ],
+    "head_center": [
+      0,
+      0,
+      2.5
+    ],
+    "chin": 1.62834,
+    "neck": [
+      0,
+      0,
+      1.94
+    ],
+    "shoulder_left": [
+      0.6,
+      0,
+      1.72
+    ],
+    "shoulder_right": [
+      -0.6,
+      0,
+      1.72
+    ],
+    "hand_left": [
+      0.73,
+      0,
+      0.92
+    ],
+    "hand_right": [
+      -0.73,
+      0,
+      0.92
+    ],
+    "hip_center": [
+      0,
+      0,
+      0.84
+    ],
+    "hip_left": [
+      0.2,
+      0,
+      0.84
+    ],
+    "hip_right": [
+      -0.2,
+      0,
+      0.84
+    ],
+    "ankle_left": [
+      0.2,
+      0,
+      0.22
+    ],
+    "ankle_right": [
+      -0.2,
+      0,
+      0.22
+    ],
+    "ground": 0.0,
+    "hair_top": 3.0,
+    "shoulder_line": 1.5321,
+    "shirt_bottom": 0.60963,
+    "knee_line": 0.34491,
+    "shoe_top": 0.24063
+  },
+  "cross_sections": {
+    "head": [
+      {
+        "z": 1.63,
+        "width": 0.52,
+        "depth": 0.5
+      },
+      {
+        "z": 1.72,
+        "width": 0.78,
+        "depth": 0.72
+      },
+      {
+        "z": 1.88,
+        "width": 1.05,
+        "depth": 0.94
+      },
+      {
+        "z": 2.08,
+        "width": 1.23,
+        "depth": 1.09
+      },
+      {
+        "z": 2.3,
+        "width": 1.29,
+        "depth": 1.16
+      },
+      {
+        "z": 2.52,
+        "width": 1.27,
+        "depth": 1.15
+      },
+      {
+        "z": 2.72,
+        "width": 1.18,
+        "depth": 1.08
+      },
+      {
+        "z": 2.88,
+        "width": 0.98,
+        "depth": 0.91
+      },
+      {
+        "z": 3.0,
+        "width": 0.68,
+        "depth": 0.66
+      }
+    ],
+    "torso": [
+      {
+        "z": 1.61,
+        "width": 1.0,
+        "depth": 0.9
+      },
+      {
+        "z": 1.5,
+        "width": 1.06,
+        "depth": 0.94
+      },
+      {
+        "z": 1.35,
+        "width": 1.02,
+        "depth": 0.94
+      },
+      {
+        "z": 1.15,
+        "width": 1.08,
+        "depth": 0.92
+      },
+      {
+        "z": 0.9,
+        "width": 1.12,
+        "depth": 0.9
+      },
+      {
+        "z": 0.68,
+        "width": 1.05,
+        "depth": 0.86
+      },
+      {
+        "z": 0.61,
+        "width": 0.96,
+        "depth": 0.8
+      }
+    ],
+    "arm": [
+      {
+        "z": 1.72,
+        "width": 0.34,
+        "depth": 0.31,
+        "center_x": 0.58
+      },
+      {
+        "z": 1.52,
+        "width": 0.31,
+        "depth": 0.29,
+        "center_x": 0.63
+      },
+      {
+        "z": 1.22,
+        "width": 0.28,
+        "depth": 0.27,
+        "center_x": 0.68
+      },
+      {
+        "z": 0.9,
+        "width": 0.38,
+        "depth": 0.35,
+        "center_x": 0.71
+      }
+    ],
+    "leg": [
+      {
+        "z": 0.61,
+        "width": 0.37,
+        "depth": 0.42
+      },
+      {
+        "z": 0.48,
+        "width": 0.38,
+        "depth": 0.43
+      },
+      {
+        "z": 0.34,
+        "width": 0.37,
+        "depth": 0.42
+      },
+      {
+        "z": 0.24,
+        "width": 0.34,
+        "depth": 0.39
+      }
+    ],
+    "foot": [
+      {
+        "z": 0.02,
+        "width": 0.38,
+        "depth": 0.42
+      },
+      {
+        "z": 0.12,
+        "width": 0.5,
+        "depth": 0.54
+      },
+      {
+        "z": 0.24,
+        "width": 0.38,
+        "depth": 0.44
+      }
+    ]
+  },
+  "orthographic": {
+    "views": {
+      "front": {
+        "direction": [
+          0,
+          -1,
+          0
+        ],
+        "up": [
+          0,
+          0,
+          1
+        ]
+      },
+      "side": {
+        "direction": [
+          -1,
+          0,
+          0
+        ],
+        "up": [
+          0,
+          0,
+          1
+        ]
+      },
+      "back": {
+        "direction": [
+          0,
+          1,
+          0
+        ],
+        "up": [
+          0,
+          0,
+          1
+        ]
+      },
+      "top": {
+        "direction": [
+          0,
+          0,
+          -1
+        ],
+        "up": [
+          0,
+          1,
+          0
+        ]
+      }
+    },
+    "validation_only": [
+      "threeQuarter"
+    ],
+    "canvas_height_h": 3.3,
+    "canvas_width_h": 2.5
+  },
+  "silhouette_targets": {
+    "front": {
+      "total_height": 3.0,
+      "max_head_width": 1.12,
+      "max_torso_width": 1.0,
+      "max_body_width_with_arms": 1.8,
+      "max_feet_width": 0.98
+    },
+    "side": {
+      "max_head_depth": 1.04,
+      "max_torso_depth": 0.72,
+      "max_foot_depth": 0.5
+    }
+  },
+  "shape_language": {
+    "head_exponent": 2.1,
+    "torso_exponent": 2.45,
+    "arm_exponent": 2.15,
+    "leg_exponent": 2.5,
+    "principle": "soft rounded volumes; no hard rectangular body blocks"
+  },
+  "arm_parts": {
+    "sleeve_sections": [
+      {
+        "z": 1.58,
+        "center_x": 0.5,
+        "width": 0.3,
+        "depth": 0.34
+      },
+      {
+        "z": 1.5,
+        "center_x": 0.55,
+        "width": 0.34,
+        "depth": 0.36
+      },
+      {
+        "z": 1.39,
+        "center_x": 0.57,
+        "width": 0.3,
+        "depth": 0.34
+      },
+      {
+        "z": 1.31,
+        "center_x": 0.58,
+        "width": 0.23,
+        "depth": 0.29
+      }
+    ],
+    "skin_sections": [
+      {
+        "z": 1.5,
+        "center_x": 0.55,
+        "width": 0.21,
+        "depth": 0.27
+      },
+      {
+        "z": 1.38,
+        "center_x": 0.57,
+        "width": 0.24,
+        "depth": 0.29
+      },
+      {
+        "z": 1.18,
+        "center_x": 0.58,
+        "width": 0.25,
+        "depth": 0.3
+      },
+      {
+        "z": 0.98,
+        "center_x": 0.59,
+        "width": 0.26,
+        "depth": 0.31
+      },
+      {
+        "z": 0.86,
+        "center_x": 0.6,
+        "width": 0.27,
+        "depth": 0.32
+      }
+    ],
+    "sleeve_shape": "loft",
+    "sleeve_center": {
+      "x": 0.585,
+      "z": 1.59,
+      "width": 0.34,
+      "depth": 0.31,
+      "height": 0.28
+    },
+    "hand_shape": "ellipsoid",
+    "hand_center": {
+      "x": 0.6,
+      "z": 0.79,
+      "width": 0.3,
+      "depth": 0.36,
+      "height": 0.34
+    }
+  },
+  "presentation_modules": {
+    "front_offset_h": 0.6,
+    "cook-v4": {
+      "chef_hat": {
+        "brim_z": 3.03,
+        "brim_radius": 0.56,
+        "brim_height": 0.1,
+        "puff_z": 3.23,
+        "puff_radius": 0.22,
+        "puff_x": [
+          -0.22,
+          0,
+          0.22
+        ]
+      },
+      "collar_z": 1.84,
+      "buttons_z": [
+        1.62,
+        1.43,
+        1.24
+      ],
+      "apron": {
+        "belt_z": 0.94,
+        "center_z": 0.74,
+        "width": 0.92,
+        "height": 0.34,
+        "pocket_width": 0.3,
+        "pocket_height": 0.12
+      },
+      "collar_piece": {
+        "width": 0.24,
+        "height": 0.065,
+        "gap_x": 0.12
+      },
+      "button": {
+        "radius": 0.026,
+        "x": 0.09
+      }
+    },
+    "waiter-v1": {
+      "collar_z": 1.84,
+      "bow_z": 1.66,
+      "buttons_z": [
+        1.43,
+        1.26
+      ],
+      "apron": {
+        "belt_z": 0.94,
+        "center_z": 0.75,
+        "width": 0.92,
+        "height": 0.32
+      },
+      "collar_piece": {
+        "width": 0.24,
+        "height": 0.065,
+        "gap_x": 0.12
+      },
+      "bow": {
+        "wing_width": 0.18,
+        "wing_height": 0.11,
+        "gap_x": 0.105,
+        "knot_radius": 0.052
+      },
+      "button": {
+        "radius": 0.025
+      }
+    },
+    "busser-v1": {
+      "collar_z": 1.83,
+      "apron": {
+        "belt_z": 0.94,
+        "center_z": 0.75,
+        "width": 0.94,
+        "height": 0.34,
+        "pocket_width": 0.24,
+        "pocket_height": 0.14
+      },
+      "towel_z": 0.76,
+      "collar_piece": {
+        "width": 0.26,
+        "height": 0.065,
+        "gap_x": 0.13
+      },
+      "towel": {
+        "width": 0.14,
+        "height": 0.34,
+        "x": -0.47
+      }
+    },
+    "dishwasher-v1": {
+      "cap": {
+        "crown_z": 2.96,
+        "radius": 0.5,
+        "height_scale": 0.42,
+        "brim_z": 2.83,
+        "brim_width": 0.58,
+        "brim_height": 0.07,
+        "brim_depth": 0.22
+      },
+      "apron": {
+        "bib_center_z": 1.45,
+        "bib_width": 0.64,
+        "bib_height": 0.52,
+        "belt_z": 1.1,
+        "skirt_center_z": 0.84,
+        "skirt_width": 0.9,
+        "skirt_height": 0.56,
+        "front_offset_h": 0.62
+      },
+      "glove_center_z": 0.94,
+      "glove_radius": 0.19
+    }
+  },
+  "source_master_reference": "master-reference/rpm-character-master-reference-v1.json",
+  "authority": "approved-art-pixel-derived",
+  "face": {
+    "mode": "integrated_material_zone",
+    "separate_panel_geometry": false,
+    "principle": "face must read as part of the head surface, never as a floating mask",
+    "width": 0.91,
+    "height": 0.67,
+    "center_z": 2.22,
+    "front_material_zone": true,
+    "surface_offset": 0.002,
+    "lighten_mix": 0.16,
+    "eye_spacing_h": 0.205,
+    "eye_radius_h": 0.052,
+    "eye_y_offset_h": 0.08,
+    "mouth_y_offset_h": -0.2
+  },
+  "animation_fit": {
+    "shoulder_caps_follow": "torso",
+    "arm_motion_from": "arm bone",
+    "shoulder_translation": "forbidden",
+    "overlap_under_sleeve": true
+  },
+  "motion_contract": {
+    "shoulder": {
+      "visual_cap_owner": "torso",
+      "arm_motion": "rotation_only_from_carrier_bone",
+      "translation_allowed": 0.0,
+      "skin_under_sleeve_overlap_h": 0.19,
+      "max_visible_seam_scene_units": 0.008
+    },
+    "principle": "shoulder silhouette stays attached to torso while the arm rotates beneath the sleeve"
+  },
+  "hair_modules": {
+    "buzz": {
+      "radius_scale": 1.1,
+      "center_y_offset_h": 0.015,
+      "theta_pi": 0.27,
+      "depth_scale": 1.035,
+      "hairline_z_h": 2.72,
+      "shell_scale": 1.035,
+      "top_extra_h": 0.045,
+      "exponent": 2.1
+    },
+    "short": {
+      "radius_scale": 1.18,
+      "center_y_offset_h": 0.02,
+      "theta_pi": 0.42,
+      "depth_scale": 1.045,
+      "vertical_scale": 1.09,
+      "hairline_z_h": 2.56,
+      "shell_scale": 1.045,
+      "top_extra_h": 0.07,
+      "exponent": 2.15,
+      "principle": "single continuous head-profile shell; no floating forelock geometry"
+    },
+    "curly": {
+      "radius_h": 0.19
+    },
+    "bun": {
+      "cap_radius_scale": 1.06,
+      "cap_theta_pi": 0.44,
+      "bun_radius_h": 0.22,
+      "bun_y_h": 0.48,
+      "hairline_z_h": 2.64,
+      "shell_scale": 1.04,
+      "depth_scale": 1.04,
+      "top_extra_h": 0.055,
+      "exponent": 2.12
+    }
+  }
+}
