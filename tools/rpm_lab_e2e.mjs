@@ -20,8 +20,8 @@ try{
   await page.waitForFunction(asset=>document.getElementById('loadingState')?.hidden===true&&window.__rpmxCharacterLabDebug?.().assetId===asset,{timeout:40000},labAsset);
   assert.equal(await page.$eval('#assetName',e=>e.textContent),expectedAssetName);
   const initialDebug=await page.evaluate(()=>window.__rpmxCharacterLabDebug?.());
-  if(labAsset==='rpm33')assert.equal(initialDebug?.visual?.mouthVisible,false,'rpm33 mouth must be hidden');
-  if(labAsset==='rpm')assert.equal(initialDebug?.visual?.mouthVisible,true,'rpm32 mouth must remain visible');
+  if(labAsset==='rpm33'){assert.equal(initialDebug?.visual?.mouthVisible,false,'rpm33 mouth must be hidden');assert.equal(initialDebug?.visual?.eyeScale,1.28,'rpm33 eye scale');assert.equal(initialDebug?.visual?.eyeSpacingScale,1.06,'rpm33 eye spacing');}
+  if(labAsset==='rpm'){assert.equal(initialDebug?.visual?.mouthVisible,true,'rpm32 mouth must remain visible');assert.equal(initialDebug?.visual?.eyeScale,1,'rpm32 eye scale');assert.equal(initialDebug?.visual?.eyeSpacingScale,1,'rpm32 eye spacing');}
   const animations=await page.$$eval('#animationSelect option',options=>options.map(o=>o.value));
   await page.select('#emotionSelect','FELIZ');
   const shot=async name=>(await page.$('#characterCanvas')).screenshot({path:path.join(output,name+'.png')});
@@ -49,7 +49,7 @@ try{
   await page.click('#gameViewBtn');await pause(400);
   const game=await page.evaluate(()=>window.__rpmxCharacterLabDebug());assert.equal(game.view,'game');assert.equal(game.camera.fov,47);result.gameFov=47;await shot('game');
   await page.select('#animationSelect','walk');await page.click('#studioViewBtn');await page.select('#angleSelect','front');await page.click('#castViewBtn');await pause(600);
-  let cast=await page.evaluate(()=>window.__rpmxCharacterLabDebug());assert.equal(cast.cast.length,4);assert.deepEqual(cast.cast.map(x=>x.phaseOffset),[0,.19,.37,.56]);assert.equal(new Set(cast.cast.map(x=>x.fingerprint)).size,1);result.castCount=4;result.castPhaseOffsets=cast.cast.map(x=>x.phaseOffset);result.castSharedDNA=true;await shot('cast');
+  let cast=await page.evaluate(()=>window.__rpmxCharacterLabDebug());assert.equal(cast.cast.length,4);assert.deepEqual(cast.cast.map(x=>x.phaseOffset),[0,.19,.37,.56]);assert.equal(new Set(cast.cast.map(x=>x.fingerprint)).size,1);if(labAsset==='rpm33'){assert.ok(cast.cast.every(x=>x.eyeScale===1.28&&x.eyeSpacingScale===1.06&&x.mouthVisible===false),'rpm33 cast face contract');}result.castCount=4;result.castPhaseOffsets=cast.cast.map(x=>x.phaseOffset);result.castSharedDNA=true;await shot('cast');
   await page.select('#angleSelect','back');await pause(200);cast=await page.evaluate(()=>window.__rpmxCharacterLabDebug());assert.equal(cast.view,'cast');assert.equal(cast.angle,'back');assert.ok(Math.abs(cast.camera.castYaw-Math.PI)<.002);result.castBackAngle=true;await shot('cast-back');
   const runtimeState=()=>({feature:localStorage.getItem('rpmx.character.humanoid.v1'),provider:localStorage.getItem('rpmx.character.activeProvider.v1'),targets:localStorage.getItem('rpmx.character.targets.v1')});
   const before=await page.evaluate(runtimeState);
