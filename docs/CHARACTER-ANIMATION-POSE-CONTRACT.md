@@ -28,3 +28,10 @@ RPM animation clips are cloned per instance and arm quaternion tracks rebased ag
 - `tools/rpm_lab_e2e.mjs` derives its animation list from the actual UI, so Sit and future exposed modes cannot silently be skipped. Screenshots use Happy, the emotion that reproduced the reported defect.
 
 The imported seven-bone carrier remains a stylized rig. This correction certifies pose stability and the tested joins; it does not add elbow/knee joints or certify every unexposed source-library clip. RPM remains Lab-only until a separate game-runtime gate.
+
+## Public release verification
+Source commit: `006a8aa`. Public checks passed on 2026-09-16: 180 pose cases, 90 full-cycle seam cases, 8 Quaternius cases and all 16 role/animation combinations exposed by the Lab. Frozen-pose delta was exactly zero; maximum sleeve/arm distance 0.004608 and arm/hand 0.003631, below 0.008. Sit remained stable for 30 simulated seconds. Public Lab JS/request/HTTP errors: zero.
+
+Primitive and experimental Kenney runtime modes and body/halo/status/locator contracts pass. The main map still reproduces the previously recorded blob-worker importScripts errors; raw whole-map smoke results retain that warning. RPM game activation remains blocked.
+
+Backup, before/after hashes and complete JSON/PNG evidence: `/home/seisxfbz/apps/rpmx-game-backups/20260916-010153-character-pose-stability`.
