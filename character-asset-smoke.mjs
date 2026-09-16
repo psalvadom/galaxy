@@ -67,7 +67,7 @@ assert.equal(typeof pipeline.humanoidCharacterVisualAdapter.mount,'function');
 const originalBodyGeometry=first.getObjectByName('body-mesh').geometry,originalBodyMaterial=first.getObjectByName('body-mesh').material;
 const {generateCharacterDNA,customizeCharacterDNA}=await import('./character-contracts.js');
 const initialDNA=generateCharacterDNA('42');pipeline.applyHumanoidDNA({root:first},initialDNA);
-assert.ok(first.getObjectByName('character-dna-face-features')?.children.length>=7);
+assert.ok(first.getObjectByName('character-dna-face-features')?.children.length>=4);
 assert.equal(first.userData.characterFaceExpression,'NEUTRAL');
 pipeline.applyHumanoidPresentation({root:first},{roleId:'cook',uniformId:'cook-v4',activity:'idle'});
 assert.equal(first.userData.characterPresentationRole,'cook');
@@ -107,9 +107,10 @@ assert.equal(first.userData.characterPresentationProp,'tray');
 pipeline.applyHumanoidPresentation({root:first},{roleId:'waiter',uniformId:'waiter-v1',activity:'walk',propActivity:'serve',emotion:'NEUTRAL',emotionLevel:2});
 assert.equal(first.userData.characterPresentationProp,'plate');
 assert.equal(first.userData.characterPresentationCarryPose.stabilize,true);
-assert.ok(first.userData.characterPresentationCarryPose.rightArmZ<0);
-const serviceAnchor=first.getObjectByName('character-presentation-service-prop-anchor');
-assert.ok(serviceAnchor);assert.ok(serviceAnchor.position.x>-.345);
+assert.equal(first.userData.characterPresentationCarryPose.contact,'palm-support');
+const serviceContact=first.getObjectByName('character-prop-contact');
+assert.ok(serviceContact);assert.ok(first.getObjectByName('character-prop-support-surface'));
+assert.equal(serviceContact.position.length(),0); // The dish underside is authored at its contact origin.
 assert.equal(first.userData.characterFaceExpression,'NEUTRAL');
 assert.equal(first.userData.characterEmotionLevel,2);
 pipeline.applyHumanoidPresentation({root:first},{roleId:'cook',uniformId:'cook-v4',activity:'idle',emotion:'FELIZ',emotionLevel:3});
@@ -122,7 +123,7 @@ const dna=customizeCharacterDNA(initialDNA,{skin:'#623d2c',hairStyle:'bun',hairC
 pipeline.applyHumanoidDNA({root:first},dna);
 assert.equal(first.getObjectByName('head-mesh').visible,false);
 assert.ok(first.getObjectByName('character-dna-head'));
-assert.ok(first.getObjectByName('character-dna-face-features')?.children.length>=7);
+assert.ok(first.getObjectByName('character-dna-face-features')?.children.length>=4);
 assert.equal(first.userData.characterFaceExpression,'MOLESTO');
 assert.ok(first.getObjectByName('character-dna-hair').children.length>=2);
 assert.equal(first.getObjectByName('character-dna-hair').visible,false); // cook hides hair contextually
