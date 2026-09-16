@@ -7,7 +7,7 @@
   <title>Puerto Morelos — Mapa Operativo P0.35.37.3</title>
   <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
   <link rel="stylesheet" href="./vendor/cesium/Widgets/widgets.css?v=1145" />
-  <link rel="stylesheet" href="./styles.css?v=77" />
+  <link rel="stylesheet" href="./styles.css?v=78" />
 </head>
 <body class="mode-choice">
   <div id="app">
@@ -224,6 +224,8 @@
     <button class="helpBtn hud" id="helpBtn" type="button" aria-label="Ayuda">?</button>
     <div class="roomCamControls hud" id="roomCamControls" aria-hidden="true" aria-label="Vista del restaurante">
       <button id="roomBuildMode" class="buildModeButton" type="button">CONSTRUIR</button>
+      <button id="roomBuildBuyTable" class="buildContextButton" type="button" hidden>+ MESA</button>
+      <button id="roomBuildStaffToggle" class="buildContextButton" type="button" aria-expanded="false" hidden>PERSONAL</button>
       <button id="roomFrontView" type="button" class="active">FRONTAL</button>
       <button id="roomTopView" type="button">CENITAL</button>
       <span class="roomZoomGroup" aria-label="Zoom"><button id="roomZoomOut" type="button" aria-label="Alejar">−</button><output id="roomZoomLabel">100%</output><button id="roomZoomIn" type="button" aria-label="Acercar">+</button></span>
@@ -332,6 +334,6 @@
   <script src="./vendor/cesium/Cesium.js?v=1146" defer></script>
   <script src="./geo.js?v=39" defer></script>
   <script src="./boot.js?v=34" defer></script>
-  <script type="module" src="./app.js?v=160"></script>
+  <script type="module" src="./app.js?v=161"></script>
 </body>
 </html>

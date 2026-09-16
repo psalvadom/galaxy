@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+const app=fs.readFileSync(new URL('./app.js',import.meta.url),'utf8');
+const html=fs.readFileSync(new URL('./index.html',import.meta.url),'utf8');
+const css=fs.readFileSync(new URL('./styles.css',import.meta.url),'utf8');
+assert(html.includes('id="roomBuildBuyTable"')&&html.includes('id="roomBuildStaffToggle"'));
+assert(html.includes('app.js?v=161')&&html.includes('styles.css?v=78'));
+assert(app.includes('buildStaffPaletteOpen=false'));
+assert(app.includes("roomBuildStaffToggle?.addEventListener('click'"));
+assert(app.includes("roomBuildBuyTableBtn?.addEventListener('click',purchaseStoryTableInPreopen)"));
+assert(app.includes('dayPreparing&&!!selectedAsset'));
+assert(css.includes('body.build-mode .operation{opacity:0!important'));
+assert(css.includes('body.build-mode .topbar .stats>div:not(:first-child)'));
+assert(css.includes('body.build-mode .roomCamControls .roomZoomGroup{display:none!important}'));
+assert(css.includes('body.build-mode .tableAssetActions #buyTableAssetBtn{display:none!important}'));
+console.log('contextual-build-ui-smoke PASS');

@@ -780,3 +780,17 @@ body.story-zero-setup-shell .storyBenefitCatalog{max-height:23dvh;overflow:auto;
 .managementShiftControl>div{display:flex;align-items:center;justify-content:space-between;gap:12px}.managementShiftControl span{font-size:7px;letter-spacing:.13em;color:var(--ui-muted);font-weight:800}.managementShiftControl b{font-size:9px;letter-spacing:.08em;color:var(--ui-white)}
 .managementShiftControl p{margin:7px 0 9px;color:var(--ui-muted);font-size:8px;line-height:1.45}.managementShiftControl button{width:100%;min-height:42px;border:1px solid rgba(231,71,69,.42);border-radius:10px;background:rgba(231,71,69,.09);color:#f3d2cf;font-size:8px;font-weight:900;letter-spacing:.1em;cursor:pointer}.managementShiftControl button.armed{background:rgba(231,71,69,.82);color:#fff}.managementShiftControl button:disabled{opacity:.48;cursor:default}
 @media(max-width:760px){.managementShiftControl button{min-height:50px}.managementShiftControl p{font-size:9px}}
+
+/* Contextual UI v1: construction only shows construction decisions. */
+.roomCamControls .buildContextButton{display:none}
+body.build-mode .operation{opacity:0!important;pointer-events:none!important}
+body.build-mode .topbar .stats>div:not(:first-child){display:none!important}
+body.build-mode .helpBtn{display:none!important}
+body.build-mode .roomCamControls #roomFrontView,
+body.build-mode .roomCamControls #roomTopView,
+body.build-mode .roomCamControls .roomZoomGroup{display:none!important}
+body.build-mode .roomCamControls .buildContextButton{display:inline-flex;align-items:center;justify-content:center}
+body.build-mode .roomCamControls .buildContextButton.active{background:#f4f5f2;color:#080b09;border-color:#f4f5f2}
+body.build-mode .tableAssetActions #buyTableAssetBtn{display:none!important}
+body.build-mode .tableAssetPanel{top:132px}
+@media(max-width:760px){body.build-mode .tableAssetPanel{top:auto}body.build-mode .roomCamControls{max-width:calc(100vw - 74px)}}
