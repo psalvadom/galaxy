@@ -1,10 +1,10 @@
 import * as THREE from './vendor/three.module.js';
 import {CHARACTER_FEATURE_KEY,CHARACTER_TARGET_KEY,CHARACTER_TRAITS,customizeCharacterDNA,generateCharacterDNA} from './character-contracts.js';
-import {applyHumanoidDNA as applyKenneyDNA,applyHumanoidPresentation as applyKenneyPresentation,createHumanoidInstance as createKenneyInstance,createRPMBaseInstance,createRPMCandidateInstance} from './character-asset-pipeline.js?v=22';
+import {applyHumanoidDNA as applyKenneyDNA,applyHumanoidPresentation as applyKenneyPresentation,createHumanoidInstance as createKenneyInstance,createRPMBaseInstance,createRPMCandidateInstance} from './character-asset-pipeline.js?v=23';
 import {applyQuaterniusCookDNA,applyQuaterniusCookPresentation,createQuaterniusCookCapableInstance} from './character-outfit-quaternius.js';
 import {presentationForPresetId} from './character-presentation-presets.js?v=7';
 import {CHARACTER_CAST,CHARACTER_CAST_BASE_OVERRIDES,CHARACTER_CAST_BASE_SEED} from './character-cast.js?v=3';
-import {loadCharacterLabState,randomizeCharacterDNA,saveActiveCharacterDNA,saveActiveCharacterVisualProvider,saveCharacterLabState} from './character-system.js?v=2';
+import {loadCharacterLabState,randomizeCharacterDNA,saveActiveCharacterDNA,saveActiveCharacterVisualProvider,saveCharacterLabState} from './character-system.js?v=3';
 import {clearCharacterTargets,saveCharacterTargets} from './character-targeting.js?v=1';
 import {CHARACTER_CANONICAL_BODY_OVERRIDES,CHARACTER_LOOK_SLOTS,resolveCharacterLook} from './character-look.js?v=1';
 

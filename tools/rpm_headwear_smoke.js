@@ -1,5 +1,5 @@
 import * as THREE from '../vendor/three.module.js';
-import {createRPMBaseInstance,createRPMCandidateInstance,applyHumanoidDNA,applyHumanoidPresentation} from '../character-asset-pipeline.js?v=22';
+import {createRPMBaseInstance,createRPMCandidateInstance,applyHumanoidDNA,applyHumanoidPresentation} from '../character-asset-pipeline.js?v=23';
 import {generateCharacterDNA,customizeCharacterDNA} from '../character-contracts.js';
 import {presentationForPresetId} from '../character-presentation-presets.js?v=7';
 import {CHARACTER_CANONICAL_BODY_OVERRIDES,CHARACTER_HAIR_MODULES,resolveCharacterLook} from '../character-look.js?v=1';

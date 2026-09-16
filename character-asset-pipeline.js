@@ -3,7 +3,7 @@ import {captureCharacterHandRig,applyCharacterHandPose,updateCharacterHandProp,b
 import {GLTFLoader} from './character-assets/vendor/loaders/GLTFLoader.js';
 import {clone as cloneSkeleton} from './character-assets/vendor/utils/SkeletonUtils.js';
 import {characterDNAFingerprint,customizeCharacterDNA,validateCharacterDNA} from './character-contracts.js';
-import {CHARACTER_VISUAL_ADAPTER_VERSION,validateCharacterVisualMount} from './character-visual-adapter.js?v=2';
+import {CHARACTER_VISUAL_ADAPTER_VERSION,validateCharacterVisualMount} from './character-visual-adapter.js?v=3';
 import {resolveCharacterPresentationPreset} from './character-presentation-presets.js?v=7';
 import {characterEmotionPose,normalizeCharacterEmotion} from './character-emotion.js?v=1';
 import {CHARACTER_BASE_AVATAR_ID,CHARACTER_CANONICAL_BODY_OVERRIDES,CHARACTER_HAIR_MODULES,CHARACTER_HEADWEAR_MODULES,CHARACTER_APRON_MODULES,CHARACTER_ACCESSORY_MODULES,CHARACTER_GLOVE_MODULES,characterLookFingerprint,characterLookPalette,resolveCharacterLook} from './character-look.js?v=1';

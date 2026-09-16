@@ -3,14 +3,14 @@ import {
   CHARACTER_TARGET_KEY,
   resolveCharacterVisualMode
 } from './character-contracts.js';
-import {createCharacterPresentation} from './character-visual-adapter.js?v=2';
+import {createCharacterPresentation} from './character-visual-adapter.js?v=3';
 import {
   CHARACTER_DEFAULT_PROVIDER,
   loadActiveCharacterDNA,
   loadActiveCharacterVisualProvider,
   normalizeCharacterVisualProvider
-} from './character-system.js?v=2';
-import {humanoidCharacterVisualAdapter,rpmCandidateCharacterVisualAdapter} from './character-asset-pipeline.js?v=22';
+} from './character-system.js?v=3';
+import {humanoidCharacterVisualAdapter,rpmCandidateCharacterVisualAdapter} from './character-asset-pipeline.js?v=23';
 import {characterIsTargeted} from './character-targeting.js?v=1';
 import {quaterniusCookCharacterVisualAdapter} from './character-outfit-quaternius.js';
 
