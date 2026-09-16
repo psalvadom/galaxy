@@ -1,6 +1,6 @@
 # RPM Character Production Blueprint v2
 
-Status: **ACTIVE MODELING AUTHORITY**
+Status: **SUPERSEDED BY BLUEPRINT v3**
 
 Machine-readable authority: `character-assets/rpm/rpm-canonical-blueprint-v2.json`.
 Source-of-truth reference: `character-assets/rpm/master-reference/rpm-character-master-reference-v1.json`.

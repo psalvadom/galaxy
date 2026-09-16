@@ -1,0 +1,46 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import path from 'node:path';
+const {default:puppeteer}=await import(process.env.PUPPETEER_MODULE||'puppeteer-core');
+const origin=process.env.RPM_ORIGIN||'http://127.0.0.1:57954';
+const output=process.env.RPM_QA_DIR||'/tmp/rpm-v31-qa';
+await fs.mkdir(output,{recursive:true});
+const browser=await puppeteer.launch({headless:true,executablePath:process.env.CHROME_BIN,
+  env:process.env,args:['--no-sandbox','--disable-dev-shm-usage','--enable-unsafe-swiftshader']});
+const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+const result={origin,roles:[],fits:{},errors:[],failures:[],httpErrors:[]};
+try{
+  const page=await browser.newPage();await page.setViewport({width:1440,height:1000});
+  page.on('pageerror',error=>result.errors.push(String(error)));
+  page.on('requestfailed',request=>result.failures.push(request.url()));
+  page.on('response',response=>{if(response.status()>=400)result.httpErrors.push({url:response.url(),status:response.status()})});
+  await page.goto(`${origin}/character-lab.html?asset=rpm&t=${Date.now()}`,{waitUntil:'domcontentloaded'});
+  await page.waitForFunction(()=>document.getElementById('loadingState')?.hidden===true&&window.__rpmxCharacterLabDebug?.().assetId==='rpm',{timeout:40000});
+  assert.equal(await page.$eval('#assetName',e=>e.textContent),'RPM BASE v3.1');
+  await page.select('#emotionSelect','NEUTRAL');
+  const shot=async name=>(await page.$('#characterCanvas')).screenshot({path:path.join(output,name+'.png')});
+  for(const role of ['cook-v4','waiter-v1','busser-v1','dishwasher-v1']){
+    await page.select('#presentationSelect',role);await page.select('#angleSelect','threeQuarter');
+    for(const animation of ['idle','walk','interact']){
+      await page.select('#animationSelect',animation);await pause(400);
+      const debug=await page.evaluate(()=>window.__rpmxCharacterLabDebug());
+      assert.equal(debug.visual.presetId,role);assert.equal(debug.visual.animation,animation);
+      result.roles.push({role,animation});await shot(role+'-'+animation);
+    }
+  }
+  await page.select('#presentationSelect','dishwasher-v1');await page.select('#animationSelect','idle');
+  for(const angle of ['front','threeQuarter','side','back']){await page.select('#angleSelect',angle);await pause(200);await shot('dishwasher-'+angle)}
+  await page.click('#gameViewBtn');await pause(400);
+  const game=await page.evaluate(()=>window.__rpmxCharacterLabDebug());assert.equal(game.view,'game');assert.equal(game.camera.fov,47);result.gameFov=47;await shot('game');
+  await page.click('#castViewBtn');await pause(600);
+  const cast=await page.evaluate(()=>window.__rpmxCharacterLabDebug());assert.equal(cast.cast.length,4);result.castCount=4;await shot('cast');
+  // RPM activation must remain gated; clicks must not change persisted runtime state.
+  const runtimeState=()=>({feature:localStorage.getItem('rpmx.character.humanoid.v1'),provider:localStorage.getItem('rpmx.character.activeProvider.v1'),targets:localStorage.getItem('rpmx.character.targets.v1')});
+  const before=await page.evaluate(runtimeState);await page.click('#activeBtn');await page.click('#activeDuoBtn');assert.deepEqual(await page.evaluate(runtimeState),before);result.runtimeBlocked=true;
+  await page.click('#studioViewBtn');await page.select('#presentationSelect','base');
+  await page.evaluate(()=>{const root=document.getElementById('traitControls');for(const input of root.querySelectorAll('input[type=range]')){input.value='1';input.dispatchEvent(new Event('input',{bubbles:true}));input.dispatchEvent(new Event('change',{bubbles:true}))}const hair=[...root.querySelectorAll('select')][1];hair.value='short';hair.dispatchEvent(new Event('change',{bubbles:true}))});
+  await pause(300);
+  for(const angle of ['front','side','back']){await page.select('#angleSelect',angle);await pause(200);const fit=await page.evaluate(()=>window.__rpmxCharacterLabReferenceFit());assert.equal(fit.ok,true,JSON.stringify(fit));result.fits[angle]=fit}
+  assert.deepEqual(result.errors,[]);assert.deepEqual(result.failures,[]);assert.deepEqual(result.httpErrors,[]);result.ok=true;
+}finally{await fs.writeFile(path.join(output,'result.json'),JSON.stringify(result,null,2)+'\n');await browser.close()}
+console.log(JSON.stringify(result,null,2));

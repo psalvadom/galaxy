@@ -1,7 +1,9 @@
-import bpy, math, sys
+import bpy, json, math, sys
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
-ASSET=ROOT/'character-assets/rpm/rpm-base-v3-0.glb'
+ASSET=ROOT/'character-assets/rpm/rpm-base-v3-1.glb'
+BLUEPRINT=ROOT/'character-assets/rpm/rpm-canonical-blueprint-v3.json'
+bp=json.loads(BLUEPRINT.read_text())
 bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.ops.import_scene.gltf(filepath=str(ASSET))
 arm=next(o for o in bpy.context.scene.objects if o.type=='ARMATURE')
@@ -25,7 +27,7 @@ for side,sign in [('left',1),('right',-1)]:
         gap=min((a-s).length for a in A for s in S)
         ev.to_mesh_clear(); max_gap=max(max_gap,gap); frames.append((frame,round(gap,6)))
     results[side]={'max_gap':round(max_gap,6),'frames':frames}
-limit=.008
+limit=float(bp['motion_contract']['shoulder']['max_visible_seam_scene_units'])
 ok=all(v['max_gap']<=limit for v in results.values())
 print({'ok':ok,'limit':limit,'results':results})
 if not ok: sys.exit(2)

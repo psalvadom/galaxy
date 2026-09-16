@@ -8,9 +8,9 @@ import {characterEmotionPose,normalizeCharacterEmotion} from './character-emotio
 
 export const HUMANOID_ASSET_ID='kenney-mini-character-male-a-v1';
 export const HUMANOID_MODEL_URL=new URL('./character-assets/third-party/kenney-mini/character-male-a.glb',import.meta.url).href;
-export const RPM_BASE_ASSET_ID='rpm-base-v3-0';
-export const RPM_BASE_MODEL_URL=new URL('./character-assets/rpm/rpm-base-v3-0.glb',import.meta.url).href;
-export const RPM_BLUEPRINT_URL=new URL('./character-assets/rpm/rpm-canonical-blueprint-v2.json',import.meta.url).href;
+export const RPM_BASE_ASSET_ID='rpm-base-v3-1';
+export const RPM_BASE_MODEL_URL=new URL('./character-assets/rpm/rpm-base-v3-1.glb',import.meta.url).href;
+export const RPM_BLUEPRINT_URL=new URL('./character-assets/rpm/rpm-canonical-blueprint-v3.json',import.meta.url).href;
 export const HUMANOID_BASE_SCALE=1.05;
 export const HUMANOID_SUPPORTED_TRAITS=Object.freeze(['height','shoulders','torso','legs','head','skin','hairStyle','hairColor']);
 export const HUMANOID_ANIMATION_ALIASES=Object.freeze({
@@ -42,6 +42,7 @@ function loadRPMTemplate(){
 export function preloadRPMBaseAsset(){return loadRPMTemplate()}
 function isRPMV2(root){return /^rpm-base-v(?:2|3)/.test(String(root?.userData?.characterAssetId||''))}
 function isRPMV3(root){return String(root?.userData?.characterAssetId||'').startsWith('rpm-base-v3')}
+function isRPMV31(root){return String(root?.userData?.characterAssetId||'').startsWith('rpm-base-v3-1')}
 function rpmBlueprintMetrics(root){
   const bp=root?.userData?.rpmBlueprint;if(!bp)return null;
   const H=Number(bp.model?.head_unit)||.24,head=bp.head||{},carrier=bp.rig?.carrier_rest_model||{};
@@ -84,7 +85,7 @@ function ensureDNAAppearance(root){
   const refs={group,face,panel,panelMaterial,hair,features,skinMaterial,skinMaterials,faceMaterials,sourceHead,rpm,rpm2,metrics};root.userData.characterDNAAppearance=refs;return refs;
 }
 
-function hairShellGeometry(metrics,spec={}){
+function headProfileShellGeometry(metrics,spec={}){
   const sections=metrics.bp?.cross_sections?.head||[],H=metrics.H,carrier=metrics.bp?.rig?.carrier_rest_model||{},headBase=Number(carrier.head_head_z||.34325),line=Number(spec.hairline_z_h||2.6),scale=Number(spec.shell_scale||1.04),depthScale=Number(spec.depth_scale||scale),exp=Number(spec.exponent||2.1),segments=40;
   const src=sections.filter(sec=>Number(sec.z)>=line).map(sec=>({...sec}));
   if(!src.length)return new THREE.BufferGeometry();
@@ -95,8 +96,8 @@ function hairShellGeometry(metrics,spec={}){
   const vertices=[];const rings=[];
   for(const sec of src){const base=vertices.length/3,r=[];const a=H*Number(sec.width)*scale/2,b=H*Number(sec.depth)*depthScale/2,y=H*Number(sec.z)-headBase;for(let i=0;i<segments;i++){const t=2*Math.PI*i/segments,c=Math.cos(t),q=Math.sin(t),x=a*Math.sign(c||1)*Math.pow(Math.abs(c),2/exp),z=b*Math.sign(q||1)*Math.pow(Math.abs(q),2/exp);vertices.push(x,y,z);r.push(base+i)}rings.push(r)}
   const topSec=src[src.length-1],topY=H*(Number(topSec.z)+Number(spec.top_extra_h||.05))-headBase,top=vertices.length/3;vertices.push(0,topY,0);
-  const indices=[];for(let r=0;r<rings.length-1;r++){const a=rings[r],b=rings[r+1];for(let i=0;i<segments;i++){const j=(i+1)%segments;indices.push(a[i],a[j],b[j],a[i],b[j],b[i])}}
-  const last=rings[rings.length-1];for(let i=0;i<segments;i++){const j=(i+1)%segments;indices.push(last[i],last[j],top)}
+  const indices=[];for(let r=0;r<rings.length-1;r++){const a=rings[r],b=rings[r+1];for(let i=0;i<segments;i++){const j=(i+1)%segments;indices.push(a[i],b[j],a[j],a[i],b[i],b[j])}}
+  const last=rings[rings.length-1];for(let i=0;i<segments;i++){const j=(i+1)%segments;indices.push(last[i],top,last[j])}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));g.setIndex(indices);g.computeVertexNormals();return g;
 }
 
@@ -108,7 +109,7 @@ function rebuildHair(refs,style,color){
   const add=(geometry,x,y,z,sx=1,sy=1,sz=1)=>{const mesh=new THREE.Mesh(geometry,material.clone());mesh.position.set(x,y,z);mesh.scale.set(sx,sy,sz);refs.hair.add(mesh);return mesh};
   if(refs.rpm2&&refs.metrics){
     const m=refs.metrics,hair=m.bp?.hair_modules||{},spec=hair[style]||{},y=m.headCenterY+m.H*Number(spec.center_y_offset_h||0),z=0;
-    const cap=(cfg=spec,theta=.34)=>String(m.bp?.schema||'').includes('blueprint.v2')?add(hairShellGeometry(m,cfg),0,0,0):add(new THREE.SphereGeometry(m.headHalfW*Number(cfg.radius_scale||1.06),36,18,0,Math.PI*2,0,Math.PI*Number(cfg.theta_pi||theta)),0,y,z,1,1,Number(cfg.depth_scale||1.04)*m.headHalfD/m.headHalfW);
+    const cap=(cfg=spec,theta=.34)=>m.bp?.cross_sections?.head?.length?add(headProfileShellGeometry(m,cfg),0,0,0):add(new THREE.SphereGeometry(m.headHalfW*Number(cfg.radius_scale||1.06),36,18,0,Math.PI*2,0,Math.PI*Number(cfg.theta_pi||theta)),0,y,z,1,1,Number(cfg.depth_scale||1.04)*m.headHalfD/m.headHalfW);
     if(style==='buzz')cap(spec,.30);
     else if(style==='short'){
       // v3 short hair is a single head-profile shell. Do not add floating forelock blobs:
@@ -217,6 +218,38 @@ function addFlatTrapezoid(group,topWidth,bottomWidth,height,pos,material){
   const mat=material.clone();mat.side=THREE.DoubleSide;
   const mesh=new THREE.Mesh(geometry,mat);mesh.position.set(...pos);group.add(mesh);return mesh;
 }
+function addTrapezoidPanel(group,topWidth,bottomWidth,height,thickness,pos,material){
+  const h=height/2,d=Math.max(.0005,thickness/2),geometry=new THREE.BufferGeometry();
+  const vertices=new Float32Array([
+    -topWidth/2,h,d, topWidth/2,h,d, -bottomWidth/2,-h,d, bottomWidth/2,-h,d,
+    -topWidth/2,h,-d, topWidth/2,h,-d, -bottomWidth/2,-h,-d, bottomWidth/2,-h,-d
+  ]);
+  geometry.setAttribute('position',new THREE.BufferAttribute(vertices,3));
+  geometry.setIndex([0,2,1,1,2,3, 5,6,4,5,7,6, 4,0,5,5,0,1, 2,6,3,3,6,7, 4,6,0,0,6,2, 1,3,5,5,3,7]);
+  geometry.computeVertexNormals();const mesh=new THREE.Mesh(geometry,material.clone());mesh.position.set(...pos);group.add(mesh);return mesh;
+}
+function addCurvedProfilePanel(group,rows,thickness,wrap,pos,material,segments=8){
+  const d=Math.max(.0005,thickness/2),n=Math.max(4,segments|0),vertices=[],faces=[],last=rows.length-1;
+  const idx=(layer,row,i)=>layer*(rows.length*(n+1))+row*(n+1)+i;
+  for(let layer=0;layer<2;layer++)for(let row=0;row<rows.length;row++)for(let i=0;i<=n;i++){
+    const u=-1+2*i/n;vertices.push(u*rows[row].width/2,rows[row].y,-Math.abs(wrap)*u*u+(layer===0?d:-d));
+  }
+  for(let row=0;row<last;row++)for(let i=0;i<n;i++){
+    const j=i+1;faces.push(idx(0,row,i),idx(0,row+1,i),idx(0,row,j),idx(0,row,j),idx(0,row+1,i),idx(0,row+1,j));
+    faces.push(idx(1,row,j),idx(1,row+1,i),idx(1,row,i),idx(1,row+1,j),idx(1,row+1,i),idx(1,row,j));
+  }
+  for(let i=0;i<n;i++){
+    const j=i+1;faces.push(idx(0,0,i),idx(0,0,j),idx(1,0,i),idx(1,0,i),idx(0,0,j),idx(1,0,j));
+    faces.push(idx(0,last,j),idx(0,last,i),idx(1,last,i),idx(0,last,j),idx(1,last,i),idx(1,last,j));
+  }
+  for(let row=0;row<last;row++)for(const i of [0,n]){
+    const edge=[idx(0,row,i),idx(1,row,i),idx(0,row+1,i),idx(0,row+1,i),idx(1,row,i),idx(1,row+1,i)];if(i===n)edge.reverse();faces.push(...edge);
+  }
+  const geometry=new THREE.BufferGeometry();geometry.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));geometry.setIndex(faces);geometry.computeVertexNormals();const mesh=new THREE.Mesh(geometry,material.clone());mesh.position.set(...pos);group.add(mesh);return mesh;
+}
+function addCurvedTrapezoidPanel(group,topWidth,bottomWidth,height,thickness,wrap,pos,material,segments=8){
+  return addCurvedProfilePanel(group,[{y:height/2,width:topWidth},{y:-height/2,width:bottomWidth}],thickness,wrap,pos,material,segments);
+}
 function dominantBoneName(mesh,index){
   const skinIndex=mesh.geometry.attributes.skinIndex,skinWeight=mesh.geometry.attributes.skinWeight;
   let best=-1,boneIndex=0;
@@ -285,9 +318,11 @@ function buildRPMRoleAttachments(root,refs,preset,p){
   const H=Number(bp.model?.head_unit)||.24,carrier=bp.rig?.carrier_rest_model||{},front=H*Number(all.front_offset_h||.42);
   const yHead=z=>H*Number(z)-Number(carrier.head_head_z||.34325),yTorso=z=>H*Number(z)-Number(carrier.torso_head_z||.17625),yArm=z=>H*Number(z)-Number(carrier.arm_head_z||.28775);
   const top=presentationMaterial(p.top,.93),trim=presentationMaterial(p.trim??p.top,.93),apron=presentationMaterial(p.apron??p.top,.91),accent=presentationMaterial(p.accent??p.trim??p.top,.88),button=presentationMaterial(p.button??p.trim??p.top,.84);
+  const garment=bp.garment_contract?.apron||{};
+  const panel=(topW,bottomW,height,thickness,wrap,pos,material)=>String(garment.shell_type||'').startsWith('curved_')?addCurvedTrapezoidPanel(refs.torsoGroup,topW,bottomW,height,thickness,wrap,pos,material):addTrapezoidPanel(refs.torsoGroup,topW,bottomW,height,thickness,pos,material);
   const box=(group,w,h,y,material=apron,z=front)=>addBox(group,[H*w,H*h,H*.045],[0,y,z],material);
   const belt=(spec)=>box(refs.torsoGroup,spec.width,H?0.055:0.055,yTorso(spec.belt_z),accent);
-  const skirt=(spec,material=apron)=>addFlatTrapezoid(refs.torsoGroup,H*(spec.width*.94),H*spec.width,H*spec.height,[0,yTorso(spec.center_z),front+H*.015],material);
+  const skirt=(spec,material=apron)=>panel(H*(spec.width*.94),H*spec.width,H*spec.height,H*Number(spec.panel_thickness_h||garment.thickness_h||.035),H*Number(spec.curve_wrap_h||garment.curve_wrap_h||0),[0,yTorso(spec.center_z),front+H*.015],material);
   const collar=(z,spec)=>{for(const sign of [-1,1])addBox(refs.torsoGroup,[H*spec.width,H*spec.height,H*.035],[sign*H*spec.gap_x,yTorso(z),front],trim,[0,0,sign*.38])};
   if(preset.id==='cook-v4'){
     const h=mod.chef_hat;const brim=addCylinder(refs.headGroup,H*h.brim_radius,H*h.brim_radius*1.03,H*h.brim_height,[0,yHead(h.brim_z),0],top,24);brim.scale.z=.92;
@@ -304,8 +339,24 @@ function buildRPMRoleAttachments(root,refs,preset,p){
     const tw=mod.towel;addBox(refs.torsoGroup,[H*tw.width,H*tw.height,H*.025],[H*tw.x,yTorso(mod.towel_z),front+H*.025],presentationMaterial(p.prop??0xe6e1d7,.94),[0,0,.10]);return;
   }
   if(preset.id==='dishwasher-v1'){
-    const c=mod.cap,capMat=presentationMaterial(0x252b2f,.94);const crown=addSphere(refs.headGroup,H*c.radius,[0,yHead(c.crown_z),0],capMat,1,c.height_scale,1);crown.rotation.x=.02;addBox(refs.headGroup,[H*c.brim_width,H*c.brim_height,H*c.brim_depth],[0,yHead(c.brim_z),H*.38],capMat,[.06,0,0]);
-    const ap=mod.apron,apFront=H*Number(ap.front_offset_h||all.front_offset_h||.42);addFlatTrapezoid(refs.torsoGroup,H*(ap.bib_width*.90),H*ap.bib_width,H*ap.bib_height,[0,yTorso(ap.bib_center_z),apFront],apron);addBox(refs.torsoGroup,[H*ap.skirt_width,H*.055,H*.04],[0,yTorso(ap.belt_z),apFront],accent);addFlatTrapezoid(refs.torsoGroup,H*(ap.skirt_width*.94),H*ap.skirt_width,H*ap.skirt_height,[0,yTorso(ap.skirt_center_z),apFront],apron);
+    const c=mod.cap,capMat=presentationMaterial(0x252b2f,.94);
+    if(c.shape==='head_profile_shell'){
+      // Blueprint coordinates are head-bone local; cancel the legacy overlay scale.
+      const headwear=new THREE.Group();headwear.name='rpm-headwear';
+      headwear.scale.set(1/refs.headGroup.scale.x,1/refs.headGroup.scale.y,1/refs.headGroup.scale.z);refs.headGroup.add(headwear);
+      const crown=new THREE.Mesh(headProfileShellGeometry(rpmBlueprintMetrics(root),{...c,hairline_z_h:c.base_z_h}),capMat.clone());crown.name='rpm-cap-crown';headwear.add(crown);
+      addBox(headwear,[H*c.brim_width,H*c.brim_height,H*c.brim_depth],[0,yHead(c.brim_z),H*c.brim_front_h],capMat,[.06,0,0]).name='rpm-cap-brim';
+    }else{
+      const crown=addSphere(refs.headGroup,H*c.radius,[0,yHead(c.crown_z),0],capMat,1,c.height_scale,1);crown.rotation.x=.02;addBox(refs.headGroup,[H*c.brim_width,H*c.brim_height,H*c.brim_depth],[0,yHead(c.brim_z),H*Number(c.brim_front_h||.38)],capMat,[.06,0,0]);
+    }
+    const ap=mod.apron,apFront=H*Number(ap.front_offset_h||all.front_offset_h||.42),apThickness=H*Number(ap.panel_thickness_h||garment.thickness_h||.035),apWrap=H*Number(ap.curve_wrap_h||garment.curve_wrap_h||0);const apronRows=[
+      {y:yTorso(ap.bib_center_z+ap.bib_height/2),width:H*ap.bib_width*.90},
+      {y:yTorso(ap.bib_center_z-ap.bib_height/2),width:H*ap.bib_width},
+      {y:yTorso(ap.skirt_center_z+ap.skirt_height/2),width:H*ap.skirt_width*.94},
+      {y:yTorso(ap.skirt_center_z-ap.skirt_height/2),width:H*ap.skirt_width}
+    ];
+    addCurvedProfilePanel(refs.torsoGroup,apronRows,apThickness,apWrap,[0,0,apFront],apron).name='rpm-apron-front';
+    addBox(refs.torsoGroup,[H*ap.skirt_width,H*.055,apThickness],[0,yTorso(ap.belt_z),apFront+apThickness],accent);for(const sign of [-1,1])addBox(refs.torsoGroup,[H*Number(ap.strap_width||.055),H*Number(ap.strap_height||.22),apThickness],[sign*H*Number(ap.strap_x||.25),yTorso(ap.strap_center_z||1.76),apFront-H*.015],apron,[0,0,sign*Number(ap.strap_angle||.10)]);
     return;
   }
 }
@@ -407,7 +458,7 @@ function applyCharacterPresentation(root,presentation={}){
   if(presetChanged){
     for(const [key,group] of Object.entries(refs))if(key.endsWith('Group'))disposeOwnedGroup(group);
     restoreBaseBodyPalette(root);
-    const dnaHair=root.getObjectByName('character-dna-hair'),hideHair=isRPMBase(root)?false:preset.hideHair;if(dnaHair)dnaHair.visible=!hideHair;
+    const dnaHair=root.getObjectByName('character-dna-hair'),hideHair=isRPMBase(root)?!!root.userData.rpmBlueprint?.presentation_modules?.[preset.id]?.cap?.covers_hair:!!preset.hideHair;if(dnaHair)dnaHair.visible=!hideHair;
     if(preset.id!=='base'){
       buildRoleAttachments(root,refs,preset);updatePresentationBodyPalette(root,preset,root.userData.characterLastSkin||'#f0c6a4');
       root.userData.characterPresentationRole=preset.roleId;root.userData.characterPresentationUniform=preset.uniformId;root.userData.characterOutfitId=isRPMBase(root)?`rpm-${preset.id}`:preset.outfitId;
@@ -468,7 +519,7 @@ function applyDNAProportions(root,dna){
   const torso=boneByName(root,'torso'),leftLeg=boneByName(root,'leg-left'),rightLeg=boneByName(root,'leg-right'),head=boneByName(root,'head');
   if(torso)torso.scale.set(shoulders,torsoScale,1);
   if(leftLeg)leftLeg.scale.y=legs;if(rightLeg)rightLeg.scale.y=legs;if(head)head.scale.setScalar(headScale);
-  root.userData.characterRenderedProportions={height,shoulders,torso:torsoScale,legs,head:headScale,blueprint:rpm2?'rpm.character.blueprint.v1':null};
+  root.userData.characterRenderedProportions={height,shoulders,torso:torsoScale,legs,head:headScale,blueprint:rpm2?(root.userData.rpmBlueprint?.schema||null):null};
   const fingerprint=characterDNAFingerprint(dna);applyDNAAppearance(root,t,fingerprint);root.userData.characterLastSkin=t.skin;
   const activePreset=resolveCharacterPresentationPreset({uniformId:root.userData.characterPresentationPresetId});if(activePreset.id!=='base')updatePresentationBodyPalette(root,activePreset,t.skin);
   root.userData.characterDNAFingerprint=fingerprint;root.userData.characterDNATraitsApplied=[...HUMANOID_SUPPORTED_TRAITS];
@@ -490,6 +541,12 @@ async function createInstanceFromTemplate(template,assetId,{dna,presentation=nul
   const mixer=new THREE.AnimationMixer(root),baseBonePose=new Map();
   root.traverse(node=>{if(node.isBone)baseBonePose.set(node,{position:node.position.clone(),quaternion:node.quaternion.clone(),scale:node.scale.clone()})});
   const restoreBaseBonePose=()=>{for(const [bone,pose] of baseBonePose){bone.position.copy(pose.position);bone.quaternion.copy(pose.quaternion);bone.scale.copy(pose.scale)}};
+  const armMotion=root.userData.rpmBlueprint?.motion_contract?.arm_chain||null,armBlendQ=new THREE.Quaternion();
+  const applyRPMArmChainContract=alias=>{
+    if(!isRPMV31(root)||!armMotion)return;
+    const swing=Math.min(1,Math.max(0,Number(armMotion.walk_rotation_scale)||.58));
+    for(const name of ['arm-left','arm-right']){const bone=boneByName(root,name),base=bone?baseBonePose.get(bone):null;if(!bone||!base)continue;bone.position.copy(base.position);bone.scale.copy(base.scale);if(alias==='walk'){armBlendQ.copy(bone.quaternion);bone.quaternion.copy(base.quaternion).slerp(armBlendQ,swing)}}
+  };
   let currentAction=null,currentAlias=null;
   const play=alias=>{
     if(isRPMV2(root)&&alias==='idle'){
@@ -506,7 +563,7 @@ async function createInstanceFromTemplate(template,assetId,{dna,presentation=nul
     return true;
   };
   play('idle');
-  return {root,mixer,clips,play,tick:dt=>{mixer.update(Math.max(0,Number(dt)||0));if(isRPMV2(root)&&currentAlias==='idle')restoreBaseBonePose();applyEmotionBodyLanguage(root);applyPresentationCarryPose(root)},get animation(){return currentAlias}};
+  return {root,mixer,clips,play,tick:dt=>{mixer.update(Math.max(0,Number(dt)||0));if(isRPMV2(root)&&currentAlias==='idle')restoreBaseBonePose();else applyRPMArmChainContract(currentAlias);applyEmotionBodyLanguage(root);applyPresentationCarryPose(root)},get animation(){return currentAlias}};
 }
 export async function createHumanoidInstance(options={}){return createInstanceFromTemplate(await loadTemplate(),HUMANOID_ASSET_ID,options)}
 export async function createRPMBaseInstance(options={}){return createInstanceFromTemplate(await loadRPMTemplate(),RPM_BASE_ASSET_ID,options)}

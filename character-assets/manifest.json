@@ -28,25 +28,25 @@
       "archive_sha256": "a95a02b556735246570549d0c4a1fcd13ea46ede18187c63d463575a56fd6e1d"
     },
     {
-      "id": "rpm-base-v3-0",
-      "name": "RPM Canonical Body v3.0",
+      "id": "rpm-base-v3-1",
+      "name": "RPM Canonical Body v3.1",
       "author": "RPM project",
       "source": "Blueprint-driven procedural geometry generated in-repo with Blender headless",
       "license": "Project-original geometry; animation carrier/rig derived from Kenney Mini Characters under CC0-1.0",
       "commercial_use": true,
       "model": {
-        "path": "rpm/rpm-base-v3-0.glb",
-        "sha256": "4d31972ac58c3b881f2144ac035858b70a69e0a69695d8c99b5836a2b0b44a28"
+        "path": "rpm/rpm-base-v3-1.glb",
+        "sha256": "8d2e16beb7450e2ae2dde0221434ed89c57d6176ac9b897bb50c4eadac9db4d6"
       },
-      "build_script": "../tools/build_rpm_base_v3.py",
-      "rig": "7 semantic joints; Kenney CC0 rest matrices preserved as animation carrier",
+      "build_script": "../tools/build_rpm_base_v31.py",
+      "rig": "7 semantic joints; Kenney CC0 rest matrices preserved as animation carrier; v3.1 clamps arm-root translation and dampens walk swing for the continuous visual arm chain",
       "animations": 32,
-      "notes": "Project-original canonical geometry derived from the approved RPM Canonical Body artwork via a pixel-derived master reference. v3.0 corrects the prior false 3-head assumption, uses the measured ~2.19 visual-head ratio, integrates the face into the head surface, and anchors shoulder sleeves to torso while arms rotate beneath.",
+      "notes": "v3.1 keeps the pixel-derived master reference, uses one unified skin surface for the face, enforces a continuous shoulder/arm/hand chain, and renders aprons as real outer garment shells with clearance to prevent shirt bleed-through/intersections.",
       "blueprint": {
-        "path": "rpm/rpm-canonical-blueprint-v2.json",
-        "sha256": "493040e6a53676097b09f85a8729df5bd42e450e1f15be6acb77139caf7f4e63",
-        "schema": "rpm.character.blueprint.v2",
-        "version": 2
+        "path": "rpm/rpm-canonical-blueprint-v3.json",
+        "sha256": "f799e17d420a899e94014bb2caafd7987eecfc0952a648b731498041c2642b02",
+        "schema": "rpm.character.blueprint.v3",
+        "version": 3
       },
       "master_reference": {
         "path": "rpm/master-reference/rpm-character-master-reference-v1.json",
