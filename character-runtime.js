@@ -10,14 +10,15 @@ import {
   loadActiveCharacterVisualProvider,
   normalizeCharacterVisualProvider
 } from './character-system.js?v=2';
-import {humanoidCharacterVisualAdapter} from './character-asset-pipeline.js?v=8';
+import {humanoidCharacterVisualAdapter,rpmCandidateCharacterVisualAdapter} from './character-asset-pipeline.js?v=22';
 import {characterIsTargeted} from './character-targeting.js?v=1';
 import {quaterniusCookCharacterVisualAdapter} from './character-outfit-quaternius.js';
 
 const activeMounts=new Set();
 const defaultAdapters=Object.freeze({
   kenney:humanoidCharacterVisualAdapter,
-  quaternius:quaterniusCookCharacterVisualAdapter
+  quaternius:quaterniusCookCharacterVisualAdapter,
+  rpm33:rpmCandidateCharacterVisualAdapter
 });
 function primitiveNodes(actorRoot){
   const nodes=actorRoot?.userData?.primitiveVisualNodes;
@@ -138,6 +139,10 @@ export function characterRuntimeDiagnostics(){
     presentationRole:state.handle?.instance?.root?.userData?.characterPresentationRole??null,
     presentationPreset:state.handle?.instance?.root?.userData?.characterPresentationPresetId??null,
     dnaFingerprint:state.handle?.instance?.root?.userData?.characterDNAFingerprint??null,
+    baseAvatarId:state.handle?.instance?.root?.userData?.characterBaseAvatarId??null,
+    lookFingerprint:state.handle?.instance?.root?.userData?.characterLookFingerprint??null,
+    look:state.handle?.instance?.root?.userData?.characterLook??null,
+    renderedProportions:state.handle?.instance?.root?.userData?.characterRenderedProportions??null,
     propId:state.handle?.instance?.root?.userData?.characterPresentationProp??null,
     activity:state.handle?.instance?.root?.userData?.characterPresentationActivity??null,
     propActivity:state.handle?.instance?.root?.userData?.characterPresentationPropActivity??null,

@@ -69,7 +69,7 @@
       "build_script": "../tools/build_rpm_base_v33.py",
       "rig": "11 joints; seven unchanged carrier joints plus authored forearm and hand per side; semantic grip and support contacts",
       "animations": 32,
-      "notes": "Visual A/B candidate derived from v3.2. Softer lower-head/chin and shoulder transitions plus expanded role-independent hair silhouettes. CharacterDNA v1, semantic rig, hand contacts, animation set and runtime gate are unchanged; candidate is Character Lab only.",
+      "notes": "Visual A/B candidate derived from v3.2. Softer lower-head/chin and shoulder transitions plus expanded role-independent hair silhouettes. CharacterDNA v1, semantic rig, hand contacts and animation set are unchanged. Galaxy field-test runtime uses one canonical shared base avatar with modular role looks; legacy v3.2 remains available independently.",
       "blueprint": {
         "path": "rpm/rpm-canonical-blueprint-v3-3.json",
         "sha256": "0c0d2e236781b888b12952b15e59019eef042d6ac5aceb309ed8324576ea3b14",

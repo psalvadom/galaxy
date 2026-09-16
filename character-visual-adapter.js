@@ -1,4 +1,5 @@
 import {CHARACTER_DEFAULT_VISUAL_MODE,CHARACTER_VISUAL_MODES,validateCharacterDNA} from './character-contracts.js';
+import {resolveCharacterLook,validateCharacterLook} from './character-look.js?v=1';
 
 export const CHARACTER_VISUAL_ADAPTER_VERSION=1;
 export const CHARACTER_PRESENTATION_VERSION=1;
@@ -24,6 +25,7 @@ export function validateCharacterPresentation(presentation={}){
   if(presentation.emotion!==null&&presentation.emotion!==undefined&&typeof presentation.emotion!=='string')errors.push('presentation emotion must be string or null');
   if(presentation.emotionLevel!==null&&presentation.emotionLevel!==undefined&&(!Number.isFinite(Number(presentation.emotionLevel))||Number(presentation.emotionLevel)<1||Number(presentation.emotionLevel)>3))errors.push('presentation emotionLevel must be 1..3 or null');
   if(presentation.propActivity!==null&&presentation.propActivity!==undefined&&typeof presentation.propActivity!=='string')errors.push('presentation propActivity must be string or null');
+  if(presentation.look!=null){const lookCheck=validateCharacterLook(presentation.look);if(!lookCheck.ok)errors.push(...lookCheck.errors.map(error=>`presentation look: ${error}`))}
   return {ok:errors.length===0,errors};
 }
 
@@ -35,7 +37,8 @@ export function createCharacterPresentation(input={}){
     activity:input.activity==null?null:String(input.activity),
     propActivity:input.propActivity==null?null:String(input.propActivity),
     emotion:input.emotion==null?null:String(input.emotion),
-    emotionLevel:input.emotionLevel==null?null:Number(input.emotionLevel)
+    emotionLevel:input.emotionLevel==null?null:Number(input.emotionLevel),
+    look:input.look==null?null:resolveCharacterLook(input.uniformId||input.roleId||'base',input.look)
   };
   const check=validateCharacterPresentation(presentation);
   if(!check.ok)throw new Error(check.errors.join('; '));
