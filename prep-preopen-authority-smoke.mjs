@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+const app=fs.readFileSync(new URL('./app.js',import.meta.url),'utf8');
+const html=fs.readFileSync(new URL('./index.html',import.meta.url),'utf8');
+assert(app.includes("import {APP_PHASE,deriveAppPhase,phaseAllowsPrep} from './runtime-phase.js?v=1'"),'app imports phase authority');
+assert(app.includes("!phaseAllowsPrep(phase)"),'prep start is gated by phase authority');
+assert(app.includes("const showCookPrep=gameMode==='career'&&w.key==='cook'&&phaseAllowsPrep(currentAppPhase())"),'cook prep control only appears preopen/setup');
+assert(!html.includes('data-owner-task="prep"'),'live owner dock has no PREP action');
+assert(html.includes('id="briefOwnerPrep"')&&html.includes('id="briefCookPrep"'),'preopen retains explicit prep controls');
+console.log('prep-preopen-authority-smoke PASS');
