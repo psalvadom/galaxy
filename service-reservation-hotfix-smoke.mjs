@@ -14,5 +14,5 @@ assert(app.includes("storeTableAssetBtn.textContent=canRemove?'ALMACENAR'"),'ass
 assert(app.includes('SIN ALMACENADAS')&&app.includes('MESA ALMACENADA'),'asset state copy updated');
 assert(html.includes('id="storeTableAssetBtn">ALMACENAR</button>'),'html fallback copy updated');
 assert(lobby.includes('almacenadas'),'lobby inventory copy updated');
-assert(html.includes('app.js?v=167')&&app.includes('story-zero-lobby.js?v=8'),'cache guards bumped');
+assert(html.includes('app.js?v=168')&&app.includes('story-zero-lobby.js?v=8'),'cache guards bumped');
 console.log('service-reservation-hotfix-smoke PASS');

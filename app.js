@@ -626,7 +626,7 @@ function furnitureEntryRuntime(entry){
  return {...entry,installed:0,stored:0,owned:0,limit:0,price:Math.max(0,Number(entry.price)||0),referenceSale:0};
 }
 function renderFurniturePanel(){
- if(!furnitureOwnedGridEl||!furnitureShopGridEl)return;const entries=furnitureCatalog().map(furnitureEntryRuntime),ownedEntries=entries.filter(x=>x.owned>0),story=storyZeroStory?.(),cashNow=storyState?cashBalance(storyState):0,rate=storyTableLifecyclePolicy().baseResaleRate;
+ if(!furnitureOwnedGridEl||!furnitureShopGridEl)return;const inv=furnitureInventorySummary(),entries=furnitureCatalog().map(furnitureEntryRuntime),ownedEntries=entries.filter(x=>x.owned>0),story=storyZeroStory?.(),cashNow=storyState?cashBalance(storyState):0,rate=storyTableLifecyclePolicy().baseResaleRate;
  furnitureOwnedGridEl.innerHTML=ownedEntries.length?ownedEntries.map(entry=>{
   const isTable=entry.kind==='table',isChair=entry.definitionId==='dining.chair.basic';
   const counts=isChair?`${entry.assigned} en mesas · ${entry.stored} almacenadas`:`${entry.installed} instaladas · ${entry.stored} almacenadas${entry.limit?` · máx ${entry.limit}`:''}`;
