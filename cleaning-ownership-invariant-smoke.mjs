@@ -38,5 +38,5 @@ const activeIndex=ctx.waiterJob.tableIndex;
 assert.equal(ctx.api.reconcileCleaningOwnership(),0,'active cleaning owner is preserved');
 assert.equal(records[activeIndex].state,'cleaning');
 assert(app.includes('updateTables(dt);reconcileCleaningOwnership();if(!manualMoves.has(\'waiter\'))updateWaiter(dt)'), 'ownership invariant runs before staff dispatch');
-assert(html.includes('app.js?v=181'),'cache guard v180');
+assert(html.includes('app.js?v=182'),'cache guard v180');
 console.log('cleaning-ownership-invariant-smoke PASS');

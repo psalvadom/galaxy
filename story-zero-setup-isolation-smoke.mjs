@@ -7,5 +7,5 @@ assert(app.includes('resetCustomersForDay();resetTablesForDay();hideOrderPanel()
 assert(app.includes('hydrateRuntimeFromStory(storyState);clearStoryZeroSetupOperationalState();setRoomCameraPreset'));
 assert(app.includes('runtimeParties.length=0;runtimePartyMap.clear()'));
 assert(app.includes('window.__rpmxStoryZeroSetupDebug'));
-assert(html.includes('app.js?v=181'));
+assert(html.includes('app.js?v=182'));
 console.log('story-zero-setup-isolation-smoke PASS',JSON.stringify({customersCleared:true,tablesCleared:true,partiesCleared:true,jobsCleared:true,app:156}));
