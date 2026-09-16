@@ -45,8 +45,9 @@ try{
   for(const angle of ['front','threeQuarter','side','back']){await page.select('#angleSelect',angle);await pause(200);await shot('dishwasher-'+angle)}
   await page.click('#gameViewBtn');await pause(400);
   const game=await page.evaluate(()=>window.__rpmxCharacterLabDebug());assert.equal(game.view,'game');assert.equal(game.camera.fov,47);result.gameFov=47;await shot('game');
-  await page.click('#castViewBtn');await pause(600);
-  const cast=await page.evaluate(()=>window.__rpmxCharacterLabDebug());assert.equal(cast.cast.length,4);result.castCount=4;await shot('cast');
+  await page.select('#animationSelect','walk');await page.click('#studioViewBtn');await page.select('#angleSelect','front');await page.click('#castViewBtn');await pause(600);
+  let cast=await page.evaluate(()=>window.__rpmxCharacterLabDebug());assert.equal(cast.cast.length,4);assert.deepEqual(cast.cast.map(x=>x.phaseOffset),[0,.19,.37,.56]);assert.equal(new Set(cast.cast.map(x=>x.fingerprint)).size,1);result.castCount=4;result.castPhaseOffsets=cast.cast.map(x=>x.phaseOffset);result.castSharedDNA=true;await shot('cast');
+  await page.select('#angleSelect','back');await pause(200);cast=await page.evaluate(()=>window.__rpmxCharacterLabDebug());assert.equal(cast.view,'cast');assert.equal(cast.angle,'back');assert.ok(Math.abs(cast.camera.castYaw-Math.PI)<.002);result.castBackAngle=true;await shot('cast-back');
   // RPM activation must remain gated; clicks must not change persisted runtime state.
   const runtimeState=()=>({feature:localStorage.getItem('rpmx.character.humanoid.v1'),provider:localStorage.getItem('rpmx.character.activeProvider.v1'),targets:localStorage.getItem('rpmx.character.targets.v1')});
   const before=await page.evaluate(runtimeState);await page.click('#activeBtn');await page.click('#activeDuoBtn');assert.deepEqual(await page.evaluate(runtimeState),before);result.runtimeBlocked=true;

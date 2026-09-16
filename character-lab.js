@@ -3,7 +3,7 @@ import {CHARACTER_FEATURE_KEY,CHARACTER_TARGET_KEY,CHARACTER_TRAITS,customizeCha
 import {applyHumanoidDNA as applyKenneyDNA,applyHumanoidPresentation as applyKenneyPresentation,createHumanoidInstance as createKenneyInstance,createRPMBaseInstance,createRPMCandidateInstance} from './character-asset-pipeline.js?v=21';
 import {applyQuaterniusCookDNA,applyQuaterniusCookPresentation,createQuaterniusCookCapableInstance} from './character-outfit-quaternius.js';
 import {presentationForPresetId} from './character-presentation-presets.js?v=7';
-import {CHARACTER_CAST} from './character-cast.js?v=2';
+import {CHARACTER_CAST,CHARACTER_CAST_BASE_OVERRIDES,CHARACTER_CAST_BASE_SEED} from './character-cast.js?v=3';
 import {loadCharacterLabState,randomizeCharacterDNA,saveActiveCharacterDNA,saveActiveCharacterVisualProvider,saveCharacterLabState} from './character-system.js?v=2';
 import {clearCharacterTargets,saveCharacterTargets} from './character-targeting.js?v=1';
 
@@ -45,6 +45,7 @@ const requestedPresentation=new URLSearchParams(location.search).get('presentati
 let presentationId=PRESENTATION_IDS.has(requestedPresentation)?requestedPresentation:'cook-v4';
 let dna=generateCharacterDNA('42'),locks=new Set(),instance=null,castInstances=[],view='studio',mountToken=0;
 const STUDIO_ANGLES=Object.freeze({front:0,threeQuarter:.72,side:Math.PI/2,back:Math.PI});
+const CAST_PHASE_OFFSETS=Object.freeze([0,.19,.37,.56]);
 let studioYaw=STUDIO_ANGLES.threeQuarter,lastFrame=performance.now(),dragging=false,lastX=0;
 
 function setStatus(message,kind='ok'){
@@ -71,13 +72,13 @@ function applyView(){
   $('gameViewBtn').classList.toggle('active',view==='game');
   $('castViewBtn')?.classList.toggle('active',view==='cast');
   characterPivot.visible=view!=='cast';castPivot.visible=view==='cast';$('castLegend').hidden=view!=='cast';const showReference=view==='game'||(view==='studio'&&!isRPMAsset(assetId));table.visible=showReference;legA.visible=showReference;legB.visible=showReference;
-  $('viewBadge').textContent=view==='game'?'GAME VIEW · CÁMARA REAL':view==='cast'?'CAST VIEW · 4 EMPLEADOS':'STUDIO VIEW';
+  $('viewBadge').textContent=view==='game'?'GAME VIEW · CÁMARA REAL':view==='cast'?'CAST VIEW · MISMA FIGURA · 4 UNIFORMES':'STUDIO VIEW';
   if(view==='game'){
     const theta=-1.05,phi=.92,radius=7.15,target=new THREE.Vector3(0,.50,.14);
     camera.fov=47;camera.position.set(target.x+radius*Math.sin(phi)*Math.cos(theta),target.y+radius*Math.cos(phi),target.z+radius*Math.sin(phi)*Math.sin(theta));camera.lookAt(target);
     characterPivot.rotation.y=0;
   }else if(view==='cast'){
-    camera.fov=36;camera.position.set(0,1.05,3.25);camera.lookAt(0,.43,0);castPivot.rotation.y=0;
+    camera.fov=36;camera.position.set(0,.92,2.75);camera.lookAt(0,.46,0);castPivot.rotation.y=studioYaw;
   }else{
     camera.fov=36;
     if(assetId==='quaternius'){camera.position.set(2.8,1.35,3.35);camera.lookAt(0,.92,0)}
@@ -134,15 +135,17 @@ function disposeCast(){
 async function mountCast(){
   const token=++mountToken;disposeCast();$('loadingState').hidden=false;$('loadingState').textContent='CARGANDO ELENCO…';
   const activity=$('animationSelect').value||'idle',provider=currentProvider(),spacing=isRPMAsset(assetId)?.46:.58;
+  const sharedCastDNA=customizeCharacterDNA(generateCharacterDNA(CHARACTER_CAST_BASE_SEED),CHARACTER_CAST_BASE_OVERRIDES);
   for(let i=0;i<CHARACTER_CAST.length;i++){
-    const member=CHARACTER_CAST[i],castDNA=generateCharacterDNA(member.seed),emotionState=emotionSelection(member),presentation=presentationForPresetId(member.presentationId,activity,emotionState.emotion,emotionState.level);
+    const member=CHARACTER_CAST[i],castDNA=sharedCastDNA,emotionState=emotionSelection(member),presentation=presentationForPresetId(member.presentationId,activity,emotionState.emotion,emotionState.level);
     const castInstance=await provider.create({dna:castDNA,presentation});
     if(token!==mountToken){castInstance.mixer?.stopAllAction?.();castInstance.root?.removeFromParent?.();return}
-    castInstance.root.position.set((i-(CHARACTER_CAST.length-1)/2)*spacing,0,0);castInstance.play(activity);castPivot.add(castInstance.root);
-    castInstances.push({member,dna:castDNA,instance:castInstance});
-    const tag=document.createElement('span');tag.textContent=member.label;const small=document.createElement('small');small.textContent=member.seed.replace('rpmx:','').replace(':v1','');tag.append(small);$('castLegend').append(tag);
+    castInstance.root.position.set((i-(CHARACTER_CAST.length-1)/2)*spacing,0,0);castInstance.play(activity);
+    const phaseOffset=activity==='idle'?0:CAST_PHASE_OFFSETS[i]||0;if(phaseOffset)castInstance.tick(phaseOffset);castPivot.add(castInstance.root);
+    castInstances.push({member,dna:castDNA,instance:castInstance,phaseOffset});
+    const tag=document.createElement('span');tag.textContent=member.label;const small=document.createElement('small');small.textContent=`uniforme · ${member.presentationId}`;tag.append(small);$('castLegend').append(tag);
   }
-  $('loadingState').hidden=true;applyView();setStatus(`${provider.label} · Character Cast · 4 identidades deterministas`);
+  $('loadingState').hidden=true;applyView();setStatus(`${provider.label} · Character Cast · misma figura base · 4 uniformes`);
 }
 async function mountCharacter(){
   const token=++mountToken,provider=currentProvider(),activity=$('animationSelect').value||'idle';
@@ -194,7 +197,7 @@ const leaveCast=next=>{if($('emotionSelect')?.value==='MIXTO')$('emotionSelect')
 $('studioViewBtn').addEventListener('click',()=>leaveCast('studio'));
 $('gameViewBtn').addEventListener('click',()=>leaveCast('game'));
 $('castViewBtn')?.addEventListener('click',async()=>{view='cast';if(assetId==='quaternius'){assetId='kenney';$('assetSelect').value='kenney'}if($('emotionSelect'))$('emotionSelect').value='MIXTO';updateAssetMeta();try{await mountCast()}catch(error){console.error(error);setStatus(error.message,'error')}});
-$('angleSelect')?.addEventListener('change',event=>{studioYaw=STUDIO_ANGLES[event.target.value]??STUDIO_ANGLES.threeQuarter;if(view!=='studio')view='studio';applyView();setStatus(`Vista ${event.target.options[event.target.selectedIndex]?.textContent||event.target.value}`)});
+$('angleSelect')?.addEventListener('change',event=>{studioYaw=STUDIO_ANGLES[event.target.value]??STUDIO_ANGLES.threeQuarter;if(view!=='cast')view='studio';applyView();setStatus(`Vista ${event.target.options[event.target.selectedIndex]?.textContent||event.target.value}`)});
 $('assetSelect').addEventListener('change',async event=>{
   assetId=event.target.value;if(view==='cast')view='studio';history.replaceState(null,'',`${location.pathname}?asset=${encodeURIComponent(assetId)}&presentation=${encodeURIComponent(presentationId)}`);
   try{await mountCharacter()}catch(error){console.error(error);$('loadingState').textContent='NO SE PUDO CARGAR EL HUMANOIDE';setStatus(error.message,'error')}
@@ -243,8 +246,9 @@ window.__rpmxCharacterLabDebug=()=>({
   version:2,assetId,presentationId,view,angle:$('angleSelect')?.value||null,
   activity:$('animationSelect')?.value||'idle',propActivity:$('propActivitySelect')?.value||'auto',emotion:$('emotionSelect')?.value||null,dna:JSON.parse(JSON.stringify(dna)),
   visual:{presetId:instance?.root?.userData?.characterPresentationPresetId??null,outfitId:instance?.root?.userData?.characterOutfitId??null,propId:instance?.root?.userData?.characterPresentationProp??null,carryPose:instance?.root?.userData?.characterPresentationCarryPose??null,faceExpression:instance?.root?.userData?.characterFaceExpression??null,emotionLevel:instance?.root?.userData?.characterEmotionLevel??null,emotionIntensity:instance?.root?.userData?.characterEmotionIntensity??null,emotionPose:instance?.root?.userData?.characterEmotionPose??null,animation:instance?.animation??null},
-  cast:castInstances.map(entry=>({characterId:entry.member.characterId,roleId:entry.member.roleId,seed:entry.member.seed,presetId:entry.instance?.root?.userData?.characterPresentationPresetId??null,fingerprint:entry.instance?.root?.userData?.characterDNAFingerprint??null,faceVariant:entry.instance?.root?.userData?.characterFaceVariant??null,emotion:entry.instance?.root?.userData?.characterFaceExpression??null,emotionLevel:entry.instance?.root?.userData?.characterEmotionLevel??null,emotionPose:entry.instance?.root?.userData?.characterEmotionPose??null})),
-  camera:{fov:+camera.fov.toFixed(2),position:camera.position.toArray().map(v=>+v.toFixed(3))}
+  castBaseSeed:CHARACTER_CAST_BASE_SEED,
+  cast:castInstances.map(entry=>({characterId:entry.member.characterId,roleId:entry.member.roleId,seed:entry.member.seed,phaseOffset:entry.phaseOffset??0,presetId:entry.instance?.root?.userData?.characterPresentationPresetId??null,fingerprint:entry.instance?.root?.userData?.characterDNAFingerprint??null,faceVariant:entry.instance?.root?.userData?.characterFaceVariant??null,emotion:entry.instance?.root?.userData?.characterFaceExpression??null,emotionLevel:entry.instance?.root?.userData?.characterEmotionLevel??null,emotionPose:entry.instance?.root?.userData?.characterEmotionPose??null})),
+  camera:{fov:+camera.fov.toFixed(2),position:camera.position.toArray().map(v=>+v.toFixed(3)),castYaw:+castPivot.rotation.y.toFixed(3)}
 });
 
 buildControls();updateAssetMeta();

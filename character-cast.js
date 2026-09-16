@@ -1,4 +1,6 @@
-export const CHARACTER_CAST_VERSION=1;
+export const CHARACTER_CAST_VERSION=2;
+export const CHARACTER_CAST_BASE_SEED='character:cast-base:v1';
+export const CHARACTER_CAST_BASE_OVERRIDES=Object.freeze({height:1,shoulders:1,torso:1,legs:1,head:1,skin:'#d9a27e',hairStyle:'none',hairColor:'#3a281d'});
 
 export const CHARACTER_CAST=Object.freeze([
   Object.freeze({
