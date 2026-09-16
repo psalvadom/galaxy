@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+const gate=fs.readFileSync(new URL('./tools/release_authority_gate.mjs',import.meta.url),'utf8');
+const deployment=fs.readFileSync(new URL('./DEPLOYMENT.md',import.meta.url),'utf8');
+assert(gate.includes("'character/galaxy-modular-look-v1-prod'"));
+assert(gate.includes("git(['rev-parse','main']"));
+assert(gate.includes("assert.equal(main,prod"));
+assert(gate.includes("assert.equal(docrootSha,sourceSha"));
+assert(gate.includes("assert.equal(publicSha,hashes[file].source"));
+assert(gate.includes("'staff-route-dispatch-engine.js'"));
+assert(gate.includes("'service-surface-engine.js'"));
+assert(deployment.includes('## P0.36.8 — Release Authority'));
+assert(deployment.includes('`main` is the canonical release authority'));
+console.log('release-authority-smoke PASS');

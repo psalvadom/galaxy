@@ -586,3 +586,11 @@ Checkpoint: `backups/20260908-192732-p0242-restaurant-identity`
 - V1 deliberately limits walkouts to pre-order service pressure. Cooking, eating, billing and payment are unchanged.
 - If a walkout completes, only the departing cover is lost; remaining table members continue service and future workload derives from active members.
 - `guest-exit-intervention-smoke.mjs` protects deterministic profile, pressure trigger, phase scope, recoverable pulse, returning, committed and paid-exit contracts.
+
+## P0.36.8 — Release Authority (2026-09-16)
+- `main` is the canonical release authority for RPMX. The legacy production alias `character/galaxy-modular-look-v1-prod` must point to the same commit at release time.
+- `tools/release_authority_gate.mjs` fails if `main` and the production alias diverge, either worktree is dirty, or the deployed runtime differs from source.
+- The gate compares `app.js`, route dispatch, wall bar, seat facing, service surface, `index.html`, `styles.css`, `.htaccess`, and Story Zero config against the Apache docroot.
+- With `RPM_PUBLIC_URL` set, the same gate also verifies HTTP 200 and byte-identical public assets for every web-readable authority file.
+- The pre-authority `main` baseline is preserved as tag `release-authority/pre-main-p0368-20260916`.
+- This repository currently has no Git remote configured. P0.36.8 intentionally does not invent or infer an upstream; remote authority remains a separate infrastructure task.
