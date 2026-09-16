@@ -57,4 +57,3 @@ export async function runCharacterHandPropsSmoke(origin,rpmVariant='rpm'){
   }
   stats.bodyAndApronVertexProbesPassed=true;stats.propReleasePassed=true;stats.ok=true;return stats;
 }
-
