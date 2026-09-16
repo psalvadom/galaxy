@@ -1,7 +1,7 @@
 import bpy, json, sys
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
-ASSET=ROOT/'character-assets/rpm/rpm-base-v3-1.glb'
+ASSET=ROOT/'character-assets/rpm/rpm-base-v3-2.glb'
 BLUEPRINT=ROOT/'character-assets/rpm/rpm-canonical-blueprint-v3.json'
 bp=json.loads(BLUEPRINT.read_text())
 contract=bp['motion_contract']['arm_chain']

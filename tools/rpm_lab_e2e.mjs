@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 const {default:puppeteer}=await import(process.env.PUPPETEER_MODULE||'puppeteer-core');
-const origin=process.env.RPM_ORIGIN||'http://127.0.0.1:57955';
+const origin=(process.env.RPM_ORIGIN||'http://127.0.0.1:57956').replace(/\/+$/,'');
 const output=process.env.RPM_QA_DIR||'/tmp/rpm-pose-qa';
 await fs.mkdir(output,{recursive:true});
 const browser=await puppeteer.launch({headless:true,executablePath:process.env.CHROME_BIN,
@@ -16,7 +16,7 @@ try{
   page.on('response',response=>{if(response.status()>=400)result.httpErrors.push({url:response.url(),status:response.status()})});
   await page.goto(`${origin}/character-lab.html?asset=rpm&t=${Date.now()}`,{waitUntil:'domcontentloaded'});
   await page.waitForFunction(()=>document.getElementById('loadingState')?.hidden===true&&window.__rpmxCharacterLabDebug?.().assetId==='rpm',{timeout:40000});
-  assert.equal(await page.$eval('#assetName',e=>e.textContent),'RPM BASE v3.1');
+  assert.equal(await page.$eval('#assetName',e=>e.textContent),'RPM BASE v3.2');
   const animations=await page.$$eval('#animationSelect option',options=>options.map(o=>o.value));
   await page.select('#emotionSelect','FELIZ');
   const shot=async name=>(await page.$('#characterCanvas')).screenshot({path:path.join(output,name+'.png')});
@@ -29,6 +29,16 @@ try{
       result.roles.push({role,animation});await shot(role+'-'+animation);
     }
   }
+  await page.select('#presentationSelect','waiter-v1');
+  await page.waitForFunction(()=>!document.getElementById('propActivitySelect').disabled&&window.__rpmxCharacterLabDebug().visual.presetId==='waiter-v1');
+  result.carry=[];
+  for(const load of ['tray','serve'])for(const animation of animations){
+    await page.select('#propActivitySelect',load);await page.select('#animationSelect',animation);await pause(250);
+    const debug=await page.evaluate(()=>window.__rpmxCharacterLabDebug());
+    assert.equal(debug.visual.propId,load==='tray'?'tray':'plate');assert.equal(debug.visual.animation,animation);
+    result.carry.push({load,animation});await shot('carry-'+load+'-'+animation);
+  }
+  await page.select('#propActivitySelect','auto');
   await page.select('#presentationSelect','dishwasher-v1');await page.select('#animationSelect','idle');
   for(const angle of ['front','threeQuarter','side','back']){await page.select('#angleSelect',angle);await pause(200);await shot('dishwasher-'+angle)}
   await page.click('#gameViewBtn');await pause(400);

@@ -35,3 +35,6 @@ Source commit: `006a8aa`. Public checks passed on 2026-09-16: 180 pose cases, 90
 Primitive and experimental Kenney runtime modes and body/halo/status/locator contracts pass. The main map still reproduces the previously recorded blob-worker importScripts errors; raw whole-map smoke results retain that warning. RPM game activation remains blocked.
 
 Backup, before/after hashes and complete JSON/PNG evidence: `/home/seisxfbz/apps/rpmx-game-backups/20260916-010153-character-pose-stability`.
+
+## v3.2 hand articulation
+RPM v3.2 extends the seven preserved carrier joints with a forearm and hand per side. The working-hand pose is composed before the fixed shoulder solve; prop contact and level transforms are solved afterward from the final deformed hand. The previous stability guarantees remain in force. See `RPM-V32-HAND-PROPS.md` for the contact and clearance gates.

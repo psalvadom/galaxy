@@ -1,8 +1,8 @@
 import * as THREE from './vendor/three.module.js';
 import {CHARACTER_FEATURE_KEY,CHARACTER_TARGET_KEY,CHARACTER_TRAITS,customizeCharacterDNA,generateCharacterDNA} from './character-contracts.js';
-import {applyHumanoidDNA as applyKenneyDNA,applyHumanoidPresentation as applyKenneyPresentation,createHumanoidInstance as createKenneyInstance,createRPMBaseInstance} from './character-asset-pipeline.js?v=19';
+import {applyHumanoidDNA as applyKenneyDNA,applyHumanoidPresentation as applyKenneyPresentation,createHumanoidInstance as createKenneyInstance,createRPMBaseInstance} from './character-asset-pipeline.js?v=20';
 import {applyQuaterniusCookDNA,applyQuaterniusCookPresentation,createQuaterniusCookCapableInstance} from './character-outfit-quaternius.js';
-import {presentationForPresetId} from './character-presentation-presets.js?v=6';
+import {presentationForPresetId} from './character-presentation-presets.js?v=7';
 import {CHARACTER_CAST} from './character-cast.js?v=2';
 import {loadCharacterLabState,randomizeCharacterDNA,saveActiveCharacterDNA,saveActiveCharacterVisualProvider,saveCharacterLabState} from './character-system.js?v=2';
 import {clearCharacterTargets,saveCharacterTargets} from './character-targeting.js?v=1';
@@ -34,7 +34,7 @@ const legB=legA.clone();legA.position.set(-1.85,.38,.6);legB.position.set(-.85,.
 const assetProviders=Object.freeze({
   quaternius:{label:'QUATERNIUS MODULAR',badge:'QUATERNIUS · CC0',create:createQuaterniusCookCapableInstance,apply:applyQuaterniusCookDNA,present:applyQuaterniusCookPresentation,runtimeReady:true},
   kenney:{label:'KENNEY MINI',badge:'KENNEY · CC0',create:createKenneyInstance,apply:applyKenneyDNA,present:applyKenneyPresentation,runtimeReady:true},
-  rpm:{label:'RPM BASE v3.1',badge:'RPM · ORIGINAL',create:createRPMBaseInstance,apply:applyKenneyDNA,present:applyKenneyPresentation,runtimeReady:false}
+  rpm:{label:'RPM BASE v3.2',badge:'RPM · ORIGINAL',create:createRPMBaseInstance,apply:applyKenneyDNA,present:applyKenneyPresentation,runtimeReady:false}
 });
 const requestedAsset=new URLSearchParams(location.search).get('asset');
 let assetId=assetProviders[requestedAsset]?requestedAsset:'kenney';
@@ -62,7 +62,7 @@ function updateAssetMeta(){
   $('assetSelect').value=assetId;$('presentationSelect').value=presentationId;$('assetName').textContent=provider.label;$('assetBadge').textContent=provider.badge;
   for(const option of $('presentationSelect').options)option.disabled=assetId==='quaternius'&&!['base','cook-v4'].includes(option.value);
   const cookRuntimeReady=provider.runtimeReady&&assetId==='kenney'&&presentationId==='cook-v4';$('activeBtn').disabled=!cookRuntimeReady;$('activeBtn').title=cookRuntimeReady?'Activar este DNA en el cocinero experimental':'Este preset permanece sólo en Character Lab';
-  if($('propActivitySelect'))$('propActivitySelect').disabled=assetId!=='kenney'||presentationId!=='waiter-v1'||view==='cast';
+  if($('propActivitySelect'))$('propActivitySelect').disabled=!['kenney','rpm'].includes(assetId)||presentationId!=='waiter-v1'||view==='cast';
 }
 function applyView(){
   $('studioViewBtn').classList.toggle('active',view==='studio');

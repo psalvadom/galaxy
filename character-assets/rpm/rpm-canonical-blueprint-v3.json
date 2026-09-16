@@ -109,7 +109,11 @@
       "torso",
       "arm-left",
       "arm-right",
-      "head"
+      "head",
+      "forearm-left",
+      "hand-left",
+      "forearm-right",
+      "hand-right"
     ],
     "rest_pose": "preserved-from-carrier",
     "carrier_rest_model": {
@@ -122,6 +126,18 @@
       "arm_head_z": 0.28775,
       "head_head_z": 0.34325,
       "head_tail_z": 0.493396
+    },
+    "articulation": {
+      "elbow": {
+        "x": 0.585,
+        "z": 1.15
+      },
+      "wrist": {
+        "x": 0.6,
+        "z": 0.85
+      },
+      "skin_blend_top_z": 1.28,
+      "skin_blend_bottom_z": 1.02
     }
   },
   "anchors": {
@@ -495,16 +511,40 @@
         "depth": 0.29
       },
       {
+        "z": 1.28,
+        "center_x": 0.574,
+        "width": 0.249,
+        "depth": 0.296
+      },
+      {
         "z": 1.2,
         "center_x": 0.58,
         "width": 0.255,
         "depth": 0.3
       },
       {
+        "z": 1.15,
+        "center_x": 0.5825,
+        "width": 0.25875,
+        "depth": 0.3025
+      },
+      {
+        "z": 1.08,
+        "center_x": 0.586,
+        "width": 0.264,
+        "depth": 0.306
+      },
+      {
         "z": 1.0,
         "center_x": 0.59,
         "width": 0.27,
         "depth": 0.31
+      },
+      {
+        "z": 0.9,
+        "center_x": 0.5955556,
+        "width": 0.2783333,
+        "depth": 0.3155556
       },
       {
         "z": 0.82,
@@ -690,17 +730,25 @@
     },
     "principle": "shoulder stays seated; the complete arm+hand visual chain rotates from a fixed arm root without translation or visible seams",
     "arm_chain": {
-      "carrier": "single arm bone per side (compatibility rig)",
+      "carrier": "seven carrier joints plus an authored forearm and hand joint per side",
       "root_translation_allowed": 0.0,
       "walk_rotation_scale": 0.32,
       "skin_hand_overlap_h": 0.13,
       "max_sleeve_skin_seam_scene_units": 0.008,
       "max_skin_hand_seam_scene_units": 0.008,
-      "principle": "arm skin and mitten hand read as one continuous extremity; hand remains aligned to the arm axis",
+      "principle": "fixed shoulder, continuous skinned elbow and hand, semantic grip sockets",
       "fixed_visual_pivot": true,
       "pivot_source": "arm_parts.skin_sections[0]",
       "root_translation_policy": "clip_translation_forbidden; position derived only to preserve the fixed visual pivot after all pose layers",
       "rotation_reference_clip": "idle"
+    },
+    "hand_props": {
+      "attachment": "hand surface measured in the imported bind pose",
+      "tool_contact": "handle grip inside mitten hand",
+      "service_contact": "tray underside tangent to upper hand surface",
+      "service_level": "world up, including walk, sit, emotion and DNA scale",
+      "elbow_flexion_radians": 1.22,
+      "tool_elbow_flexion_radians": 0.62
     }
   },
   "hair_modules": {
@@ -741,7 +789,7 @@
       "exponent": 2.12
     }
   },
-  "revision": "3.1-arm-chain-garment-layering",
+  "revision": "3.2-articulated-hand-grips",
   "garment_contract": {
     "layer_order": [
       "body",

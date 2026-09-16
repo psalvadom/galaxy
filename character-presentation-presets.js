@@ -31,12 +31,12 @@ const WAITER_V1=freezePreset({
   attachments:Object.freeze(['serviceCollar','serviceButtons','waistApron','nameTag']),
   activityProps:Object.freeze({interact:'tray',serve:'plate',tray:'tray'}),
   propCarryPoses:Object.freeze({
-    plate:Object.freeze({rightArmZ:-0.34,stabilize:true}),
-    tray:Object.freeze({rightArmZ:-0.38,stabilize:true})
+    plate:Object.freeze({contact:'palm-support',stabilize:true}),
+    tray:Object.freeze({contact:'palm-support',stabilize:true})
   }),
   propGeometry:Object.freeze({
-    plate:Object.freeze({radius:.064,anchor:Object.freeze([-.285,.035,.018])}),
-    tray:Object.freeze({radius:.096,anchor:Object.freeze([-.285,.052,.020]),cupRadius:.021})
+    plate:Object.freeze({radius:.064}),
+    tray:Object.freeze({radius:.096,cupRadius:.021})
   })
 });
 const BUSSER_V1=freezePreset({

@@ -1,7 +1,7 @@
 // Self-contained browser test; the runner can execute it against local or public assets.
 export async function runCharacterAnimationSmoke(origin){
   const url=name=>new URL(name,origin).href;
-  const [P,C,R,T]=await Promise.all([import(url('character-asset-pipeline.js?v=19')),import(url('character-contracts.js')),import(url('character-presentation-presets.js?v=6')),import(url('vendor/three.module.js'))]);
+  const [P,C,R,T]=await Promise.all([import(url('character-asset-pipeline.js?v=20')),import(url('character-contracts.js')),import(url('character-presentation-presets.js?v=6')),import(url('vendor/three.module.js'))]);
   const require=(ok,detail)=>{if(!ok)throw new Error(JSON.stringify(detail))};
   const snapshot=root=>{const values=[];root.traverse(n=>{if(n.isBone)values.push(...n.position.toArray(),...n.quaternion.toArray(),...n.scale.toArray())});require(values.every(Number.isFinite),'nonfinite bone pose');return values};
   const difference=(a,b)=>Math.max(...a.map((x,i)=>Math.abs(x-b[i])));
@@ -29,7 +29,7 @@ export async function runCharacterAnimationSmoke(origin){
         const x=attrs.position.getX(v),y=attrs.position.getY(v);if(sign*x<=.10)continue;
         const bone=mesh.skeleton.bones[attrs.skinIndex.getX(v)]?.name,ref={mesh,v};
         if(bone==='torso'&&y>.30)sleeve.push(ref);
-        if(bone==='arm-'+side){if(y>.32)upper.push(ref);if(mesh.material.name==='rpm_skin')skin.push(ref);if(mesh.material.name==='rpm_hand')hand.push(ref)}
+        if(['arm-','forearm-','hand-'].some(prefix=>bone===prefix+side)){if(y>.32)upper.push(ref);if(mesh.material.name==='rpm_skin')skin.push(ref);if(mesh.material.name==='rpm_hand')hand.push(ref)}
       }}
       require(sleeve.length&&upper.length&&skin.length&&hand.length,'missing arm seam samples');groups[side]={sleeve,upper,skin,hand};
     }

@@ -28,23 +28,23 @@
       "archive_sha256": "a95a02b556735246570549d0c4a1fcd13ea46ede18187c63d463575a56fd6e1d"
     },
     {
-      "id": "rpm-base-v3-1",
-      "name": "RPM Canonical Body v3.1",
+      "id": "rpm-base-v3-2",
+      "name": "RPM Canonical Body v3.2",
       "author": "RPM project",
       "source": "Blueprint-driven procedural geometry generated in-repo with Blender headless",
       "license": "Project-original geometry; animation carrier/rig derived from Kenney Mini Characters under CC0-1.0",
       "commercial_use": true,
       "model": {
-        "path": "rpm/rpm-base-v3-1.glb",
-        "sha256": "8d2e16beb7450e2ae2dde0221434ed89c57d6176ac9b897bb50c4eadac9db4d6"
+        "path": "rpm/rpm-base-v3-2.glb",
+        "sha256": "dc25f6f6a1bf25447c8e49608a77ab8529f0a4ad94f68d82620bf13480b0c40c"
       },
-      "build_script": "../tools/build_rpm_base_v31.py",
-      "rig": "7 semantic joints; Kenney CC0 rest matrices preserved as animation carrier; v3.1 clamps arm-root translation and dampens walk swing for the continuous visual arm chain",
+      "build_script": "../tools/build_rpm_base_v32.py",
+      "rig": "11 joints; seven unchanged carrier joints plus authored forearm and hand per side; semantic grip and support contacts",
       "animations": 32,
-      "notes": "v3.1 keeps the pixel-derived master reference, uses one unified skin surface for the face, enforces a continuous shoulder/arm/hand chain, and renders aprons as real outer garment shells with clearance to prevent shirt bleed-through/intersections.",
+      "notes": "v3.2 preserves the approved silhouette and adds skinned elbow articulation, hand grips, and level tray/plate support for every supported animation.",
       "blueprint": {
         "path": "rpm/rpm-canonical-blueprint-v3.json",
-        "sha256": "2a10cbc8c9ee2ceb938e38ffc1d091aa3477c1dfe01328752f93e5a9add0f4a5",
+        "sha256": "36edc8fcdfdf8151e578bceb12d37a874e6fe9404276c81fad867f32dc5a40c5",
         "schema": "rpm.character.blueprint.v3",
         "version": 3
       },

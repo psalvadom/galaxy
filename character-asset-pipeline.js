@@ -1,15 +1,16 @@
 import * as THREE from './vendor/three.module.js';
+import {captureCharacterHandRig,applyCharacterHandPose,updateCharacterHandProp,buildCharacterHandProp} from './character-hand-props.js?v=1';
 import {GLTFLoader} from './character-assets/vendor/loaders/GLTFLoader.js';
 import {clone as cloneSkeleton} from './character-assets/vendor/utils/SkeletonUtils.js';
 import {characterDNAFingerprint,validateCharacterDNA} from './character-contracts.js';
 import {CHARACTER_VISUAL_ADAPTER_VERSION,validateCharacterVisualMount} from './character-visual-adapter.js?v=2';
-import {resolveCharacterPresentationPreset} from './character-presentation-presets.js?v=5';
+import {resolveCharacterPresentationPreset} from './character-presentation-presets.js?v=7';
 import {characterEmotionPose,normalizeCharacterEmotion} from './character-emotion.js?v=1';
 
 export const HUMANOID_ASSET_ID='kenney-mini-character-male-a-v1';
 export const HUMANOID_MODEL_URL=new URL('./character-assets/third-party/kenney-mini/character-male-a.glb',import.meta.url).href;
-export const RPM_BASE_ASSET_ID='rpm-base-v3-1';
-export const RPM_BASE_MODEL_URL=new URL('./character-assets/rpm/rpm-base-v3-1.glb',import.meta.url).href;
+export const RPM_BASE_ASSET_ID='rpm-base-v3-2';
+export const RPM_BASE_MODEL_URL=new URL('./character-assets/rpm/rpm-base-v3-2.glb',import.meta.url).href;
 export const RPM_BLUEPRINT_URL=new URL('./character-assets/rpm/rpm-canonical-blueprint-v3.json',import.meta.url).href;
 export const HUMANOID_BASE_SCALE=1.05;
 export const HUMANOID_SUPPORTED_TRAITS=Object.freeze(['height','shoulders','torso','legs','head','skin','hairStyle','hairColor']);
@@ -184,14 +185,13 @@ function ensurePresentationOverlay(root){
     armRightGroup:bind('arm-right','character-presentation-arm-right'),
     legLeftGroup:bind('leg-left','character-presentation-leg-left'),
     legRightGroup:bind('leg-right','character-presentation-leg-right'),
-    propRightGroup:bind('arm-right','character-presentation-prop-right')
+    propRightGroup:bind(boneByName(root,'hand-right')?'hand-right':'arm-right','character-presentation-prop-right')
   };
   if(String(root.userData.characterAssetId||'').startsWith('rpm-base')){
     refs.headGroup.scale.setScalar(.94);
     refs.torsoGroup.scale.setScalar(.92);
     refs.armLeftGroup.scale.setScalar(.90);refs.armRightGroup.scale.setScalar(.90);
     refs.legLeftGroup.scale.setScalar(.90);refs.legRightGroup.scale.setScalar(.90);
-    refs.propRightGroup.scale.setScalar(.92);
   }
   root.userData.characterPresentationOverlay=refs;return refs;
 }
@@ -424,32 +424,11 @@ function buildRoleAttachments(root,refs,preset){
   if(hasAttachment(preset,'gloves'))for(const armGroup of [refs.armLeftGroup,refs.armRightGroup])addSphere(armGroup,.058,[0,-.165,0],presentationMaterial(p.glove??0xe6c447,.86),1.0,.88,1.0);
 }
 function buildActivityProp(root,refs,preset,activity){
-  const compact=isRPMBase(root);
-  disposeOwnedGroup(refs.propRightGroup);
-  refs.propRightGroup.userData.presentationPropAnchor=null;
+  const group=refs.propRightGroup;
+  disposeOwnedGroup(group);group.matrixAutoUpdate=true;group.position.set(0,0,0);group.quaternion.identity();group.scale.setScalar(1);
   const prop=preset?.activityProps?.[activity]||null;
-  refs.propRightGroup.userData.presentationProp=prop;
-  if(!prop)return;
-  const handle=presentationMaterial(preset.palette?.propHandle??0x5d4032,.82),metal=presentationMaterial(preset.palette?.prop??0xb8c8c2,.62),geometry=preset?.propGeometry?.[prop]||{};
-  if(prop==='spatula'){
-    const hp=compact?[-.205,0,-.008]:[-.345,0,-.012],bp=compact?[-.285,0,-.008]:[-.445,0,-.012];
-    addBox(refs.propRightGroup,compact?[.105,.012,.012]:[.145,.014,.014],hp,handle,[0,0,.03]);
-    const blade=addBox(refs.propRightGroup,compact?[.052,.060,.009]:[.070,.082,.010],bp,metal);blade.rotation.x=.08;
-  }else if(prop==='tray'||prop==='plate'){
-    const anchor=new THREE.Group();anchor.name='character-presentation-service-prop-anchor';
-    const pos=compact?(prop==='tray'?[-.205,.032,.018]:[-.195,.026,.016]):(Array.isArray(geometry.anchor)&&geometry.anchor.length===3?geometry.anchor:[-.345,.030,.020]);anchor.position.set(...pos);refs.propRightGroup.add(anchor);refs.propRightGroup.userData.presentationPropAnchor=anchor;
-    if(prop==='tray'){
-      const radius=compact?Math.max(.04,(Number(geometry.radius)||.115)*.82):Math.max(.04,Number(geometry.radius)||.115),cupRadius=compact?Math.max(.012,(Number(geometry.cupRadius)||.024)*.82):Math.max(.012,Number(geometry.cupRadius)||.024);
-      addCylinder(anchor,radius,radius,.012,[0,0,0],metal,18);addCylinder(anchor,cupRadius,cupRadius,.040,[0,.030,-.010],presentationMaterial(0xe7e0d4,.9),10);
-    }else{
-      const radius=compact?Math.max(.04,(Number(geometry.radius)||.078)*.84):Math.max(.04,Number(geometry.radius)||.078);addCylinder(anchor,radius,radius,.010,[0,0,0],presentationMaterial(0xeee8dc,.84),16);
-    }
-  }else if(prop==='towel'){
-    addBox(refs.propRightGroup,compact?[.045,.082,.010]:[.060,.120,.012],compact?[-.215,-.022,.008]:[-.355,-.040,.010],metal,[0,0,.12]);
-  }else if(prop==='dishBrush'){
-    addBox(refs.propRightGroup,compact?[.105,.014,.014]:[.145,.018,.018],compact?[-.210,0,-.008]:[-.350,0,-.010],handle,[0,0,.02]);
-    addBox(refs.propRightGroup,compact?[.052,.052,.022]:[.070,.070,.028],compact?[-.290,0,-.008]:[-.445,0,-.010],metal);
-  }
+  group.userData.presentationProp=prop;
+  if(prop)buildCharacterHandProp(root,group,preset,prop);
 }
 function applyCharacterPresentation(root,presentation={}){
   const refs=ensurePresentationOverlay(root),preset=resolveCharacterPresentationPreset(presentation),activity=String(presentation?.activity||'idle').toLowerCase(),propActivity=String(presentation?.propActivity||activity).toLowerCase();
@@ -476,7 +455,7 @@ function applyCharacterPresentation(root,presentation={}){
   }
   root.userData.characterEmotionPose=characterEmotionPose(emotionState.id,emotionState.level,activity);
   const prop=refs.propRightGroup.userData.presentationProp||null;root.userData.characterPresentationProp=prop;
-  root.userData.characterPresentationCarryPose=prop?(preset?.propCarryPoses?.[prop]||null):null;
+  root.userData.characterPresentationCarryPose=prop?(preset?.propCarryPoses?.[prop]||{contact:'grip',stabilize:prop==='towel'}):null;
 }
 
 const EMOTION_X_AXIS=new THREE.Vector3(1,0,0),EMOTION_Z_AXIS=new THREE.Vector3(0,0,1),EMOTION_Q=new THREE.Quaternion();
@@ -487,20 +466,6 @@ function applyEmotionBodyLanguage(root){
   if(head&&Math.abs(pose.headX)>.0001){EMOTION_Q.setFromAxisAngle(EMOTION_X_AXIS,pose.headX);head.quaternion.multiply(EMOTION_Q)}
   if(left&&Math.abs(pose.armOpen)>.0001){EMOTION_Q.setFromAxisAngle(EMOTION_Z_AXIS,-pose.armOpen);left.quaternion.multiply(EMOTION_Q)}
   if(right&&Math.abs(pose.armOpen)>.0001){EMOTION_Q.setFromAxisAngle(EMOTION_Z_AXIS,pose.armOpen);right.quaternion.multiply(EMOTION_Q)}
-}
-
-const CARRY_Q=new THREE.Quaternion(),CARRY_ARM_WORLD_Q=new THREE.Quaternion(),CARRY_TORSO_WORLD_Q=new THREE.Quaternion();
-function applyPresentationCarryPose(root){
-  const pose=root.userData.characterPresentationCarryPose;if(!pose)return;
-  const right=boneByName(root,'arm-right');if(!right)return;
-  const z=Number(pose.rightArmZ)||0;if(Math.abs(z)>.0001){CARRY_Q.setFromAxisAngle(EMOTION_Z_AXIS,z);right.quaternion.multiply(CARRY_Q)}
-  const refs=root.userData.characterPresentationOverlay,anchor=refs?.propRightGroup?.userData?.presentationPropAnchor;
-  if(pose.stabilize&&anchor){
-    const torso=boneByName(root,'torso');if(!torso)return;
-    right.updateWorldMatrix(true,false);torso.updateWorldMatrix(true,false);
-    right.getWorldQuaternion(CARRY_ARM_WORLD_Q);torso.getWorldQuaternion(CARRY_TORSO_WORLD_Q);
-    anchor.quaternion.copy(CARRY_ARM_WORLD_Q).invert().multiply(CARRY_TORSO_WORLD_Q);
-  }
 }
 
 function applyDNAProportions(root,dna){
@@ -551,6 +516,7 @@ async function createInstanceFromTemplate(template,assetId,{dna,presentation=nul
   root.name='character-humanoid-visual';root.userData.characterAssetId=assetId;
   root.userData.characterPresentation=presentation;
   if(template.rpmBlueprint)root.userData.rpmBlueprint=template.rpmBlueprint;
+  captureCharacterHandRig(root);
   // The mixer owns the raw animation pose; DNA and presentation never feed back into it.
   const poses=new Map(),copyPose=node=>({position:node.position.clone(),quaternion:node.quaternion.clone(),scale:node.scale.clone()});
   root.traverse(bone=>{if(bone.isBone)poses.set(bone,{rest:copyPose(bone),animated:copyPose(bone),dnaScale:new THREE.Vector3(1,1,1)})});
@@ -581,11 +547,12 @@ async function createInstanceFromTemplate(template,assetId,{dna,presentation=nul
   let currentAction=null,currentAlias=null;
   const composePresentation=()=>{
     for(const [bone,state] of poses)bone.scale.multiply(state.dnaScale);
-    applyRPMArmChainContract(currentAlias);applyEmotionBodyLanguage(root);applyPresentationCarryPose(root);
+    applyRPMArmChainContract(currentAlias);applyEmotionBodyLanguage(root);applyCharacterHandPose(root);
     // Keep the visual upper-arm anchor inside the torso-owned sleeve after every layer.
     // The carrier's original joint is lower than the RPM shoulder; this is a fixed pivot,
     // not free animation translation. All clips/roles share the same constraint.
     for(const [bone,pivot] of armPivots){pivotOffset.copy(pivot.local).multiply(bone.scale).applyQuaternion(bone.quaternion);bone.position.copy(pivot.parent).sub(pivotOffset)}
+    updateCharacterHandProp(root);
   };
   const play=alias=>{
     if(alias===currentAlias)return true;
