@@ -24,7 +24,7 @@ assert.equal(detachChairsForTable(state,'legacy-installed').detached,4);assert.e
 const chair=furnitureCatalog().find(x=>x.definitionId==='dining.chair.basic');assert(chair?.available&&chair.price===500);
 const app=fs.readFileSync(new URL('./app.js',import.meta.url),'utf8'),html=fs.readFileSync(new URL('./index.html',import.meta.url),'utf8'),css=fs.readFileSync(new URL('./styles.css',import.meta.url),'utf8');
 assert(html.includes('id="tableSeatStatus"')&&html.includes('id="attachSeatBtn"')&&html.includes('id="storeSeatBtn"'));
-assert(html.includes('app.js?v=172')&&html.includes('styles.css?v=82'));
+assert(html.includes('app.js?v=173')&&html.includes('styles.css?v=83'));
 assert(app.includes("capacity=Math.max(0,Math.floor(Number(table.capacity)||0))")&&app.includes("reason='SIN ASIENTOS'"));
 assert(app.includes('tableChairObstacleOffsets')&&app.includes('purchaseStoryChairInPreopen')&&app.includes('attachStoredChairToSelectedTable')&&app.includes('sellStoredStoryChairFromInventory'));
 assert(app.includes("furniture-seat-engine.js?v=4")&&app.includes("action=stool?'sell-stool':'sell-chair'")&&app.includes("action==='sell-chair'"));

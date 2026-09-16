@@ -1,0 +1,16 @@
+import fs from 'node:fs';
+const app=fs.readFileSync('./app.js','utf8');
+const css=fs.readFileSync('./styles.css','utf8');
+const geo=fs.readFileSync('./geo.js','utf8');
+const html=fs.readFileSync('./index.html','utf8');
+const must=(v,msg)=>{if(!v)throw new Error(msg)};
+must(app.includes("function activateRestaurantSceneAuthority(){document.body.classList.add('restaurant-scene-active');canvas.classList.add('scene3d-active');window.__rpmxGeo?.hide?.();planetRoot.visible=false;dioramaRoot.visible=true;return true}"),'missing restaurant authority activator');
+must(app.includes("function reconcileSceneRootAuthority(){if(mode==='restaurant')"),'missing per-frame scene reconciliation');
+must(app.includes("const t=clock.getElapsedTime();reconcileSceneRootAuthority();updateCamera();"),'animate does not reconcile restaurant scene');
+must(app.includes("mode='restaurant';activateRestaurantSceneAuthority();resize();"),'restaurant transition does not activate scene authority');
+must(app.includes("mode='restaurant';simTime=0")&&app.includes("activateRestaurantSceneAuthority();scenarioEntityLayer.visible=false"),'setup shell does not activate scene authority');
+must(css.includes('body.restaurant-scene-active #geoWorld{opacity:0!important;pointer-events:none!important}'),'CSS does not suppress GEO');
+must(css.includes('body.restaurant-scene-active #world{opacity:1!important;pointer-events:auto!important}'),'CSS does not force Three canvas');
+must(geo.includes("if (document.body.classList.contains('restaurant-scene-active')) container.classList.add('geo-hidden');"),'late GEO init ignores restaurant authority');
+must(html.includes('app.js?v=173')&&html.includes('styles.css?v=83')&&html.includes('geo.js?v=40'),'cache versions not bumped');
+console.log('restaurant-scene-authority-smoke PASS');

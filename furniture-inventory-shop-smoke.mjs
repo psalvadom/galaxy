@@ -16,7 +16,7 @@ assert(catalog.some(x=>x.definitionId==='dining.stool.high'&&x.available&&x.pric
 assert(catalog.some(x=>x.definitionId==='furniture.pickup-shelf'));
 assert(html.includes('id="furniturePanel"')&&html.includes('MI MOBILIARIO')&&html.includes('TIENDA'));
 assert(html.includes('id="roomBuildBuyTable"')&&html.includes('MOBILIARIO'));
-assert(html.includes('app.js?v=172')&&html.includes('styles.css?v=82'));
+assert(html.includes('app.js?v=173')&&html.includes('styles.css?v=83'));
 assert(app.includes("furniture-catalog.js?v=4")&&app.includes('function renderFurniturePanel()'));
 assert(app.includes("MOBILIARIO · ${installed}/${limit}"));
 assert(app.includes("data-furniture-action=\"install\"")&&app.includes("data-furniture-action=\"buy\""));

@@ -133,6 +133,7 @@
     window.__rpmxGeo = { active: true, viewer, show, hide, restaurant, focusRestaurant, syncRestaurants, setActiveScenario, setLegacyRestaurantVisible, scenarioRestaurants };
     window.__rpmxGeoReady = true;
     document.body.classList.add('geo-ready');
+    if (document.body.classList.contains('restaurant-scene-active')) container.classList.add('geo-hidden');
     viewer.scene.requestRender();
   } catch (error) {
     console.error('[RPMX GEO] Cesium fallback to Three world:', error);

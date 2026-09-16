@@ -13,7 +13,7 @@ assert.match(geo, /__rpmxGeoDisabled = 'story-zero-qa-three-only'/);
 assert.doesNotMatch(cesium, /\(0,eval\)\("this"\)/, 'Cesium must not use eval for global object detection');
 assert.match(cesium, /this\|\|globalThis/);
 assert.match(index, /Cesium\.js\?v=1146/);
-assert.match(index, /geo\.js\?v=39/);
+assert.match(index, /geo\.js\?v=40/);
 assert.match(app, /function startStoryZeroLocationPicker/);
 assert.match(app, /projectGeoToPlanet\(saved\.lat,saved\.lng\)/, 'Story Zero location picker must remain on Three projection');
 console.log('STORY_ZERO_WEBGL_CSP_SMOKE_PASS');
