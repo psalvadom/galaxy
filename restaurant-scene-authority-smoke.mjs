@@ -12,5 +12,5 @@ must(app.includes("mode='restaurant';simTime=0")&&app.includes("activateRestaura
 must(css.includes('body.restaurant-scene-active #geoWorld{opacity:0!important;pointer-events:none!important}'),'CSS does not suppress GEO');
 must(css.includes('body.restaurant-scene-active #world{opacity:1!important;pointer-events:auto!important}'),'CSS does not force Three canvas');
 must(geo.includes("if (document.body.classList.contains('restaurant-scene-active')) container.classList.add('geo-hidden');"),'late GEO init ignores restaurant authority');
-must(html.includes('app.js?v=175')&&html.includes('styles.css?v=83')&&html.includes('geo.js?v=40'),'cache versions not bumped');
+must(html.includes('app.js?v=176')&&html.includes('styles.css?v=83')&&html.includes('geo.js?v=40'),'cache versions not bumped');
 console.log('restaurant-scene-authority-smoke PASS');
