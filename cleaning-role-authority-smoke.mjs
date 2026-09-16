@@ -49,5 +49,5 @@ ctx.workers.busser.exhausted=false; ctx.staffManualMoves.set('busser',{target:{}
 assert.equal(cleanCount(ctx.api.waiterCandidates()),2,'temporarily unavailable busser: waiter fallback');
 assert(app.includes("const workerKey=next.kind==='clean'&&busserOwnsCleaningQueue()?'busser':'waiter'"),'manual priority follows queue ownership');
 assert(app.includes("waiterJob.kind==='clean'?'LIMPIA'"),'waiter fallback cleaning is labeled LIMPIA');
-assert(html.includes('app.js?v=178'),'cache guard v177');
+assert(html.includes('app.js?v=179'),'cache guard v177');
 console.log('cleaning-role-authority-smoke PASS');
