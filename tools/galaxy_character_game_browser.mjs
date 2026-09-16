@@ -34,6 +34,8 @@ try{
   await new Promise(resolve=>setTimeout(resolve,1200));
   const roomOutput=output.replace(/\.png$/,'-room.png');await page.screenshot({path:roomOutput,fullPage:true});
   result.roomActive=await page.$eval('#operationHud',el=>el.classList.contains('active'));
+  result.worldError=await page.$eval('#worldError',el=>el.textContent).catch(()=>null);
+  assert.equal(result.worldError,null,`boot/world error visible: ${result.worldError}`);
   result.runtime=debug.runtime;result.staff=Object.fromEntries(roles.map(r=>[r,debug[r]]));
   result.ok=result.errors.length===0&&result.failures.length===0&&result.httpErrors.length===0;
   assert.equal(result.ok,true,JSON.stringify(result));
