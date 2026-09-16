@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import {APP_PHASE,deriveAppPhase,phaseAllowsPrep} from './runtime-phase.js';
+const phase=overrides=>deriveAppPhase({mode:'restaurant',...overrides});
+assert.equal(deriveAppPhase({mode:'world'}),APP_PHASE.WORLD);
+assert.equal(phase({storyZeroLocationMode:true}),APP_PHASE.LOCATION);
+assert.equal(phase({storyZeroSetupMode:true,dayPreparing:true}),APP_PHASE.SETUP);
+assert.equal(phase({dayPreparing:true}),APP_PHASE.PREOPEN);
+assert.equal(phase({}),APP_PHASE.SERVICE);
+assert.equal(phase({serviceClosed:true}),APP_PHASE.CLOSING);
+assert.equal(phase({dayClosed:true,serviceClosed:true}),APP_PHASE.CLOSED);
+assert.equal(phaseAllowsPrep(APP_PHASE.SETUP),true);
+assert.equal(phaseAllowsPrep(APP_PHASE.PREOPEN),true);
+for(const p of [APP_PHASE.WORLD,APP_PHASE.LOCATION,APP_PHASE.SERVICE,APP_PHASE.CLOSING,APP_PHASE.CLOSED])assert.equal(phaseAllowsPrep(p),false,`prep blocked in ${p}`);
+console.log('runtime-phase-smoke PASS');
