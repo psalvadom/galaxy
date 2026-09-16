@@ -1,0 +1,17 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+const app=fs.readFileSync(new URL('./app.js',import.meta.url),'utf8');
+const html=fs.readFileSync(new URL('./index.html',import.meta.url),'utf8');
+assert(html.includes('app.js?v=172'));
+assert(app.includes('function clearRestaurantInteractionContext()'));
+assert(app.includes("document.body.classList.remove('build-mode','furniture-open','mobile-blocking-modal','mobile-owner-sheet','operation-context')"));
+assert(app.includes('furniturePanelOpen=false;buildStaffPaletteOpen=false'));
+assert(app.includes("function resetQuickTurnState(){clearAllManualStaffMoves();clearRestaurantInteractionContext();"));
+assert(app.includes("setTimeout(()=>enterRestaurant({source:'quick-auto'}),140)"));
+assert(app.includes("setTimeout(()=>enterRestaurant({source:'story-continue'}),120)"));
+assert(app.includes("recordRestaurantTransition('approach',{source})"));
+assert(app.includes("recordRestaurantTransition('restaurant',{source})"));
+assert(app.includes("recordRestaurantTransition('entry-blocked'"));
+assert(app.includes("function returnStoryZeroToLobby()")&&app.includes("clearRestaurantInteractionContext();storyZeroSetupMode=false"));
+assert(app.includes("function backToWorld(){if(mode==='world')return;clearRestaurantInteractionContext();"));
+console.log('restaurant-transition-state-smoke PASS');
