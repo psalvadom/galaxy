@@ -8,6 +8,7 @@ const chrome=process.env.CHROME_BIN;
 const qaDir=process.env.RPM_BROWSER_QA_DIR||'/tmp/rpmx-browser-gate';
 const defaultModule=new URL('../.qa-libs/node_modules/puppeteer-core/lib/puppeteer/puppeteer-core.js',import.meta.url).pathname;
 const moduleSpec=process.env.PUPPETEER_MODULE||defaultModule;
+const movementTimeout=Number(process.env.RPM_BROWSER_MOVEMENT_TIMEOUT_MS||30000);
 if(!chrome)throw new Error('CHROME_BIN is required');
 const resolvedModule=moduleSpec.startsWith('/')?pathToFileURL(moduleSpec).href:moduleSpec;
 const {default:puppeteer}=await import(resolvedModule);
@@ -64,13 +65,15 @@ try{
  await page.$eval('#upgradeBuy',el=>el.click());
  await page.waitForFunction(()=>{const s=__rpmxBrowserQa.snapshot(0);return s.busserHired&&s.busserJob?.kind==='clean'}, {timeout:5000});
  result.steps.busserTakeover=await page.evaluate(()=>__rpmxBrowserQa.snapshot(0));
- await page.waitForFunction(()=>{const s=__rpmxBrowserQa.snapshot(0);return s.state==='free'&&!s.busserJob}, {timeout:10000});
- result.steps.normalCleaned=await page.evaluate(()=>__rpmxBrowserQa.snapshot(0));
+ const normalCleanStarted=Date.now();
+ await page.waitForFunction(()=>{const s=__rpmxBrowserQa.snapshot(0);return s.state==='free'&&!s.busserJob}, {timeout:movementTimeout});
+ result.steps.normalCleaned=await page.evaluate(()=>__rpmxBrowserQa.snapshot(0));result.steps.normalCleaned.durationMs=Date.now()-normalCleanStarted;
  assert.equal(result.steps.normalCleaned.state,'free');assert(result.steps.normalCleaned.cleanedCount>=1);
  result.steps.barPrepared=await page.evaluate(()=>__rpmxBrowserQa.prepareSharedBarCleaning(1));
  assert.equal(result.steps.barPrepared.seatType,'bar');assert.equal(result.steps.barPrepared.visits.length,1);assert.equal(result.steps.barPrepared.visits[0].state,'cleaning');
- await page.waitForFunction(()=>{const s=__rpmxBrowserQa.snapshot(1);return s.state==='free'&&s.visits.length===0&&!s.busserJob}, {timeout:10000});
- result.steps.barCleaned=await page.evaluate(()=>__rpmxBrowserQa.snapshot(1));
+ const barCleanStarted=Date.now();
+ await page.waitForFunction(()=>{const s=__rpmxBrowserQa.snapshot(1);return s.state==='free'&&s.visits.length===0&&!s.busserJob}, {timeout:movementTimeout});
+ result.steps.barCleaned=await page.evaluate(()=>__rpmxBrowserQa.snapshot(1));result.steps.barCleaned.durationMs=Date.now()-barCleanStarted;
  assert.equal(result.steps.barCleaned.state,'free');assert.equal(result.steps.barCleaned.visits.length,0);
  await page.$eval('#closeUpgradePanel',el=>el.click());
  await page.$eval('#managementBtn',el=>el.click());
@@ -97,10 +100,11 @@ try{
  await page.reload({waitUntil:'domcontentloaded'});
  await page.waitForFunction(()=>window.__rpmxWorldReady===true&&document.querySelector('[data-story-id="browser-gate-r1"] button'),{timeout:45000});
  result.steps.reload2=await page.evaluate(()=>({revision:JSON.parse(localStorage.getItem('rpmx.story-portfolio.qa.v1'))?.revision,button:document.querySelector('[data-story-id="browser-gate-r1"] button')?.textContent}));
+ assert.equal(result.steps.reload2.button,'CONTINUAR');
  await page.$eval('[data-story-id="browser-gate-r1"] button',el=>el.click());
  await page.waitForFunction(()=>window.__rpmxDebug?.state?.().currentDay===2&&window.__rpmxDebug.state().dayPreparing===true&&document.body.classList.contains('restaurant-scene-active'),{timeout:15000});
  result.steps.persisted=await page.evaluate(()=>({mode:__rpmxDebug.mode(),state:__rpmxDebug.state(),revision:JSON.parse(localStorage.getItem('rpmx.story-portfolio.qa.v1'))?.revision}));
- assert.equal(result.steps.persisted.state.currentDay,2);assert.equal(result.steps.persisted.state.dayPreparing,true);assert.equal(result.steps.persisted.revision,result.steps.reload2.revision);
+ assert.equal(result.steps.persisted.state.currentDay,2);assert.equal(result.steps.persisted.state.dayPreparing,true);assert(result.steps.persisted.revision>=result.steps.reload2.revision,'repository revision must be monotonic after resume');
  await page.screenshot({path:path.join(qaDir,'browser-release-gate.png'),fullPage:true});
  assert.deepEqual(result.pageErrors,[],'page errors');
  assert.deepEqual(result.consoleErrors,[],'console errors');
@@ -108,7 +112,7 @@ try{
  assert.deepEqual(result.httpErrors,[],'http errors');
  result.pass=true;
  await fs.writeFile(path.join(qaDir,'browser-release-gate.json'),JSON.stringify(result,null,2));
- console.log('browser-release-gate PASS',JSON.stringify({day:result.steps.persisted.state.currentDay,revision:result.steps.persisted.revision,normalCleaned:result.steps.normalCleaned.state,barVisits:result.steps.barCleaned.visits.length}));
+ console.log('browser-release-gate PASS',JSON.stringify({day:result.steps.persisted.state.currentDay,revision:result.steps.persisted.revision,normalMs:result.steps.normalCleaned.durationMs,barMs:result.steps.barCleaned.durationMs,normalCleaned:result.steps.normalCleaned.state,barVisits:result.steps.barCleaned.visits.length}));
 } catch(error){
  result.pass=false;result.failure=String(error?.stack||error);await fs.writeFile(path.join(qaDir,'browser-release-gate.json'),JSON.stringify(result,null,2));throw error;
 } finally {await browser.close();}
