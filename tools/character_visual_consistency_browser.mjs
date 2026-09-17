@@ -15,7 +15,7 @@ try{
   await page.waitForFunction(()=>document.querySelector('#loadingState')?.hidden===true&&window.__rpmxCharacterLabDebug?.().visual?.robotVisualProfile?.version===4,{timeout:45000});
   const initial=await page.evaluate(()=>window.__rpmxCharacterLabDebug());result.steps.initial=initial.visual;
   const f=initial.visual.robotVisualProfile.facePlate;assert.equal(f.integrated,true);assert.equal(f.eyeContainer,'inside-face-plate');assert.equal(f.geometry,'curved-shell-patch');assert.equal(f.border,'shell-reveal');assert(f.surfaceOffset<=.0005);
-  assert.equal(initial.visual.costumeId,'costume.jaguar-warrior.v1');assert.equal(initial.visual.costumeVisualProfile?.version,4);assert.equal(initial.visual.costumeVisualProfile?.faceFrame?.shape,'partial-cheeks');
+  assert.equal(initial.visual.costumeId,'costume.jaguar-warrior.v1');assert.equal(initial.visual.costumeVisualProfile?.version,5);assert.equal(initial.visual.costumeVisualProfile?.faceFrame?.shape,'partial-cheeks');
   for(const angle of ['front','threeQuarter','side']){await page.select('#angleSelect',angle);await new Promise(r=>setTimeout(r,300));await (await page.$('#characterCanvas')).screenshot({path:path.join(out,`jaguar-${angle}.png`)});}
   for(const animation of ['idle','walk','interact','sit']){await page.select('#animationSelect',animation);await new Promise(r=>setTimeout(r,250));const d=await page.evaluate(()=>window.__rpmxCharacterLabDebug());assert.equal(d.visual.animation,animation);assert.equal(d.visual.robotVisualProfile.facePlate.integrated,true);}
   await page.screenshot({path:path.join(out,'integrated-face-full.png'),fullPage:true});assert.deepEqual(result.errors,[]);assert.deepEqual(result.httpErrors,[]);result.ok=true;

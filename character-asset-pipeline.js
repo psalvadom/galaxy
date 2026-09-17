@@ -25,13 +25,16 @@ export const GALAXY_PREMIUM_BASE_ASSET_ID='galaxy-robot-premium-base-v1';
 export const GALAXY_PREMIUM_BASE_MODEL_URL=new URL('./character-assets/rpm/galaxy-robot-v1-premium-base.glb',import.meta.url).href;
 export const GALAXY_PREMIUM_JAGUAR_MODEL_URL=new URL('./character-assets/rpm/galaxy-jaguar-v1-premium-costume.glb',import.meta.url).href;
 export const GALAXY_PREMIUM_BASE_FEATURE_KEY='rpmx.character.galaxyPremiumBase.v1';
+export const NIM_BASE_ASSET_ID='nim-base-v1';
+export const NIM_BASE_MODEL_URL=new URL('./character-assets/rpm/nim-base-v1.glb',import.meta.url).href;
+export const NIM_VISUAL_VARIANT_ID='nim-organic-v1';
 export const HUMANOID_BASE_SCALE=1.05;
 export const HUMANOID_SUPPORTED_TRAITS=Object.freeze(['height','shoulders','torso','legs','head','skin','hairStyle','hairColor']);
 export const HUMANOID_ANIMATION_ALIASES=Object.freeze({
   idle:'idle',walk:'walk',sprint:'sprint',sit:'sit',pickup:'pick-up',interact:'interact-right'
 });
 
-let templatePromise=null,galaxyPremiumJaguarTemplatePromise=null;
+let templatePromise=null,galaxyPremiumJaguarTemplatePromise=null,nimTemplatePromise=null;
 const rpmTemplatePromises=new Map();
 function loadTemplate(){
   if(!templatePromise){
@@ -58,10 +61,15 @@ function loadGalaxyPremiumJaguarTemplate(){
   if(!galaxyPremiumJaguarTemplatePromise)galaxyPremiumJaguarTemplatePromise=new Promise((resolve,reject)=>new GLTFLoader().load(GALAXY_PREMIUM_JAGUAR_MODEL_URL,gltf=>resolve(gltf),undefined,reject));
   return galaxyPremiumJaguarTemplatePromise;
 }
+function loadNimTemplate(){
+  if(!nimTemplatePromise)nimTemplatePromise=new Promise((resolve,reject)=>new GLTFLoader().load(NIM_BASE_MODEL_URL,gltf=>resolve(gltf),undefined,reject));
+  return nimTemplatePromise;
+}
 export function preloadRPMBaseAsset(){return loadRPMTemplate()}
 export function preloadRPMCandidateAsset(){return loadRPMCandidateTemplate()}
 export function preloadGalaxyPremiumBaseAsset(){return loadGalaxyPremiumTemplate()}
 export function preloadGalaxyPremiumJaguarAsset(){return loadGalaxyPremiumJaguarTemplate()}
+export function preloadNimBaseAsset(){return loadNimTemplate()}
 export function galaxyPremiumBaseEnabled(storage=globalThis.localStorage,search=globalThis.location?.search||''){
   try{const q=new URLSearchParams(String(search||'')),value=q.get('galaxyPremium');if(value==='1'||value==='true')return true;if(value==='0'||value==='false')return false}catch{}
   try{return storage?.getItem?.(GALAXY_PREMIUM_BASE_FEATURE_KEY)==='true'}catch{return false}
@@ -88,6 +96,7 @@ function disposeOwnedGroup(group){
 }
 
 function ensureDNAAppearance(root){
+  if(isNimBase(root))return null;
   const cached=root.userData.characterDNAAppearance;if(cached)return cached;
   const headBone=boneByName(root,'head');if(!headBone)return null;
   const sourceHead=root.getObjectByName('head-mesh'),rpm=String(root.userData.characterAssetId||'').startsWith('rpm-base'),rpm2=isRPMV2(root),robot=isGalaxyRobot(root),metrics=rpm2?rpmBlueprintMetrics(root):null;
@@ -320,6 +329,7 @@ function paletteColor(preset,key,skinColor){
   return new THREE.Color(value??skinColor);
 }
 function isRPMBase(root){return String(root?.userData?.characterAssetId||'').startsWith('rpm-base-')}
+function isNimBase(root){return String(root?.userData?.characterAssetId||'')===NIM_BASE_ASSET_ID}
 function isRPMCandidateV33(root){return String(root?.userData?.characterAssetId||'')===RPM_CANDIDATE_ASSET_ID}
 function isGalaxyRobot(root){return root?.userData?.characterVisualVariant===GALAXY_ROBOT_VARIANT_ID}
 function isGalaxyPremiumRoot(root){return isGalaxyRobot(root)&&root?.userData?.characterPremiumBase===true}
@@ -610,7 +620,8 @@ function applyCharacterPresentation(root,presentation={}){
   const emotionState=normalizeCharacterEmotion(emotion,presentation?.emotionLevel);
   if(root.userData.characterPresentationEmotion!==emotionState.id||root.userData.characterPresentationEmotionLevel!==emotionState.level){
     root.userData.characterPresentationEmotion=emotionState.id;root.userData.characterPresentationEmotionLevel=emotionState.level;
-    const dnaRefs=root.userData.characterDNAAppearance;if(dnaRefs)rebuildFaceFeatures(root,dnaRefs,root.userData.characterLastSkin||'#f0c6a4',root.userData.characterLastHairColor||'#3a281d',emotionState.id,emotionState.level);
+    if(isNimBase(root))applyNimEyeExpression(root,emotionState);
+    else{const dnaRefs=root.userData.characterDNAAppearance;if(dnaRefs)rebuildFaceFeatures(root,dnaRefs,root.userData.characterLastSkin||'#f0c6a4',root.userData.characterLastHairColor||'#3a281d',emotionState.id,emotionState.level)}
   }
   root.userData.characterEmotionPose=characterEmotionPose(emotionState.id,emotionState.level,activity);
   const prop=refs.propRightGroup.userData.presentationProp||null;root.userData.characterPresentationProp=prop;
@@ -618,6 +629,23 @@ function applyCharacterPresentation(root,presentation={}){
 }
 
 const EMOTION_X_AXIS=new THREE.Vector3(1,0,0),EMOTION_Z_AXIS=new THREE.Vector3(0,0,1),EMOTION_Q=new THREE.Quaternion();
+function applyNimEyeExpression(root,state){
+  const left=root.getObjectByName('EYE_L'),right=root.getObjectByName('EYE_R');
+  if(!left||!right)return;
+  for(const eye of [left,right]){
+    if(!eye.userData.nimBaseScale)eye.userData.nimBaseScale=eye.scale.clone();
+    eye.scale.copy(eye.userData.nimBaseScale);eye.rotation.set(0,0,0);
+  }
+  let shape='vertical';
+  if(state.id==='FELIZ'){
+    left.scale.z*=.22;right.scale.z*=.22;left.scale.x*=1.36;right.scale.x*=1.36;
+    left.rotation.y=-.32;right.rotation.y=.32;shape='happy-squint';
+  }else if(state.id==='MOLESTO'){
+    left.scale.z*=.74;right.scale.z*=.74;left.scale.x*=1.05;right.scale.x*=1.05;left.rotation.y=.28;right.rotation.y=-.28;shape='focused-tilt';
+  }
+  root.userData.characterFaceExpression=state.id;root.userData.characterEmotionLevel=state.level;root.userData.characterEmotionIntensity=state.intensity;
+  root.userData.characterMouthVisible=false;root.userData.characterEyeScale=1;root.userData.characterEyeSpacingScale=1;root.userData.characterEyeShape=shape;root.userData.characterNimEyeState={shape,leftScale:left.scale.toArray(),rightScale:right.scale.toArray(),leftRotationY:left.rotation.y,rightRotationY:right.rotation.y};
+}
 function applyEmotionBodyLanguage(root){
   const pose=root.userData.characterEmotionPose;if(!pose)return;
   const torso=boneByName(root,'torso'),head=boneByName(root,'head'),left=boneByName(root,'arm-left'),right=boneByName(root,'arm-right');
@@ -630,6 +658,12 @@ function applyEmotionBodyLanguage(root){
 function applyDNAProportions(root,dna){
   const check=validateCharacterDNA(dna,{verifySeeded:false});
   if(!check.ok)throw new Error(`invalid CharacterDNA: ${check.errors.join('; ')}`);
+  if(isNimBase(root)){
+    root.scale.setScalar(1);
+    root.userData.characterRenderedProportions={height:1,shoulders:1,torso:1,legs:1,head:1,canon:'nim-base-v1'};
+    root.userData.characterDNAFingerprint=characterDNAFingerprint(dna);root.userData.characterDNATraitsApplied=[];root.userData.characterLastSkin='#F4EFE6';
+    return;
+  }
   const t=dna.traits,rpm=isRPMBase(root),rpm2=isRPMV2(root),towardOne=(value,weight)=>1+(Number(value)-1)*weight,clamp=(value,min,max)=>Math.min(max,Math.max(min,Number(value)||1));
   let height,shoulders,torsoScale,legs,headScale;
   if(rpm2){
@@ -718,7 +752,7 @@ async function createInstanceFromTemplate(template,assetId,{dna,presentation=nul
   };
   const play=alias=>{
     if(alias===currentAlias)return true;
-    if(isRPMV2(root)&&alias==='idle'){
+    if((isRPMV2(root)||isNimBase(root))&&alias==='idle'){
       restorePose('animated');mixer.stopAllAction();restorePose('rest');captureAnimation();currentAction=null;currentAlias='idle';composePresentation();return true;
     }
     const clip=clipByAlias(clips,alias);if(!clip)return false;
@@ -738,12 +772,17 @@ async function createInstanceFromTemplate(template,assetId,{dna,presentation=nul
     restorePose('rest');applyDNAProportions(root,nextDNA);captureDNA();restorePose('animated');composePresentation();
   };
   play('idle');
-  if(isGalaxyRobot(root))configureCharacterShadowRoot(root);
+  if(isGalaxyRobot(root)||isNimBase(root))configureCharacterShadowRoot(root);
   return {root,mixer,clips,play,tick,updateDNA,get animation(){return currentAlias}};
 }
 export async function createHumanoidInstance(options={}){return createInstanceFromTemplate(await loadTemplate(),HUMANOID_ASSET_ID,options)}
 export async function createRPMBaseInstance(options={}){return createInstanceFromTemplate(await loadRPMTemplate(),RPM_BASE_ASSET_ID,options)}
 export async function createRPMCandidateInstance(options={}){const dna=canonicalCandidateDNA(options.dna);return createInstanceFromTemplate(await loadRPMCandidateTemplate(),RPM_CANDIDATE_ASSET_ID,{...options,dna})}
+export async function createNimInstance(options={}){
+  const instance=await createInstanceFromTemplate(await loadNimTemplate(),NIM_BASE_ASSET_ID,{...options,visualVariant:NIM_VISUAL_VARIANT_ID});
+  instance.root.rotation.y=Math.PI;instance.root.userData.characterNimCanon=true;instance.root.userData.characterNimVersion=1;instance.root.userData.characterSkeletonPreserved=true;
+  return instance;
+}
 export async function createGalaxyRobotInstance(options={}){
   const dna=canonicalCandidateDNA(options.dna),premiumRequested=options.premiumBase??galaxyPremiumBaseEnabled(options.storage,options.search);
   if(premiumRequested){

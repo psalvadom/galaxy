@@ -747,3 +747,9 @@ Checkpoint: `backups/20260908-192732-p0242-restaurant-identity`
 - Adds dedicated Chrome hood-sculpt gate and measurable debug metrics.
 - Cache chain: visual style v3, costume renderer v7, asset pipeline v36, runtime v24, Character Lab v40, app v197.
 - No gameplay, economy, navigation, DNA, rig or animation semantics changed.
+
+## P0.36.19 — NIM Canon Base (Lab-only)
+- Adds NIM Base v1 as an opt-in Character Lab provider.
+- Preserves the existing 11-bone carrier and 32 animation actions.
+- NIM remains runtimeReady=false; restaurant gameplay default is unchanged.
+- Adds Blender/GLB/Chrome evidence and NIM asset to release authority.

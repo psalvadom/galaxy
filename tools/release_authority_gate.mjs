@@ -17,7 +17,7 @@ const worktrees=git(['worktree','list','--porcelain'],repo).split(/\n\n+/).map(b
 const prodWt=worktrees.find(w=>w.branch===`refs/heads/${prodBranch}`);
 assert(prodWt?.worktree,`worktree for ${prodBranch} not found`);
 assert.equal(git(['status','--porcelain'],prodWt.worktree),'',`${prodBranch} worktree must be clean`);
-const files=['app.js','staff-assignment-engine.js','staff-roster-engine.js','staff-route-dispatch-engine.js','wall-bar-engine.js','seat-facing-engine.js','service-surface-engine.js','index.html','styles.css','.htaccess','config/story-zero.json','character-asset-pipeline.js','character-runtime.js','character-render-standard.js','character-visual-style.js','character-lab.html','character-lab.css','character-lab.js','character-costume-registry.js','character-costume-renderer.js','collectible-catalog.js','character-assets/rpm/galaxy-robot-v1-premium-base.glb','character-assets/rpm/galaxy-jaguar-v1-premium-costume.glb'];
+const files=['app.js','staff-assignment-engine.js','staff-roster-engine.js','staff-route-dispatch-engine.js','wall-bar-engine.js','seat-facing-engine.js','service-surface-engine.js','index.html','styles.css','.htaccess','config/story-zero.json','character-asset-pipeline.js','character-runtime.js','character-render-standard.js','character-visual-style.js','character-lab.html','character-lab.css','character-lab.js','character-costume-registry.js','character-costume-renderer.js','collectible-catalog.js','character-assets/rpm/galaxy-robot-v1-premium-base.glb','character-assets/rpm/galaxy-jaguar-v1-premium-costume.glb','character-assets/rpm/nim-base-v1.glb'];
 const sha=file=>crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
 const hashes={};
 for(const file of files){
