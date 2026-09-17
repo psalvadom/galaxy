@@ -21,6 +21,7 @@ export function validateCharacterPresentation(presentation={}){
   if(Number(presentation.version)!==CHARACTER_PRESENTATION_VERSION)errors.push(`presentation version must be ${CHARACTER_PRESENTATION_VERSION}`);
   if(presentation.roleId!==null&&presentation.roleId!==undefined&&typeof presentation.roleId!=='string')errors.push('presentation roleId must be string or null');
   if(presentation.uniformId!==null&&presentation.uniformId!==undefined&&typeof presentation.uniformId!=='string')errors.push('presentation uniformId must be string or null');
+  if(presentation.costumeId!==null&&presentation.costumeId!==undefined&&typeof presentation.costumeId!=='string')errors.push('presentation costumeId must be string or null');
   if(presentation.activity!==null&&presentation.activity!==undefined&&typeof presentation.activity!=='string')errors.push('presentation activity must be string or null');
   if(presentation.emotion!==null&&presentation.emotion!==undefined&&typeof presentation.emotion!=='string')errors.push('presentation emotion must be string or null');
   if(presentation.emotionLevel!==null&&presentation.emotionLevel!==undefined&&(!Number.isFinite(Number(presentation.emotionLevel))||Number(presentation.emotionLevel)<1||Number(presentation.emotionLevel)>3))errors.push('presentation emotionLevel must be 1..3 or null');
@@ -34,6 +35,7 @@ export function createCharacterPresentation(input={}){
     version:CHARACTER_PRESENTATION_VERSION,
     roleId:input.roleId==null?null:String(input.roleId),
     uniformId:input.uniformId==null?null:String(input.uniformId),
+    costumeId:input.costumeId==null?null:String(input.costumeId),
     activity:input.activity==null?null:String(input.activity),
     propActivity:input.propActivity==null?null:String(input.propActivity),
     emotion:input.emotion==null?null:String(input.emotion),

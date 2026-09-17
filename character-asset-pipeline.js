@@ -9,7 +9,7 @@ import {characterEmotionPose,normalizeCharacterEmotion} from './character-emotio
 import {CHARACTER_BASE_AVATAR_ID,CHARACTER_CANONICAL_BODY_OVERRIDES,CHARACTER_HAIR_MODULES,CHARACTER_HEADWEAR_MODULES,CHARACTER_APRON_MODULES,CHARACTER_ACCESSORY_MODULES,CHARACTER_GLOVE_MODULES,characterLookFingerprint,characterLookPalette,resolveCharacterLook} from './character-look.js?v=1';
 import {GALAXY_ROBOT_VISUAL_STYLE} from './character-visual-style.js?v=2';
 import {CHARACTER_COSTUME_NONE,characterCostumeDefinition} from './character-costume-registry.js?v=1';
-import {renderCharacterCostume} from './character-costume-renderer.js?v=3';
+import {renderCharacterCostume} from './character-costume-renderer.js?v=4';
 
 export const HUMANOID_ASSET_ID='kenney-mini-character-male-a-v1';
 export const HUMANOID_MODEL_URL=new URL('./character-assets/third-party/kenney-mini/character-male-a.glb',import.meta.url).href;
@@ -22,6 +22,7 @@ export const RPM_CANDIDATE_BLUEPRINT_URL=new URL('./character-assets/rpm/rpm-can
 export const GALAXY_ROBOT_VARIANT_ID='galaxy-robot-v1';
 export const GALAXY_PREMIUM_BASE_ASSET_ID='galaxy-robot-premium-base-v1';
 export const GALAXY_PREMIUM_BASE_MODEL_URL=new URL('./character-assets/rpm/galaxy-robot-v1-premium-base.glb',import.meta.url).href;
+export const GALAXY_PREMIUM_JAGUAR_MODEL_URL=new URL('./character-assets/rpm/galaxy-jaguar-v1-premium-costume.glb',import.meta.url).href;
 export const GALAXY_PREMIUM_BASE_FEATURE_KEY='rpmx.character.galaxyPremiumBase.v1';
 export const HUMANOID_BASE_SCALE=1.05;
 export const HUMANOID_SUPPORTED_TRAITS=Object.freeze(['height','shoulders','torso','legs','head','skin','hairStyle','hairColor']);
@@ -29,7 +30,7 @@ export const HUMANOID_ANIMATION_ALIASES=Object.freeze({
   idle:'idle',walk:'walk',sprint:'sprint',sit:'sit',pickup:'pick-up',interact:'interact-right'
 });
 
-let templatePromise=null;
+let templatePromise=null,galaxyPremiumJaguarTemplatePromise=null;
 const rpmTemplatePromises=new Map();
 function loadTemplate(){
   if(!templatePromise){
@@ -52,9 +53,14 @@ function loadRPMTemplateFor(assetId,modelUrl,blueprintUrl){
 function loadRPMTemplate(){return loadRPMTemplateFor(RPM_BASE_ASSET_ID,RPM_BASE_MODEL_URL,RPM_BLUEPRINT_URL)}
 function loadRPMCandidateTemplate(){return loadRPMTemplateFor(RPM_CANDIDATE_ASSET_ID,RPM_CANDIDATE_MODEL_URL,RPM_CANDIDATE_BLUEPRINT_URL)}
 function loadGalaxyPremiumTemplate(){return loadRPMTemplateFor(GALAXY_PREMIUM_BASE_ASSET_ID,GALAXY_PREMIUM_BASE_MODEL_URL,RPM_CANDIDATE_BLUEPRINT_URL)}
+function loadGalaxyPremiumJaguarTemplate(){
+  if(!galaxyPremiumJaguarTemplatePromise)galaxyPremiumJaguarTemplatePromise=new Promise((resolve,reject)=>new GLTFLoader().load(GALAXY_PREMIUM_JAGUAR_MODEL_URL,gltf=>resolve(gltf),undefined,reject));
+  return galaxyPremiumJaguarTemplatePromise;
+}
 export function preloadRPMBaseAsset(){return loadRPMTemplate()}
 export function preloadRPMCandidateAsset(){return loadRPMCandidateTemplate()}
 export function preloadGalaxyPremiumBaseAsset(){return loadGalaxyPremiumTemplate()}
+export function preloadGalaxyPremiumJaguarAsset(){return loadGalaxyPremiumJaguarTemplate()}
 export function galaxyPremiumBaseEnabled(storage=globalThis.localStorage,search=globalThis.location?.search||''){
   try{const q=new URLSearchParams(String(search||'')),value=q.get('galaxyPremium');if(value==='1'||value==='true')return true;if(value==='0'||value==='false')return false}catch{}
   try{return storage?.getItem?.(GALAXY_PREMIUM_BASE_FEATURE_KEY)==='true'}catch{return false}
@@ -316,6 +322,21 @@ function isRPMBase(root){return String(root?.userData?.characterAssetId||'').sta
 function isRPMCandidateV33(root){return String(root?.userData?.characterAssetId||'')===RPM_CANDIDATE_ASSET_ID}
 function isGalaxyRobot(root){return root?.userData?.characterVisualVariant===GALAXY_ROBOT_VARIANT_ID}
 function isGalaxyPremiumRoot(root){return isGalaxyRobot(root)&&root?.userData?.characterPremiumBase===true}
+function installGalaxyPremiumJaguarPayload(root,template){
+  if(!isGalaxyPremiumRoot(root)||!template?.scene)return false;
+  template.scene.updateMatrixWorld(true);const mounted=[],errors=[],local=new THREE.Matrix4(),inv=new THREE.Matrix4();
+  template.scene.traverse(source=>{
+    if(!source.isMesh||!String(source.name||'').startsWith('PREMIUM_JAGUAR_'))return;
+    const binding=source.userData?.rpmxBoneBinding,sourceBone=binding?boneByName(template.scene,binding):null,targetBone=binding?boneByName(root,binding):null;
+    if(!binding||!sourceBone||!targetBone){errors.push(`${source.name}:${binding||'unbound'}`);return}
+    source.updateWorldMatrix(true,false);sourceBone.updateWorldMatrix(true,false);inv.copy(sourceBone.matrixWorld).invert();local.multiplyMatrices(inv,source.matrixWorld);
+    const clone=source.clone(false);clone.geometry=source.geometry;clone.material=Array.isArray(source.material)?source.material.map(m=>m.clone()):source.material?.clone?.()||source.material;
+    local.decompose(clone.position,clone.quaternion,clone.scale);clone.visible=false;clone.userData={...source.userData,rpmxPremiumJaguar:true};clone.castShadow=source.castShadow;clone.receiveShadow=source.receiveShadow;targetBone.add(clone);mounted.push(clone);
+  });
+  root.userData.characterPremiumJaguarMeshes=mounted;root.userData.characterPremiumJaguarMeshCount=mounted.length;root.userData.characterPremiumJaguarSource='blender-glb';
+  root.userData.characterPremiumJaguarAvailable=mounted.length>=40&&errors.length===0;root.userData.characterPremiumJaguarError=errors.length?errors.join('; '):null;root.userData.characterPremiumJaguarActive=false;
+  return root.userData.characterPremiumJaguarAvailable;
+}
 function canonicalCandidateDNA(dna){return customizeCharacterDNA(dna,CHARACTER_CANONICAL_BODY_OVERRIDES)}
 function rpmRolePalette(preset){
   const base=preset?.palette;if(!base)return base;
@@ -649,7 +670,7 @@ function retargetRPMArmClips(clips,contract,poses){
     return clip;
   });
 }
-async function createInstanceFromTemplate(template,assetId,{dna,presentation=null,visualVariant=null,premiumBase=false}={}){
+async function createInstanceFromTemplate(template,assetId,{dna,presentation=null,visualVariant=null,premiumBase=false,premiumCostumeTemplate=null,premiumCostumeError=null}={}){
   const root=cloneSkeleton(template.scene);
   root.name='character-humanoid-visual';root.userData.characterAssetId=assetId;if(visualVariant)root.userData.characterVisualVariant=visualVariant;if(premiumBase){root.userData.characterPremiumBase=true;root.userData.characterPremiumBaseVersion=1;root.userData.characterPremiumBaseSource='blender-glb';root.rotation.y=Math.PI}
   root.userData.characterPresentation=presentation;
@@ -670,7 +691,9 @@ async function createInstanceFromTemplate(template,assetId,{dna,presentation=nul
       armPivots.set(bone,{local:bone.worldToLocal(world.clone()),parent:bone.parent.worldToLocal(world.clone())});
     }
   }
-  applyDNAProportions(root,dna);captureDNA();if(isGalaxyRobot(root))ensureGalaxyRobotShell(root);applyCharacterPresentation(root,presentation);restorePose('animated');
+  applyDNAProportions(root,dna);captureDNA();if(isGalaxyRobot(root))ensureGalaxyRobotShell(root);
+  if(isGalaxyPremiumRoot(root)){if(premiumCostumeTemplate)installGalaxyPremiumJaguarPayload(root,premiumCostumeTemplate);else{root.userData.characterPremiumJaguarAvailable=false;root.userData.characterPremiumJaguarMeshCount=0;root.userData.characterPremiumJaguarSource=null;root.userData.characterPremiumJaguarError=premiumCostumeError?String(premiumCostumeError?.message||premiumCostumeError):'premium Jaguar payload unavailable';root.userData.characterPremiumJaguarActive=false}}
+  applyCharacterPresentation(root,presentation);restorePose('animated');
   const clips=retargetRPMArmClips(template.animations||[],armMotion,poses),mixer=new THREE.AnimationMixer(root);
   const armBlendQ=new THREE.Quaternion(),pivotOffset=new THREE.Vector3();
   const applyRPMArmChainContract=alias=>{
@@ -722,8 +745,11 @@ export async function createRPMCandidateInstance(options={}){const dna=canonical
 export async function createGalaxyRobotInstance(options={}){
   const dna=canonicalCandidateDNA(options.dna),premiumRequested=options.premiumBase??galaxyPremiumBaseEnabled(options.storage,options.search);
   if(premiumRequested){
-    try{const instance=await createInstanceFromTemplate(await loadGalaxyPremiumTemplate(),RPM_CANDIDATE_ASSET_ID,{...options,dna,visualVariant:GALAXY_ROBOT_VARIANT_ID,premiumBase:true});instance.root.userData.characterPremiumBaseRequested=true;instance.root.userData.characterPremiumBaseFallback=false;return instance}
-    catch(error){const instance=await createInstanceFromTemplate(await loadRPMCandidateTemplate(),RPM_CANDIDATE_ASSET_ID,{...options,dna,visualVariant:GALAXY_ROBOT_VARIANT_ID,premiumBase:false});instance.root.userData.characterPremiumBaseRequested=true;instance.root.userData.characterPremiumBase=false;instance.root.userData.characterPremiumBaseFallback=true;instance.root.userData.characterPremiumBaseSource=null;instance.root.userData.characterPremiumBaseError=String(error?.message||error);return instance}
+    try{
+      const premiumTemplate=await loadGalaxyPremiumTemplate();let premiumCostumeTemplate=null,premiumCostumeError=null;
+      try{premiumCostumeTemplate=await loadGalaxyPremiumJaguarTemplate()}catch(error){premiumCostumeError=error}
+      const instance=await createInstanceFromTemplate(premiumTemplate,RPM_CANDIDATE_ASSET_ID,{...options,dna,visualVariant:GALAXY_ROBOT_VARIANT_ID,premiumBase:true,premiumCostumeTemplate,premiumCostumeError});instance.root.userData.characterPremiumBaseRequested=true;instance.root.userData.characterPremiumBaseFallback=false;return instance;
+    }catch(error){const instance=await createInstanceFromTemplate(await loadRPMCandidateTemplate(),RPM_CANDIDATE_ASSET_ID,{...options,dna,visualVariant:GALAXY_ROBOT_VARIANT_ID,premiumBase:false});instance.root.userData.characterPremiumBaseRequested=true;instance.root.userData.characterPremiumBase=false;instance.root.userData.characterPremiumBaseFallback=true;instance.root.userData.characterPremiumBaseSource=null;instance.root.userData.characterPremiumBaseError=String(error?.message||error);return instance}
   }
   const instance=await createInstanceFromTemplate(await loadRPMCandidateTemplate(),RPM_CANDIDATE_ASSET_ID,{...options,dna,visualVariant:GALAXY_ROBOT_VARIANT_ID,premiumBase:false});instance.root.userData.characterPremiumBaseRequested=false;instance.root.userData.characterPremiumBase=false;instance.root.userData.characterPremiumBaseFallback=false;return instance;
 }
@@ -800,5 +826,5 @@ export const galaxyRobotCharacterVisualAdapter=Object.freeze({
   async mount(input){const check=validateCharacterVisualMount(input);if(!check.ok)throw new Error(check.errors.join('; '));const instance=await createGalaxyRobotInstance({dna:input.dna,presentation:input.presentation,storage:input.storage});input.actorRoot.add(instance.root);return {actorRoot:input.actorRoot,characterId:String(input.characterId),instance,dna:canonicalCandidateDNA(input.dna),presentation:input.presentation}},
   update(handle,{dna=null,presentation=null}={}){if(!handle?.instance)throw new Error('rpm34 handle required');if(dna){const next=canonicalCandidateDNA(dna);applyHumanoidDNA(handle.instance,next);handle.dna=next}if(presentation){handle.presentation=presentation;applyHumanoidPresentation(handle.instance,presentation);const activity=String(presentation.activity||'idle').toLowerCase();handle.instance.play(HUMANOID_ANIMATION_ALIASES[activity]?activity:'idle')}},
   tick(handle,dt){handle?.instance?.tick?.(dt)},
-  dispose(handle){if(!handle?.instance)return;const root=handle.instance.root,refs=root.userData.characterPresentationOverlay;handle.instance.mixer.stopAllAction();handle.instance.mixer.uncacheRoot(root);if(refs)for(const [key,group] of Object.entries(refs))if(key.endsWith('Group'))disposeOwnedGroup(group);for(const group of root.userData.characterRobotShell?.groups||[])disposeOwnedGroup(group);if(root.userData.characterRobotShell?.premium)for(const mesh of root.userData.characterRobotShell.meshes||[]){const materials=Array.isArray(mesh.material)?mesh.material:[mesh.material];for(const material of materials)material?.dispose?.()}root.removeFromParent()}
+  dispose(handle){if(!handle?.instance)return;const root=handle.instance.root,refs=root.userData.characterPresentationOverlay;handle.instance.mixer.stopAllAction();handle.instance.mixer.uncacheRoot(root);if(refs)for(const [key,group] of Object.entries(refs))if(key.endsWith('Group'))disposeOwnedGroup(group);for(const group of root.userData.characterRobotShell?.groups||[])disposeOwnedGroup(group);if(root.userData.characterRobotShell?.premium)for(const mesh of root.userData.characterRobotShell.meshes||[]){const materials=Array.isArray(mesh.material)?mesh.material:[mesh.material];for(const material of materials)material?.dispose?.()}for(const mesh of root.userData.characterPremiumJaguarMeshes||[]){const materials=Array.isArray(mesh.material)?mesh.material:[mesh.material];for(const material of materials)material?.dispose?.()}root.removeFromParent()}
 });

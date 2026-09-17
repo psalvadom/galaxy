@@ -707,3 +707,14 @@ Checkpoint: `backups/20260908-192732-p0242-restaurant-identity`
 - Cache graph: `app.js?v=193` → `character-runtime.js?v=19` → `character-asset-pipeline.js?v=32`; Character Lab `v=36`.
 - Release authority includes the premium GLB.
 - Guerrero Jaguar remains procedural in this checkpoint; its rear hood clearance defect remains scheduled for the next structural costume pass.
+
+## P0.36.18D — Premium Jaguar Structural Pass (2026-09-17)
+
+- Adds Blender-authored `character-assets/rpm/galaxy-jaguar-v1-premium-costume.glb` as the premium renderer for `costume.jaguar-warrior.v1`.
+- Structural costume has 50 runtime parts, true hood-shell rear clearance, six spots, five feathers, partial-cheek framing, claws, paw boots, tail and shield.
+- Premium Jaguar parts bind rigidly to the existing carrier bones; CharacterDNA, skeleton and animation clips remain unchanged.
+- The costume owns head/hands/feet/soles while active, eliminating the rear white-head leak and base-part bleed-through; ownership is restored on unequip.
+- `CharacterPresentation` now preserves optional `costumeId`; Runtime resolves the equipped costume from the existing costume inventory and retains it across role/activity/emotion updates.
+- Premium Jaguar asset failure degrades to the existing procedural Jaguar without dropping the premium Galaxy base.
+- Release Authority protects both premium Galaxy and premium Jaguar GLBs.
+- QA covers four Lab angles, idle/walk/interact/sit, unequip/re-equip, failed-GLB fallback, targeted restaurant runtime, static visual/runtime smokes and production browser gates.

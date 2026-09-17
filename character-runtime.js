@@ -3,14 +3,15 @@ import {
   CHARACTER_TARGET_KEY,
   resolveCharacterVisualMode
 } from './character-contracts.js';
-import {createCharacterPresentation} from './character-visual-adapter.js?v=3';
+import {createCharacterPresentation} from './character-visual-adapter.js?v=4';
+import {loadCharacterCostumeInventory} from './character-costume-registry.js?v=1';
 import {
   CHARACTER_DEFAULT_PROVIDER,
   loadActiveCharacterDNA,
   loadActiveCharacterVisualProvider,
   normalizeCharacterVisualProvider
 } from './character-system.js?v=4';
-import {humanoidCharacterVisualAdapter,rpmCandidateCharacterVisualAdapter,galaxyRobotCharacterVisualAdapter} from './character-asset-pipeline.js?v=32';
+import {humanoidCharacterVisualAdapter,rpmCandidateCharacterVisualAdapter,galaxyRobotCharacterVisualAdapter} from './character-asset-pipeline.js?v=33';
 import {characterIsTargeted} from './character-targeting.js?v=1';
 import {quaterniusCookCharacterVisualAdapter} from './character-outfit-quaternius.js';
 
@@ -49,6 +50,13 @@ function resolveDNA(storage,provided){
   if(provided)return provided;
   try{return loadActiveCharacterDNA(storage)}catch{return null}
 }
+function resolvePresentation(storage,presentation={}){
+  const input={...presentation};
+  if(!Object.prototype.hasOwnProperty.call(input,'costumeId')){
+    try{input.costumeId=loadCharacterCostumeInventory(storage).equippedCostumeId}catch{input.costumeId=null}
+  }
+  return createCharacterPresentation(input);
+}
 function resolveProvider(storage,provided){
   if(provided!=null)return normalizeCharacterVisualProvider(provided);
   try{return loadActiveCharacterVisualProvider(storage)}catch{return CHARACTER_DEFAULT_PROVIDER}
@@ -68,7 +76,7 @@ export async function mountExperimentalCharacter({
   actorRoot,characterId,dna=null,presentation=null,storage=globalThis.localStorage,
   provider=null,adapter=undefined,adapters=null
 }={}){
-  const normalizedPresentation=createCharacterPresentation(presentation||{});
+  const normalizedPresentation=resolvePresentation(storage,presentation||{});
   const input={actorRoot,characterId:String(characterId??''),presentation:normalizedPresentation,storage};
   const resolvedDNA=resolveDNA(storage,dna);
   const providerRequested=resolveProvider(storage,provider);
@@ -107,7 +115,7 @@ export async function mountExperimentalCharacter({
 
 export function updateExperimentalCharacter(state,{dna=null,presentation=null}={}){
   if(!state||state.mode!=='humanoid'||!state.adapter||!state.handle)return state;
-  const nextPresentation=presentation?createCharacterPresentation(presentation):null;
+  const nextPresentation=presentation?createCharacterPresentation({...state.presentation,...presentation}):null;
   state.adapter.update(state.handle,{dna,presentation:nextPresentation});
   if(dna)state.dna=dna;
   if(nextPresentation)state.presentation=nextPresentation;
@@ -148,6 +156,13 @@ export function characterRuntimeDiagnostics(){
     premiumBaseFallback:state.handle?.instance?.root?.userData?.characterPremiumBaseFallback??false,
     premiumBaseSource:state.handle?.instance?.root?.userData?.characterPremiumBaseSource??null,
     premiumBaseError:state.handle?.instance?.root?.userData?.characterPremiumBaseError??null,
+    premiumJaguarAvailable:state.handle?.instance?.root?.userData?.characterPremiumJaguarAvailable??false,
+    premiumJaguarActive:state.handle?.instance?.root?.userData?.characterPremiumJaguarActive??false,
+    premiumJaguarMeshCount:state.handle?.instance?.root?.userData?.characterPremiumJaguarMeshCount??0,
+    premiumJaguarVisibleMeshes:state.handle?.instance?.root?.userData?.characterPremiumJaguarVisibleMeshes??0,
+    premiumJaguarBaseOwnedHidden:state.handle?.instance?.root?.userData?.characterPremiumJaguarBaseOwnedHidden??false,
+    premiumJaguarSource:state.handle?.instance?.root?.userData?.characterPremiumJaguarSource??null,
+    premiumJaguarError:state.handle?.instance?.root?.userData?.characterPremiumJaguarError??null,
     premiumHeadColor:state.handle?.instance?.root?.getObjectByName?.('PREMIUM_HEAD')?.material?.color?.getHexString?.()??null,
     premiumTorsoColor:state.handle?.instance?.root?.getObjectByName?.('PREMIUM_TORSO')?.material?.color?.getHexString?.()??null,
     lookFingerprint:state.handle?.instance?.root?.userData?.characterLookFingerprint??null,

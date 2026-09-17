@@ -11,13 +11,26 @@ const box=(group,size,pos,mat,rotation=null,name='costume-part')=>mesh(group,new
 const cone=(group,radius,height,pos,mat,rotation=[0,0,0],name='costume-part')=>mesh(group,new THREE.ConeGeometry(radius,height,10),mat,name,pos,[1,1,1],rotation);
 const spot=(group,radius,pos,mat,scale=[1,.85,.15])=>sphere(group,radius,pos,mat,scale,'costume-jaguar-spot');
 
+const PREMIUM_JAGUAR_BASE_PARTS=Object.freeze(['PREMIUM_HEAD','PREMIUM_HAND_L','PREMIUM_HAND_R','PREMIUM_FOOT_L','PREMIUM_FOOT_R','PREMIUM_SOLE_L','PREMIUM_SOLE_R']);
+function setPremiumJaguarMode(root,enabled){
+  const meshes=Array.isArray(root?.userData?.characterPremiumJaguarMeshes)?root.userData.characterPremiumJaguarMeshes:[];
+  for(const node of meshes)node.visible=!!enabled;
+  if(root?.userData?.characterPremiumBase)for(const name of PREMIUM_JAGUAR_BASE_PARTS){const node=root.getObjectByName(name);if(node)node.visible=!enabled}
+  if(root?.userData){root.userData.characterPremiumJaguarActive=!!enabled&&meshes.length>0;root.userData.characterPremiumJaguarVisibleMeshes=enabled?meshes.filter(node=>node.visible).length:0;root.userData.characterPremiumJaguarBaseOwnedHidden=!!enabled&&PREMIUM_JAGUAR_BASE_PARTS.every(name=>!root.getObjectByName(name)||root.getObjectByName(name).visible===false)}
+  return meshes.length;
+}
+
 export function renderCharacterCostume(root,refs,costumeId){
   const requested=characterCostumeDefinition(costumeId),costume=requested.renderable?requested:characterCostumeDefinition(CHARACTER_COSTUME_NONE);
   root.userData.characterCostumeId=costume.id;root.userData.characterCostumeSlots={...costume.slots};root.userData.characterCostumeRenderable=!!costume.renderable;
   if(refs.headGroup)refs.headGroup.visible=!costume.hideBaseParts?.includes('headwear');
+  setPremiumJaguarMode(root,false);
   if(costume.id===CHARACTER_COSTUME_NONE){root.userData.characterCostumeVisualProfile=null;return costume.id}
   if(costume.id!=='costume.jaguar-warrior.v1')return CHARACTER_COSTUME_NONE;
-  renderJaguar(refs);root.userData.characterCostumeVisualProfile={version:JAGUAR_VISUAL_STYLE.version,language:JAGUAR_VISUAL_STYLE.language,faceFrame:{...JAGUAR_VISUAL_STYLE.faceFrame},spots:JAGUAR_VISUAL_STYLE.spots.budget,feathers:JAGUAR_VISUAL_STYLE.feathers.budget};return costume.id;
+  if(root.userData.characterPremiumJaguarAvailable&&setPremiumJaguarMode(root,true)>=40){
+    root.userData.characterCostumeVisualProfile={version:5,language:'premium-structural-jaguar-v1',premiumStructural:true,trueHoodShell:true,rearLeakPrevented:true,faceFrame:{...JAGUAR_VISUAL_STYLE.faceFrame},spots:6,feathers:5};return costume.id;
+  }
+  renderJaguar(refs);root.userData.characterCostumeVisualProfile={version:JAGUAR_VISUAL_STYLE.version,language:JAGUAR_VISUAL_STYLE.language,faceFrame:{...JAGUAR_VISUAL_STYLE.faceFrame},spots:JAGUAR_VISUAL_STYLE.spots.budget,feathers:JAGUAR_VISUAL_STYLE.feathers.budget,premiumStructural:false};return costume.id;
 }
 
 function renderJaguar(refs){

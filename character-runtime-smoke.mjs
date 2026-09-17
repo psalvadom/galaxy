@@ -30,9 +30,9 @@ const stateC=await mountExperimentalCharacter({actorRoot:c.root,characterId:'coo
 assert.equal(stateC.mode,'primitive');assert.equal(c.body.visible,true);
 const d=actor();
 const stateD=await mountExperimentalCharacter({actorRoot:d.root,characterId:'cook',dna,storage:storageFor('true','cook'),adapter:fakeAdapter,presentation:{roleId:'cook',activity:'idle'}});
-assert.equal(stateD.mode,'humanoid');assert.equal(d.body.visible,false);assert.equal(d.head.visible,false);assert.equal(mountCount,1);
+assert.equal(stateD.mode,'humanoid');assert.equal(stateD.presentation.costumeId,'costume.jaguar-warrior.v1');assert.equal(d.body.visible,false);assert.equal(d.head.visible,false);assert.equal(mountCount,1);
 tickCharacterVisualRuntime(.016);assert.equal(tickCount,1);
-updateExperimentalCharacter(stateD,{presentation:{roleId:'cook',activity:'interact'}});assert.equal(updateCount,1);
+updateExperimentalCharacter(stateD,{presentation:{roleId:'cook',activity:'interact'}});assert.equal(updateCount,1);assert.equal(stateD.presentation.costumeId,'costume.jaguar-warrior.v1');
 assert.equal(characterRuntimeDiagnostics()[0].characterId,'cook');
 assert.equal(disposeExperimentalCharacter(stateD),true);assert.equal(d.body.visible,true);assert.equal(disposeCount,1);
 
