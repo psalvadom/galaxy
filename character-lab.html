@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#06171f" />
   <title>Character Lab — RPMX</title>
   <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
-  <link rel="stylesheet" href="./character-lab.css?v=5" />
+  <link rel="stylesheet" href="./character-lab.css?v=6" />
 </head>
 <body>
   <main class="labShell">
@@ -22,6 +22,8 @@
         <div class="sectionTitle secondary"><span>CARACTERIZACIÓN</span><small>Misma figura · módulos intercambiables</small></div>
         <div id="lookControls" class="lookControls" hidden></div>
         <div id="traitControls" class="traitControls"></div>
+        <div class="sectionTitle secondary"><span>INVENTARIO / GALERÍA</span><small>Disfraces coleccionables</small></div>
+        <div class="inventoryNav"><button id="costumeGalleryNav" class="active">🎁 GALERÍA DE DISFRACES</button><small id="costumeOwnershipSummary">1 EN INVENTARIO</small></div>
         <div class="sectionTitle secondary"><span>ESTADO</span><small>Persistencia local del laboratorio</small></div>
         <div class="buttonGrid">
           <button id="saveBtn">GUARDAR</button><button id="loadBtn">CARGAR</button>
@@ -55,6 +57,10 @@
           <div class="loading" id="loadingState">CARGANDO HUMANOIDE…</div>
           <div class="castLegend" id="castLegend" hidden></div>
         </div>
+        <section id="costumeGalleryPanel" class="costumeGalleryPanel">
+          <div class="costumeGalleryHead"><div><b>GALERÍA DE DISFRACES</b><small>Misma figura · módulos intercambiables · coleccionables</small></div><button id="unequipCostumeBtn" type="button">SIN DISFRAZ</button></div>
+          <div id="costumeGallery" class="costumeGallery" aria-label="Galería de disfraces"></div>
+        </section>
         <div class="stageMeta">
           <div><span>DNA</span><b id="dnaType">SEEDED</b></div>
           <div><span>SEED</span><b id="dnaSeed">42</b></div>
@@ -66,6 +72,6 @@
     </section>
     <footer class="labFooter">Galaxy Character Lab · avatar base fijo · caracterización modular. Gameplay y economía permanecen separados.</footer>
   </main>
-  <script type="module" src="./character-lab.js?v=32"></script>
+  <script type="module" src="./character-lab.js?v=33"></script>
 </body>
 </html>

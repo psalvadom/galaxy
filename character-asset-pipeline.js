@@ -7,6 +7,8 @@ import {CHARACTER_VISUAL_ADAPTER_VERSION,validateCharacterVisualMount} from './c
 import {resolveCharacterPresentationPreset} from './character-presentation-presets.js?v=7';
 import {characterEmotionPose,normalizeCharacterEmotion} from './character-emotion.js?v=1';
 import {CHARACTER_BASE_AVATAR_ID,CHARACTER_CANONICAL_BODY_OVERRIDES,CHARACTER_HAIR_MODULES,CHARACTER_HEADWEAR_MODULES,CHARACTER_APRON_MODULES,CHARACTER_ACCESSORY_MODULES,CHARACTER_GLOVE_MODULES,characterLookFingerprint,characterLookPalette,resolveCharacterLook} from './character-look.js?v=1';
+import {CHARACTER_COSTUME_NONE,characterCostumeDefinition} from './character-costume-registry.js?v=1';
+import {renderCharacterCostume} from './character-costume-renderer.js?v=1';
 
 export const HUMANOID_ASSET_ID='kenney-mini-character-male-a-v1';
 export const HUMANOID_MODEL_URL=new URL('./character-assets/third-party/kenney-mini/character-male-a.glb',import.meta.url).href;
@@ -201,13 +203,23 @@ function ensurePresentationOverlay(root){
     armRightGroup:bind('arm-right','character-presentation-arm-right'),
     legLeftGroup:bind('leg-left','character-presentation-leg-left'),
     legRightGroup:bind('leg-right','character-presentation-leg-right'),
-    propRightGroup:bind(boneByName(root,'hand-right')?'hand-right':'arm-right','character-presentation-prop-right')
+    propRightGroup:bind(boneByName(root,'hand-right')?'hand-right':'arm-right','character-presentation-prop-right'),
+    costumeHeadGroup:bind('head','character-costume-head'),
+    costumeTorsoGroup:bind('torso','character-costume-torso'),
+    costumeHandLeftGroup:bind(boneByName(root,'hand-left')?'hand-left':'arm-left','character-costume-hand-left'),
+    costumeHandRightGroup:bind(boneByName(root,'hand-right')?'hand-right':'arm-right','character-costume-hand-right'),
+    costumeLegLeftGroup:bind('leg-left','character-costume-leg-left'),
+    costumeLegRightGroup:bind('leg-right','character-costume-leg-right'),
+    costumePropLeftGroup:bind(boneByName(root,'hand-left')?'hand-left':'arm-left','character-costume-prop-left')
   };
   if(String(root.userData.characterAssetId||'').startsWith('rpm-base')){
     refs.headGroup.scale.setScalar(.94);
     refs.torsoGroup.scale.setScalar(.92);
     refs.armLeftGroup.scale.setScalar(.90);refs.armRightGroup.scale.setScalar(.90);
     refs.legLeftGroup.scale.setScalar(.90);refs.legRightGroup.scale.setScalar(.90);
+    refs.costumeHeadGroup.scale.setScalar(.94);refs.costumeTorsoGroup.scale.setScalar(.92);
+    refs.costumeHandLeftGroup.scale.setScalar(.90);refs.costumeHandRightGroup.scale.setScalar(.90);
+    refs.costumeLegLeftGroup.scale.setScalar(.90);refs.costumeLegRightGroup.scale.setScalar(.90);refs.costumePropLeftGroup.scale.setScalar(.90);
   }
   root.userData.characterPresentationOverlay=refs;return refs;
 }
@@ -512,7 +524,8 @@ function buildActivityProp(root,refs,preset,activity){
 function applyCharacterPresentation(root,presentation={}){
   const refs=ensurePresentationOverlay(root),preset=resolveCharacterPresentationPreset(presentation),activity=String(presentation?.activity||'idle').toLowerCase(),propActivity=String(presentation?.propActivity||activity).toLowerCase();
   const emotion=String(presentation?.emotion||'NEUTRAL').toUpperCase(),modular=isRPMCandidateV33(root);let look=modular?resolveCharacterLook(preset.id,presentation?.look||{}):null;if(look&&isGalaxyRobot(root))look={...look,hairId:'hair-none'};const lookKey=look?characterLookFingerprint(look):null;
-  const presetChanged=root.userData.characterPresentationPresetId!==preset.id||root.userData.characterLookFingerprint!==lookKey;
+  const requestedCostume=isGalaxyRobot(root)?characterCostumeDefinition(presentation?.costumeId||CHARACTER_COSTUME_NONE).id:CHARACTER_COSTUME_NONE;
+  const presetChanged=root.userData.characterPresentationPresetId!==preset.id||root.userData.characterLookFingerprint!==lookKey||root.userData.characterCostumeId!==requestedCostume;
   if(presetChanged){
     for(const [key,group] of Object.entries(refs))if(key.endsWith('Group'))disposeOwnedGroup(group);
     restoreBaseBodyPalette(root);
@@ -524,6 +537,7 @@ function applyCharacterPresentation(root,presentation={}){
       buildRPMModularLook(root,refs,preset,look,palette);updatePresentationBodyPalette(root,modularPreset,root.userData.characterLastSkin||'#f0c6a4');applyGalaxyRobotRolePalette(root,palette,preset.id);
       root.userData.characterPresentationRole=preset.roleId;root.userData.characterPresentationUniform=preset.uniformId;root.userData.characterOutfitId=`galaxy:${look.topId}:${look.apronId}`;
       root.userData.characterLook=look;root.userData.characterLookFingerprint=lookKey;root.userData.characterBaseAvatarId=look.baseAvatarId;
+      if(isGalaxyRobot(root))renderCharacterCostume(root,refs,requestedCostume);
     }else{
       const hideHair=isRPMBase(root)?!!root.userData.rpmBlueprint?.presentation_modules?.[preset.id]?.cap?.covers_hair:!!preset.hideHair;if(dnaHair)dnaHair.visible=!hideHair;
       if(preset.id!=='base'){
@@ -532,6 +546,7 @@ function applyCharacterPresentation(root,presentation={}){
       }else{root.userData.characterPresentationRole=null;root.userData.characterPresentationUniform=null;root.userData.characterOutfitId=null}
       root.userData.characterLook=null;root.userData.characterLookFingerprint=null;root.userData.characterBaseAvatarId=null;
     }
+    if(!isGalaxyRobot(root)){root.userData.characterCostumeId=CHARACTER_COSTUME_NONE;root.userData.characterCostumeSlots={};root.userData.characterCostumeRenderable=false}
     root.userData.characterPresentationPresetId=preset.id;root.userData.characterAnimationBlend=preset.animationBlend||.14;
   }
   if(presetChanged||root.userData.characterPresentationPropActivity!==propActivity){buildActivityProp(root,refs,preset,propActivity);root.userData.characterPresentationPropActivity=propActivity;}
