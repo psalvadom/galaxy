@@ -753,3 +753,11 @@ Checkpoint: `backups/20260908-192732-p0242-restaurant-identity`
 - Preserves the existing 11-bone carrier and 32 animation actions.
 - NIM remains runtimeReady=false; restaurant gameplay default is unchanged.
 - Adds Blender/GLB/Chrome evidence and NIM asset to release authority.
+
+## P0.36.19F — NIM Canon Match v3 (Lab-only)
+- Replaces the NIM Lab candidate morphology with `nim-base-v3` while retaining NIM v1 as rollback authority.
+- Matches the approved sheet more closely: smaller head/body ratio, longer organic body, reduced head depth, restrained feet, buried shoulder/leg roots.
+- Exact carrier contract remains 11 bones / 32 inherited actions; no gameplay or restaurant-runtime activation.
+- NIM remains `runtimeReady=false` and presentation `Base` only.
+- Blender roundtrip, four-angle Chrome, idle/walk/interact/sit, eye expressions, and Galaxy/Jaguar regressions pass.
+- Cache chain advances Character Lab to `v=42` and its asset-pipeline import to `v=38`.

@@ -1,6 +1,6 @@
 import bpy, json, os, sys
 ROOT=os.path.abspath(os.path.join(os.path.dirname(__file__),'..'))
-GLB=os.path.join(ROOT,'character-assets','rpm','nim-base-v1.glb')
+GLB=os.environ.get('NIM_GLB') or os.path.join(ROOT,'character-assets','rpm','nim-base-v3.glb')
 EXPECTED={'root','leg-left','leg-right','torso','arm-left','forearm-left','hand-left','arm-right','forearm-right','hand-right','head'}
 
 bpy.ops.wm.read_factory_settings(use_empty=True)

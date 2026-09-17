@@ -1,0 +1,117 @@
+{
+  "ok": true,
+  "schema": "rpmx.nim.base.v3",
+  "profile": "canon-match-v3",
+  "blenderVersion": "3.6.23",
+  "carrierArmature": "character-male-a",
+  "carrierBones": [
+    "root",
+    "leg-left",
+    "leg-right",
+    "torso",
+    "arm-left",
+    "forearm-left",
+    "hand-left",
+    "arm-right",
+    "forearm-right",
+    "hand-right",
+    "head"
+  ],
+  "boneCount": 11,
+  "animationActions": 32,
+  "architecture": {
+    "organicRegions": [
+      "NIM_HEAD",
+      "NIM_NECK",
+      "NIM_TORSO",
+      "NIM_ARM_LEFT",
+      "NIM_ARM_RIGHT",
+      "NIM_LEG_LEFT",
+      "NIM_LEG_RIGHT"
+    ],
+    "eyes": [
+      "EYE_L",
+      "EYE_R"
+    ],
+    "visualSeams": "overlap-hidden",
+    "singlePhysicalMesh": false,
+    "extraBones": 0
+  },
+  "boundsM": {
+    "min": [
+      -0.14109,
+      -0.0863,
+      0.01617
+    ],
+    "max": [
+      0.14109,
+      0.1065,
+      0.6285
+    ],
+    "size": [
+      0.28217,
+      0.1928,
+      0.61233
+    ]
+  },
+  "mesh": {
+    "vertices": {
+      "NIM_HEAD": 1278,
+      "NIM_NECK": 478,
+      "NIM_TORSO": 4898,
+      "NIM_ARM_LEFT": 4258,
+      "NIM_ARM_RIGHT": 4258,
+      "NIM_LEG_LEFT": 3602,
+      "NIM_LEG_RIGHT": 3602,
+      "EYE_L": 362,
+      "EYE_R": 362
+    },
+    "triangles": {
+      "NIM_HEAD": 2552,
+      "NIM_NECK": 952,
+      "NIM_TORSO": 9792,
+      "NIM_ARM_LEFT": 8512,
+      "NIM_ARM_RIGHT": 8512,
+      "NIM_LEG_LEFT": 7200,
+      "NIM_LEG_RIGHT": 7200,
+      "EYE_L": 720,
+      "EYE_R": 720
+    },
+    "totalVertices": 23098,
+    "totalTriangles": 46160
+  },
+  "materials": {
+    "skin": {
+      "name": "MAT_NIM_SKIN",
+      "base": "#F4EFE6",
+      "roughness": 0.58,
+      "metallic": 0,
+      "clearcoat": 0.035
+    },
+    "eyes": {
+      "name": "MAT_NIM_EYE",
+      "base": "#2B2B2B",
+      "roughness": 0.22,
+      "metallic": 0.01,
+      "clearcoat": 0.08
+    }
+  },
+  "blend": "visual/nim-canon-v3/source/nim-base-v3.blend",
+  "glb": "visual/nim-canon-v3/exports/nim-base-v3.glb",
+  "runtimeGlb": "character-assets/rpm/nim-base-v3.glb",
+  "approvals": [
+    "visual/nim-canon-v3/approvals/nim-front.png",
+    "visual/nim-canon-v3/approvals/nim-threeQuarter.png",
+    "visual/nim-canon-v3/approvals/nim-side.png",
+    "visual/nim-canon-v3/approvals/nim-back.png",
+    "visual/nim-canon-v3/approvals/nim-walk-threeQuarter.png"
+  ],
+  "gates": {
+    "exact11Bones": true,
+    "organicNoVisibleJointIntent": true,
+    "eyesHeadBound": true,
+    "carrierScale": true,
+    "walkProof": true,
+    "animationsPreserved": true
+  }
+}
