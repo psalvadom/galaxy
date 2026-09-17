@@ -9,7 +9,7 @@ const checks={
  noDuplicateShift:!(/if\(interruptedRecovery\)[^{]*\{[^}]*resetDayState\(/s.test(app)),
  persisted:app.includes("persistStoryAuthority('story-zero-interrupted-day-recovered')"),
  preopenCopy:app.includes("'DÍA RECUPERADO'"),
- app157:html.includes('app.js?v=186')
+ app157:html.includes('app.js?v=187')
 };
 if(!Object.values(checks).every(Boolean)){console.error(checks);process.exit(1)}
 console.log('story-zero-interrupted-day-recovery-smoke PASS',JSON.stringify(checks));

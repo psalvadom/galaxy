@@ -4,7 +4,7 @@ const app=fs.readFileSync(new URL('./app.js',import.meta.url),'utf8');
 const html=fs.readFileSync(new URL('./index.html',import.meta.url),'utf8');
 const css=fs.readFileSync(new URL('./styles.css',import.meta.url),'utf8');
 assert(html.includes('id="roomBuildBuyTable"')&&html.includes('id="roomBuildStaffToggle"'));
-assert(html.includes('app.js?v=186')&&html.includes('styles.css?v=83'));
+assert(html.includes('app.js?v=187')&&html.includes('styles.css?v=83'));
 assert(app.includes('buildStaffPaletteOpen=false'));
 assert(app.includes("roomBuildStaffToggle?.addEventListener('click'"));
 assert(app.includes("roomBuildBuyTableBtn?.addEventListener('click',()=>setFurniturePanel(!furniturePanelOpen))"));

@@ -1,4 +1,5 @@
 export const WALL_BAR_VERSION=1;
+export const WALL_BAR_SEAT_SEMANTICS_VERSION=1;
 
 const finite=(value,fallback=0)=>Number.isFinite(Number(value))?Number(value):fallback;
 const rotate=(x,z,yaw=0)=>{const c=Math.cos(yaw),s=Math.sin(yaw);return {x:x*c-z*s,z:x*s+z*c}};
@@ -16,6 +17,13 @@ export const WALL_BAR_GEOMETRY=Object.freeze({
 
 export function barRearVector(rotation=0){return rotate(0,1,finite(rotation))}
 export function barOpenVector(rotation=0){return rotate(0,-1,finite(rotation))}
+
+export function resolveWallBarSeatSlots({mode='island',assignedSlots=[0,1,2,3],openSlots=[0,1],maxSeats=4,wallSeatLimit=2}={}){
+ const limit=Math.max(0,Math.floor(finite(maxSeats,4))),assigned=[...new Set((Array.isArray(assignedSlots)?assignedSlots:[]).map(x=>Math.floor(finite(x,-1))).filter(x=>x>=0&&x<limit))].sort((a,b)=>a-b);
+ if(String(mode)!=='wall')return assigned;
+ const open=[...new Set((Array.isArray(openSlots)?openSlots:[]).map(x=>Math.floor(finite(x,-1))).filter(x=>x>=0&&x<limit))],count=Math.min(assigned.length,Math.max(0,Math.floor(finite(wallSeatLimit,2))),open.length);
+ return open.slice(0,count);
+}
 
 export function resolveWallBarAttachment({seatType='table',x=0,z=0,rotation=0,walls=[],geometry=WALL_BAR_GEOMETRY}={}){
  const base={mode:'island',wallId:null,x:finite(x),z:finite(z),rear:barRearVector(rotation),open:barOpenVector(rotation)};

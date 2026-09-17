@@ -641,3 +641,12 @@ Checkpoint: `backups/20260908-192732-p0242-restaurant-identity`
 - Headwear editing is disabled while a costume that owns headwear is equipped; unequip restores the underlying modular controls.
 - QA: collectible/registry smoke PASS; dedicated browser costume gate PASS for gallery, equip/unequip/reequip and animation persistence; full Galaxy Robot Lab E2E remains PASS for four roles × idle/walk/interact/sit, carry props, cast and game view.
 - Character Lab cache advances to `character-lab.js?v=33`, `character-lab.css?v=6`; its shared character pipeline import advances to `character-asset-pipeline.js?v=29`.
+
+## P0.36.15 — Wall Bar Surface Semantics (2026-09-17)
+- Wall-attached bars no longer keep stools or guest capacity on the wall side: a four-stool island resolves to two effective open-side seats while attached.
+- Assigned stool ownership is preserved separately from effective runtime seats, so detaching the bar restores the original island capacity automatically.
+- Wall bars reflow available stools to front/open slots instead of depending on the stored seat-slot IDs; one owned stool yields one open seat, two or more yield at most two wall seats.
+- Placement, rotation and saved-layout restoration reconcile surface seat semantics before navigation validation, so hidden wall-side stools are also removed from collision/path obstacles.
+- Island bars remain bilateral 2+2 with per-slot tableware from P0.36.13; wall bars retain the same service-surface authority with only effective seat topology changing.
+- QA adds `wall-bar-seat-semantics-smoke.mjs` and Browser Release Gate coverage for island → lateral wall → back wall → island capacity restoration.
+- `wall-bar-engine.js` cache advances to `v=2`; app cache advances to `app.js?v=187`.
