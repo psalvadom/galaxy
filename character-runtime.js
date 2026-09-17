@@ -10,7 +10,7 @@ import {
   loadActiveCharacterVisualProvider,
   normalizeCharacterVisualProvider
 } from './character-system.js?v=4';
-import {humanoidCharacterVisualAdapter,rpmCandidateCharacterVisualAdapter,galaxyRobotCharacterVisualAdapter} from './character-asset-pipeline.js?v=31';
+import {humanoidCharacterVisualAdapter,rpmCandidateCharacterVisualAdapter,galaxyRobotCharacterVisualAdapter} from './character-asset-pipeline.js?v=32';
 import {characterIsTargeted} from './character-targeting.js?v=1';
 import {quaterniusCookCharacterVisualAdapter} from './character-outfit-quaternius.js';
 
@@ -69,7 +69,7 @@ export async function mountExperimentalCharacter({
   provider=null,adapter=undefined,adapters=null
 }={}){
   const normalizedPresentation=createCharacterPresentation(presentation||{});
-  const input={actorRoot,characterId:String(characterId??''),presentation:normalizedPresentation};
+  const input={actorRoot,characterId:String(characterId??''),presentation:normalizedPresentation,storage};
   const resolvedDNA=resolveDNA(storage,dna);
   const providerRequested=resolveProvider(storage,provider);
   const candidates=adapterCandidates({provider:providerRequested,adapter,adapters});
@@ -143,6 +143,13 @@ export function characterRuntimeDiagnostics(){
     baseAvatarId:state.handle?.instance?.root?.userData?.characterBaseAvatarId??null,
     visualVariant:state.handle?.instance?.root?.userData?.characterVisualVariant??null,
     skeletonPreserved:state.handle?.instance?.root?.userData?.characterRobotSkeletonPreserved??null,
+    premiumBase:state.handle?.instance?.root?.userData?.characterPremiumBase??false,
+    premiumBaseRequested:state.handle?.instance?.root?.userData?.characterPremiumBaseRequested??false,
+    premiumBaseFallback:state.handle?.instance?.root?.userData?.characterPremiumBaseFallback??false,
+    premiumBaseSource:state.handle?.instance?.root?.userData?.characterPremiumBaseSource??null,
+    premiumBaseError:state.handle?.instance?.root?.userData?.characterPremiumBaseError??null,
+    premiumHeadColor:state.handle?.instance?.root?.getObjectByName?.('PREMIUM_HEAD')?.material?.color?.getHexString?.()??null,
+    premiumTorsoColor:state.handle?.instance?.root?.getObjectByName?.('PREMIUM_TORSO')?.material?.color?.getHexString?.()??null,
     lookFingerprint:state.handle?.instance?.root?.userData?.characterLookFingerprint??null,
     look:state.handle?.instance?.root?.userData?.characterLook??null,
     renderedProportions:state.handle?.instance?.root?.userData?.characterRenderedProportions??null,

@@ -20,6 +20,9 @@ export const RPM_CANDIDATE_ASSET_ID='rpm-base-v3-3';
 export const RPM_CANDIDATE_MODEL_URL=new URL('./character-assets/rpm/rpm-base-v3-3.glb',import.meta.url).href;
 export const RPM_CANDIDATE_BLUEPRINT_URL=new URL('./character-assets/rpm/rpm-canonical-blueprint-v3-3.json',import.meta.url).href;
 export const GALAXY_ROBOT_VARIANT_ID='galaxy-robot-v1';
+export const GALAXY_PREMIUM_BASE_ASSET_ID='galaxy-robot-premium-base-v1';
+export const GALAXY_PREMIUM_BASE_MODEL_URL=new URL('./character-assets/rpm/galaxy-robot-v1-premium-base.glb',import.meta.url).href;
+export const GALAXY_PREMIUM_BASE_FEATURE_KEY='rpmx.character.galaxyPremiumBase.v1';
 export const HUMANOID_BASE_SCALE=1.05;
 export const HUMANOID_SUPPORTED_TRAITS=Object.freeze(['height','shoulders','torso','legs','head','skin','hairStyle','hairColor']);
 export const HUMANOID_ANIMATION_ALIASES=Object.freeze({
@@ -48,8 +51,14 @@ function loadRPMTemplateFor(assetId,modelUrl,blueprintUrl){
 }
 function loadRPMTemplate(){return loadRPMTemplateFor(RPM_BASE_ASSET_ID,RPM_BASE_MODEL_URL,RPM_BLUEPRINT_URL)}
 function loadRPMCandidateTemplate(){return loadRPMTemplateFor(RPM_CANDIDATE_ASSET_ID,RPM_CANDIDATE_MODEL_URL,RPM_CANDIDATE_BLUEPRINT_URL)}
+function loadGalaxyPremiumTemplate(){return loadRPMTemplateFor(GALAXY_PREMIUM_BASE_ASSET_ID,GALAXY_PREMIUM_BASE_MODEL_URL,RPM_CANDIDATE_BLUEPRINT_URL)}
 export function preloadRPMBaseAsset(){return loadRPMTemplate()}
 export function preloadRPMCandidateAsset(){return loadRPMCandidateTemplate()}
+export function preloadGalaxyPremiumBaseAsset(){return loadGalaxyPremiumTemplate()}
+export function galaxyPremiumBaseEnabled(storage=globalThis.localStorage,search=globalThis.location?.search||''){
+  try{const q=new URLSearchParams(String(search||'')),value=q.get('galaxyPremium');if(value==='1'||value==='true')return true;if(value==='0'||value==='false')return false}catch{}
+  try{return storage?.getItem?.(GALAXY_PREMIUM_BASE_FEATURE_KEY)==='true'}catch{return false}
+}
 function isRPMV2(root){return /^rpm-base-v(?:2|3)/.test(String(root?.userData?.characterAssetId||''))}
 function isRPMV3(root){return String(root?.userData?.characterAssetId||'').startsWith('rpm-base-v3')}
 function rpmBlueprintMetrics(root){
@@ -75,7 +84,7 @@ function ensureDNAAppearance(root){
   const cached=root.userData.characterDNAAppearance;if(cached)return cached;
   const headBone=boneByName(root,'head');if(!headBone)return null;
   const sourceHead=root.getObjectByName('head-mesh'),rpm=String(root.userData.characterAssetId||'').startsWith('rpm-base'),rpm2=isRPMV2(root),robot=isGalaxyRobot(root),metrics=rpm2?rpmBlueprintMetrics(root):null;
-  const group=new THREE.Group();group.name='character-dna-head';
+  const group=new THREE.Group();group.name='character-dna-head';if(isGalaxyPremiumRoot(root))group.rotation.y=Math.PI;
   const skinMaterials=[],faceMaterials=[];let face=null,skinMaterial=null;
   if(rpm2&&sourceHead&&!robot){
     sourceHead.visible=true;sourceHead.traverse(node=>{if(!(node.isMesh||node.isSkinnedMesh)||!node.material)return;const cloneMat=m=>{const c=m.clone();(String(c.name||'').includes('rpm_face')?faceMaterials:skinMaterials).push(c);return c};if(Array.isArray(node.material))node.material=node.material.map(cloneMat);else node.material=cloneMat(node.material)});
@@ -213,6 +222,7 @@ function ensurePresentationOverlay(root){
     costumeLegRightGroup:bind('leg-right','character-costume-leg-right'),
     costumePropLeftGroup:bind(boneByName(root,'hand-left')?'hand-left':'arm-left','character-costume-prop-left')
   };
+  if(isGalaxyPremiumRoot(root))for(const group of Object.values(refs))if(group?.isGroup)group.rotation.y=Math.PI;
   if(String(root.userData.characterAssetId||'').startsWith('rpm-base')){
     refs.headGroup.scale.setScalar(.94);
     refs.torsoGroup.scale.setScalar(.92);
@@ -305,6 +315,7 @@ function paletteColor(preset,key,skinColor){
 function isRPMBase(root){return String(root?.userData?.characterAssetId||'').startsWith('rpm-base-')}
 function isRPMCandidateV33(root){return String(root?.userData?.characterAssetId||'')===RPM_CANDIDATE_ASSET_ID}
 function isGalaxyRobot(root){return root?.userData?.characterVisualVariant===GALAXY_ROBOT_VARIANT_ID}
+function isGalaxyPremiumRoot(root){return isGalaxyRobot(root)&&root?.userData?.characterPremiumBase===true}
 function canonicalCandidateDNA(dna){return customizeCharacterDNA(dna,CHARACTER_CANONICAL_BODY_OVERRIDES)}
 function rpmRolePalette(preset){
   const base=preset?.palette;if(!base)return base;
@@ -444,6 +455,13 @@ function addBoneLink(parent,child,radius,material,name){
 }
 function ensureGalaxyRobotShell(root){
   if(!isGalaxyRobot(root))return null;if(root.userData.characterRobotShell)return root.userData.characterRobotShell;
+  if(isGalaxyPremiumRoot(root)){
+    for(const eyeName of ['PREMIUM_EYE_0','PREMIUM_EYE_1']){const eye=root.getObjectByName(eyeName);if(eye)eye.visible=false}
+    const premiumMeshes=[];root.traverse(node=>{if(node.isMesh&&String(node.name||'').startsWith('PREMIUM_')){if(node.material)node.material=Array.isArray(node.material)?node.material.map(m=>m.clone()):node.material.clone();premiumMeshes.push(node)}});
+    const refs={groups:[],meshes:premiumMeshes,premium:true};
+    const style=GALAXY_ROBOT_VISUAL_STYLE;root.userData.characterRobotVisualProfile={version:style.version,language:style.language,facePlate:{...style.facePlate},face:{...style.face},visor:{...style.facePlate},torso:{...style.torso},detail:{...style.detail},premiumBase:true,source:'blender-glb'};
+    root.userData.characterFacePlateIntegrated=true;root.userData.characterRobotShell=refs;root.userData.characterRobotSkeletonPreserved=true;root.userData.characterPremiumBaseSource='blender-glb';return refs;
+  }
   const body=root.getObjectByName('body-mesh'),headMesh=root.getObjectByName('head-mesh');if(body)body.visible=false;if(headMesh)headMesh.visible=false;
   const dna=root.userData.characterDNAAppearance;if(dna){if(dna.face)dna.face.visible=false;if(dna.panel)dna.panel.visible=false;if(dna.hair)dna.hair.visible=false}
   const style=GALAXY_ROBOT_VISUAL_STYLE,h=style.head,v=style.facePlate,t=style.torso,l=style.limbs;
@@ -463,8 +481,8 @@ function ensureGalaxyRobotShell(root){
 function applyGalaxyRobotRolePalette(root,palette,presetId){
   if(!isGalaxyRobot(root))return;
   const top=new THREE.Color(presetId==='base'?0xf2f5f2:(palette?.top??0xf2f5f2)),accent=new THREE.Color(palette?.accent??0x2aa89b);
-  for(const name of ['robot-torso-shell','robot-upper-arm-left','robot-upper-arm-right']){const mesh=root.getObjectByName(name);if(mesh?.material?.color)mesh.material.color.copy(top)}
-  const ring=root.getObjectByName('robot-chest-ring');if(ring?.material?.color)ring.material.color.copy(accent);
+  for(const name of ['robot-torso-shell','robot-upper-arm-left','robot-upper-arm-right','PREMIUM_TORSO','PREMIUM_UPPER_ARM_L','PREMIUM_UPPER_ARM_R']){const mesh=root.getObjectByName(name);if(mesh?.material?.color)mesh.material.color.copy(top)}
+  for(const name of ['robot-chest-ring','PREMIUM_CHEST_RING']){const ring=root.getObjectByName(name);if(ring?.material?.color)ring.material.color.copy(accent)}
 }
 function buildRoleAttachments(root,refs,preset){
   if(!preset?.palette)return;
@@ -631,9 +649,9 @@ function retargetRPMArmClips(clips,contract,poses){
     return clip;
   });
 }
-async function createInstanceFromTemplate(template,assetId,{dna,presentation=null,visualVariant=null}={}){
+async function createInstanceFromTemplate(template,assetId,{dna,presentation=null,visualVariant=null,premiumBase=false}={}){
   const root=cloneSkeleton(template.scene);
-  root.name='character-humanoid-visual';root.userData.characterAssetId=assetId;if(visualVariant)root.userData.characterVisualVariant=visualVariant;
+  root.name='character-humanoid-visual';root.userData.characterAssetId=assetId;if(visualVariant)root.userData.characterVisualVariant=visualVariant;if(premiumBase){root.userData.characterPremiumBase=true;root.userData.characterPremiumBaseVersion=1;root.userData.characterPremiumBaseSource='blender-glb';root.rotation.y=Math.PI}
   root.userData.characterPresentation=presentation;
   if(template.rpmBlueprint)root.userData.rpmBlueprint=template.rpmBlueprint;
   captureCharacterHandRig(root);
@@ -644,7 +662,7 @@ async function createInstanceFromTemplate(template,assetId,{dna,presentation=nul
   const captureAnimation=()=>{for(const [bone,{animated}] of poses){animated.position.copy(bone.position);animated.quaternion.copy(bone.quaternion);animated.scale.copy(bone.scale)}};
   const captureDNA=()=>{for(const [bone,state] of poses)state.dnaScale.copy(bone.scale).divide(state.rest.scale)};
   const armMotion=root.userData.rpmBlueprint?.motion_contract?.arm_chain||null,armPivots=new Map();
-  if(armMotion?.fixed_visual_pivot){
+  if(armMotion?.fixed_visual_pivot&&!isGalaxyPremiumRoot(root)){
     const bp=root.userData.rpmBlueprint,section=bp.arm_parts.skin_sections[0],H=bp.model.head_unit,body=root.getObjectByName('body-mesh');
     root.updateMatrixWorld(true);
     for(const [name,sign] of [['arm-left',1],['arm-right',-1]]){
@@ -701,7 +719,14 @@ async function createInstanceFromTemplate(template,assetId,{dna,presentation=nul
 export async function createHumanoidInstance(options={}){return createInstanceFromTemplate(await loadTemplate(),HUMANOID_ASSET_ID,options)}
 export async function createRPMBaseInstance(options={}){return createInstanceFromTemplate(await loadRPMTemplate(),RPM_BASE_ASSET_ID,options)}
 export async function createRPMCandidateInstance(options={}){const dna=canonicalCandidateDNA(options.dna);return createInstanceFromTemplate(await loadRPMCandidateTemplate(),RPM_CANDIDATE_ASSET_ID,{...options,dna})}
-export async function createGalaxyRobotInstance(options={}){const dna=canonicalCandidateDNA(options.dna);return createInstanceFromTemplate(await loadRPMCandidateTemplate(),RPM_CANDIDATE_ASSET_ID,{...options,dna,visualVariant:GALAXY_ROBOT_VARIANT_ID})}
+export async function createGalaxyRobotInstance(options={}){
+  const dna=canonicalCandidateDNA(options.dna),premiumRequested=options.premiumBase??galaxyPremiumBaseEnabled(options.storage,options.search);
+  if(premiumRequested){
+    try{const instance=await createInstanceFromTemplate(await loadGalaxyPremiumTemplate(),RPM_CANDIDATE_ASSET_ID,{...options,dna,visualVariant:GALAXY_ROBOT_VARIANT_ID,premiumBase:true});instance.root.userData.characterPremiumBaseRequested=true;instance.root.userData.characterPremiumBaseFallback=false;return instance}
+    catch(error){const instance=await createInstanceFromTemplate(await loadRPMCandidateTemplate(),RPM_CANDIDATE_ASSET_ID,{...options,dna,visualVariant:GALAXY_ROBOT_VARIANT_ID,premiumBase:false});instance.root.userData.characterPremiumBaseRequested=true;instance.root.userData.characterPremiumBase=false;instance.root.userData.characterPremiumBaseFallback=true;instance.root.userData.characterPremiumBaseSource=null;instance.root.userData.characterPremiumBaseError=String(error?.message||error);return instance}
+  }
+  const instance=await createInstanceFromTemplate(await loadRPMCandidateTemplate(),RPM_CANDIDATE_ASSET_ID,{...options,dna,visualVariant:GALAXY_ROBOT_VARIANT_ID,premiumBase:false});instance.root.userData.characterPremiumBaseRequested=false;instance.root.userData.characterPremiumBase=false;instance.root.userData.characterPremiumBaseFallback=false;return instance;
+}
 
 export function applyHumanoidDNA(instance,dna){
   if(!instance?.root)throw new Error('humanoid instance required');
@@ -772,8 +797,8 @@ export const rpmCandidateCharacterVisualAdapter=Object.freeze({
 
 export const galaxyRobotCharacterVisualAdapter=Object.freeze({
   contractVersion:CHARACTER_VISUAL_ADAPTER_VERSION,mode:'humanoid',providerId:'rpm34',
-  async mount(input){const check=validateCharacterVisualMount(input);if(!check.ok)throw new Error(check.errors.join('; '));const instance=await createGalaxyRobotInstance({dna:input.dna,presentation:input.presentation});input.actorRoot.add(instance.root);return {actorRoot:input.actorRoot,characterId:String(input.characterId),instance,dna:canonicalCandidateDNA(input.dna),presentation:input.presentation}},
+  async mount(input){const check=validateCharacterVisualMount(input);if(!check.ok)throw new Error(check.errors.join('; '));const instance=await createGalaxyRobotInstance({dna:input.dna,presentation:input.presentation,storage:input.storage});input.actorRoot.add(instance.root);return {actorRoot:input.actorRoot,characterId:String(input.characterId),instance,dna:canonicalCandidateDNA(input.dna),presentation:input.presentation}},
   update(handle,{dna=null,presentation=null}={}){if(!handle?.instance)throw new Error('rpm34 handle required');if(dna){const next=canonicalCandidateDNA(dna);applyHumanoidDNA(handle.instance,next);handle.dna=next}if(presentation){handle.presentation=presentation;applyHumanoidPresentation(handle.instance,presentation);const activity=String(presentation.activity||'idle').toLowerCase();handle.instance.play(HUMANOID_ANIMATION_ALIASES[activity]?activity:'idle')}},
   tick(handle,dt){handle?.instance?.tick?.(dt)},
-  dispose(handle){if(!handle?.instance)return;const root=handle.instance.root,refs=root.userData.characterPresentationOverlay;handle.instance.mixer.stopAllAction();handle.instance.mixer.uncacheRoot(root);if(refs)for(const [key,group] of Object.entries(refs))if(key.endsWith('Group'))disposeOwnedGroup(group);for(const group of root.userData.characterRobotShell?.groups||[])disposeOwnedGroup(group);root.removeFromParent()}
+  dispose(handle){if(!handle?.instance)return;const root=handle.instance.root,refs=root.userData.characterPresentationOverlay;handle.instance.mixer.stopAllAction();handle.instance.mixer.uncacheRoot(root);if(refs)for(const [key,group] of Object.entries(refs))if(key.endsWith('Group'))disposeOwnedGroup(group);for(const group of root.userData.characterRobotShell?.groups||[])disposeOwnedGroup(group);if(root.userData.characterRobotShell?.premium)for(const mesh of root.userData.characterRobotShell.meshes||[]){const materials=Array.isArray(mesh.material)?mesh.material:[mesh.material];for(const material of materials)material?.dispose?.()}root.removeFromParent()}
 });

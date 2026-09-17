@@ -693,3 +693,17 @@ Checkpoint: `backups/20260908-192732-p0242-restaurant-identity`
 - Builder UI reports owned/active stools and the effective wall-bar length.
 - Browser QA covers a valid 4-seat lateral wall bar, a valid 2-seat short back-wall bar, and a rejected 4-seat back-wall configuration where caja/cocina consume the available span.
 - `wall-bar-engine.js` cache advances to `v=4`; app cache advances to `app.js?v=192`.
+
+## P0.36.18C — Premium Galaxy Runtime Mount (2026-09-17)
+
+- Adds Blender-authored `character-assets/rpm/galaxy-robot-v1-premium-base.glb` to provider `rpm34` behind `rpmx.character.galaxyPremiumBase.v1`.
+- Character Lab may opt in with `?asset=rpm34&galaxyPremium=1`; `galaxyPremium=0` explicitly selects the procedural baseline.
+- Default remains OFF, so existing Galaxy runtime behavior is unchanged until the premium flag is enabled.
+- Premium mount preserves the shared 11-bone carrier, 32 animations, CharacterDNA, presentation presets and costume slots.
+- Premium mesh materials are cloned per part before role recoloring so uniforms cannot recolor the white head shell.
+- Runtime normalizes the Blender GLB forward axis at the adapter boundary; face features and modular overlays receive the matching correction.
+- Baked Blender eye meshes are hidden and runtime emotion eyes remain authoritative.
+- Failed premium asset loads fall back to the existing procedural Galaxy shell and expose fallback/error diagnostics.
+- Cache graph: `app.js?v=193` → `character-runtime.js?v=19` → `character-asset-pipeline.js?v=32`; Character Lab `v=36`.
+- Release authority includes the premium GLB.
+- Guerrero Jaguar remains procedural in this checkpoint; its rear hood clearance defect remains scheduled for the next structural costume pass.
