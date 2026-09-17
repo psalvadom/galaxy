@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 const app=fs.readFileSync(new URL('./app.js',import.meta.url),'utf8');
-assert(app.includes('BAR_SEATING_SEMANTICS_VERSION=1'));
+assert(app.includes('BAR_SEATING_SEMANTICS_VERSION=2'));
 assert.equal((app.match(/side:'front'/g)||[]).length>=2,true);
 assert.equal((app.match(/side:'back'/g)||[]).length>=2,true);
 assert(app.includes("seatLocals=bar?BAR_SEAT_LAYOUT.map(slot=>[...slot.occupant])"));

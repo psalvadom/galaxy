@@ -1,5 +1,5 @@
-export const WALL_BAR_VERSION=2;
-export const WALL_BAR_SEAT_SEMANTICS_VERSION=2;
+export const WALL_BAR_VERSION=3;
+export const WALL_BAR_SEAT_SEMANTICS_VERSION=3;
 
 const finite=(value,fallback=0)=>Number.isFinite(Number(value))?Number(value):fallback;
 const rotate=(x,z,yaw=0)=>{const c=Math.cos(yaw),s=Math.sin(yaw);return {x:x*c+z*s,z:-x*s+z*c}};
@@ -23,11 +23,16 @@ export function resolveWallBarOpenSign({x=0,z=0,rotation=0,bounds=null,probeDist
  const neg=score(-1),pos=score(1);if(Math.abs(pos-neg)<1e-9)return finite(preferredSign,-1)>=0?1:-1;return pos>neg?1:-1;
 }
 
-export function resolveWallBarSeatSlots({mode='island',assignedSlots=[0,1,2,3],openSlots=[0,1],maxSeats=4,wallSeatLimit=2}={}){
+export function resolveWallBarSeatSlots({mode='island',assignedSlots=[0,1,2,3],openSlots=[0,1,2,3],maxSeats=4,wallSeatLimit=4}={}){
  const limit=Math.max(0,Math.floor(finite(maxSeats,4))),assigned=[...new Set((Array.isArray(assignedSlots)?assignedSlots:[]).map(x=>Math.floor(finite(x,-1))).filter(x=>x>=0&&x<limit))].sort((a,b)=>a-b);
  if(String(mode)!=='wall')return assigned;
  const open=[...new Set((Array.isArray(openSlots)?openSlots:[]).map(x=>Math.floor(finite(x,-1))).filter(x=>x>=0&&x<limit))],count=Math.min(assigned.length,Math.max(0,Math.floor(finite(wallSeatLimit,2))),open.length);
  return open.slice(0,count);
+}
+
+export function wallBarGeometryForSeats({seatCount=2,geometry=WALL_BAR_GEOMETRY}={}){
+ const count=Math.max(0,Math.min(4,Math.floor(finite(seatCount,2)))),halfLength=count>=4?1.22:count===3?1.05:geometry.halfLength;
+ return {...geometry,halfLength};
 }
 
 export function resolveWallBarAttachment({seatType='table',x=0,z=0,rotation=0,walls=[],geometry=WALL_BAR_GEOMETRY}={}){
@@ -37,8 +42,8 @@ export function resolveWallBarAttachment({seatType='table',x=0,z=0,rotation=0,wa
  for(const wall of walls){
   const outward={x:finite(wall?.outward?.x),z:finite(wall?.outward?.z)},positiveDot=dot(positive,outward),negativeDot=dot(negative,outward),wallLocalSign=positiveDot>=.985?1:negativeDot>=.985?-1:0;
   if(!wallLocalSign)continue;
-  const tangentAxis=wall?.tangentAxis==='x'?'x':'z',tangent=base[tangentAxis];
-  if(tangent<finite(wall?.tangentMin,-Infinity)||tangent>finite(wall?.tangentMax,Infinity))continue;
+  const tangentAxis=wall?.tangentAxis==='x'?'x':'z',tangent=base[tangentAxis],tangentMargin=Math.max(0,finite(geometry?.halfLength));
+  if(tangent<finite(wall?.tangentMin,-Infinity)+tangentMargin||tangent>finite(wall?.tangentMax,Infinity)-tangentMargin)continue;
   const current=outward.x*base.x+outward.z*base.z,target=finite(wall?.plane)-geometry.rearTopEdge;
   const delta=target-current;if(Math.abs(delta)>geometry.snapDistance)continue;
   const openSign=-wallLocalSign,open=rotate(0,openSign,rotation),wallVector=rotate(0,wallLocalSign,rotation),candidate={...base,mode:'wall',wallId:String(wall?.id||'wall'),wallLabel:String(wall?.label||wall?.id||'PARED'),x:base.x+outward.x*delta,z:base.z+outward.z*delta,distance:Math.abs(delta),wallLocalSign,openSign,open,wall:wallVector};

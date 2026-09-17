@@ -683,3 +683,13 @@ Checkpoint: `backups/20260908-192732-p0242-restaurant-identity`
 - This prevents stools/service targets from appearing beyond the visible room wall when a persisted or rotated wall bar presents the opposite local orientation.
 - QA now records world-space stool positions and requires every visible wall-bar stool to remain inside the room bounds; engine smokes cover both `openSign=-1` and `openSign=+1`.
 - `wall-bar-engine.js` cache advances to `v=3`; app cache advances to `app.js?v=191`.
+
+## P0.36.15.3 — Four-Seat Wall Bar Capacity (2026-09-17)
+- Wall bars can now use all four owned stools on the open side when the wall segment has enough physical length.
+- The bar expands with capacity: 1–2 wall seats keep the 1.70 m footprint, 3 seats use 2.05 m, and 4 seats use 2.40 m; island bars remain 1.70 m with bilateral 2+2 seating.
+- Four-seat wall layout uses four open-side stool positions at realistic spacing; occupant targets and per-slot plate/cup/food/bill positions follow the expanded layout.
+- Collision geometry expands with the rendered bar. Wall attachment now accounts for tangent length, so a long bar cannot extend through the end of a wall or into fixed equipment.
+- Adding a third/fourth stool validates the expanded footprint before persistence and rejects the assignment if that wall segment cannot physically support it.
+- Builder UI reports owned/active stools and the effective wall-bar length.
+- Browser QA covers a valid 4-seat lateral wall bar, a valid 2-seat short back-wall bar, and a rejected 4-seat back-wall configuration where caja/cocina consume the available span.
+- `wall-bar-engine.js` cache advances to `v=4`; app cache advances to `app.js?v=192`.

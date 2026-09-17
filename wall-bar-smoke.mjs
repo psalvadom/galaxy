@@ -1,11 +1,16 @@
 import assert from 'node:assert/strict';
-import {WALL_BAR_VERSION,resolveWallBarAttachment,resolveWallBarOpenSign,wallBarFootprintBounds,wallBarServicePoint,boundsOverlap} from './wall-bar-engine.js';
+import {WALL_BAR_VERSION,resolveWallBarAttachment,resolveWallBarOpenSign,wallBarGeometryForSeats,wallBarFootprintBounds,wallBarServicePoint,boundsOverlap} from './wall-bar-engine.js';
 
 const walls=[
  {id:'back',label:'FONDO',outward:{x:0,z:1},plane:2.37,tangentAxis:'x',tangentMin:-2.62,tangentMax:2.62},
  {id:'left',label:'LATERAL',outward:{x:-1,z:0},plane:3.44,tangentAxis:'z',tangentMin:-2.14,tangentMax:1.64}
 ];
-assert.equal(WALL_BAR_VERSION,2);
+assert.equal(WALL_BAR_VERSION,3);
+const geometry3=wallBarGeometryForSeats({seatCount:3}),geometry4=wallBarGeometryForSeats({seatCount:4});
+assert.equal(+geometry3.halfLength.toFixed(2),1.05);assert.equal(+geometry4.halfLength.toFixed(2),1.22);
+const longSide=resolveWallBarAttachment({seatType:'bar',x:-3,z:-.5,rotation:Math.PI/2,walls,geometry:geometry4});
+assert.equal(longSide.mode,'wall');assert.equal(longSide.wallId,'left');
+const tooCloseToEnd=resolveWallBarAttachment({seatType:'bar',x:-3,z:-1.5,rotation:Math.PI/2,walls,geometry:geometry4});assert.equal(tooCloseToEnd.mode,'island');
 const back=resolveWallBarAttachment({seatType:'bar',x:0,z:2,rotation:0,walls});
 assert.equal(back.mode,'wall');assert.equal(back.wallId,'back');assert(Math.abs(back.z-2.16)<1e-9);assert.equal(back.open.z,-1);
 const side=resolveWallBarAttachment({seatType:'bar',x:-3,z:0,rotation:Math.PI/2,walls});

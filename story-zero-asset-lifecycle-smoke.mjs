@@ -27,7 +27,7 @@ const one=createFirstBusinessStory({id:'one',profileId:'p',name:'UNA MESA',locat
 for(const id of ['permit.operation','service.power','service.water','service.internet','kitchen.basic','payment.basic','staff.waiter','staff.cook','dining.table'])purchaseStorySetupItem(one,cfg,id);
 one.storyState.business.kitchenFlow.prepStock=3;ok(deriveOpeningReadiness(one,cfg).canOpen,'one installed table opens');ok(cashBalance(one.storyState)===118400,'one-table minimum cash snapshot');
 ok(cfg.assetLifecycle.table.baseResaleRate===.6&&cfg.assetLifecycle.table.minInstalled===1,'config policy');
-ok(html.includes('id="tableAssetPanel"')&&html.includes('app.js?v=191')&&html.includes('styles.css?v=83'),'asset panel/cache');
+ok(html.includes('id="tableAssetPanel"')&&html.includes('app.js?v=192')&&html.includes('styles.css?v=83'),'asset panel/cache');
 ok(app.includes('sellSelectedStoryTableAction')&&app.includes('storeSelectedStoryTableAction')&&app.includes('purchaseStoryTableInPreopen'),'asset actions wired');
 ok(app.includes('story-zero-lobby.js?v=9')&&app.includes('story-zero-rules.js?v=7')&&app.includes('story-zero.json?v=4'),'module cache guards');
 console.log('story-zero-asset-lifecycle-smoke PASS');
