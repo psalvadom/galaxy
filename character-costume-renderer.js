@@ -1,5 +1,6 @@
 import * as THREE from './vendor/three.module.js';
 import {CHARACTER_COSTUME_NONE,characterCostumeDefinition} from './character-costume-registry.js?v=1';
+import {JAGUAR_VISUAL_STYLE} from './character-visual-style.js?v=1';
 
 const material=(color,roughness=.78,metalness=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
 const mesh=(group,geometry,mat,name,pos=[0,0,0],scale=[1,1,1],rotation=null)=>{
@@ -14,48 +15,48 @@ export function renderCharacterCostume(root,refs,costumeId){
   const requested=characterCostumeDefinition(costumeId),costume=requested.renderable?requested:characterCostumeDefinition(CHARACTER_COSTUME_NONE);
   root.userData.characterCostumeId=costume.id;root.userData.characterCostumeSlots={...costume.slots};root.userData.characterCostumeRenderable=!!costume.renderable;
   if(refs.headGroup)refs.headGroup.visible=!costume.hideBaseParts?.includes('headwear');
-  if(costume.id===CHARACTER_COSTUME_NONE)return costume.id;
+  if(costume.id===CHARACTER_COSTUME_NONE){root.userData.characterCostumeVisualProfile=null;return costume.id}
   if(costume.id!=='costume.jaguar-warrior.v1')return CHARACTER_COSTUME_NONE;
-  renderJaguar(refs);return costume.id;
+  renderJaguar(refs);root.userData.characterCostumeVisualProfile={version:JAGUAR_VISUAL_STYLE.version,language:JAGUAR_VISUAL_STYLE.language,spots:JAGUAR_VISUAL_STYLE.spots.budget,feathers:JAGUAR_VISUAL_STYLE.feathers.budget};return costume.id;
 }
 
 function renderJaguar(refs){
-  const jaguar=material(0xd79332,.70),dark=material(0x39251a,.80),cream=material(0xf1dfba,.74),red=material(0xa34231,.78),green=material(0x48633d,.80),gold=material(0xc79b43,.66,.04);
-  const head=refs.costumeHeadGroup,torso=refs.costumeTorsoGroup;
-  sphere(head,.205,[0,.17,-.020],jaguar,[1.08,.96,.79],'costume-jaguar-hood');
-  for(const spec of [[-.115,.225,.112,.025],[.115,.225,.112,.025],[-.075,.315,.060,.021],[.065,.322,.066,.018],[-.150,.160,.020,.020],[.145,.155,.018,.021]])spot(head,spec[3],spec.slice(0,3),dark);
+  const style=JAGUAR_VISUAL_STYLE;
+  const jaguar=material(0xd99635,.68),dark=material(0x3b281d,.76),cream=material(0xf3e3c2,.68),red=material(0xa94936,.74),green=material(0x45633e,.76),gold=material(0xcda04b,.60,.04);
+  const head=refs.costumeHeadGroup,torso=refs.costumeTorsoGroup,h=style.hood,frame=style.faceFrame,muzzle=style.muzzle;
+  sphere(head,h.radius,h.position,jaguar,h.scale,'costume-jaguar-hood');
+  const spots=[[-.110,.235,.120,.023],[.105,.238,.118,.021],[-.070,.318,.055,.022],[.062,.322,.058,.018],[-.146,.178,.056,.019]];
+  for(const spec of spots)spot(head,spec[3],spec.slice(0,3),dark,[1,.86,.13]);
   for(const sign of [-1,1]){
-    sphere(head,.060,[sign*.132,.318,-.012],jaguar,[.72,1,.52],'costume-jaguar-ear');
-    sphere(head,.034,[sign*.132,.320,.016],dark,[.68,.88,.28],'costume-jaguar-inner-ear');
+    sphere(head,.060,[sign*.132,.318,-.006],jaguar,[.74,1,.58],'costume-jaguar-ear');
+    sphere(head,.034,[sign*.132,.320,.018],dark,[.66,.86,.30],'costume-jaguar-inner-ear');
   }
-  sphere(head,.052,[-.046,.275,.145],cream,[1.02,.68,.58],'costume-jaguar-muzzle');
-  sphere(head,.052,[.046,.275,.145],cream,[1.02,.68,.58],'costume-jaguar-muzzle');
-  sphere(head,.024,[0,.300,.165],dark,[1,.72,.62],'costume-jaguar-nose');
-  for(const sign of [-1,1])cone(head,.014,.055,[sign*.070,.245,.175],cream,[0,0,Math.PI],'costume-jaguar-fang');
-  const feathers=[[-.14,.350,-.105,.50,green],[-.075,.385,-.125,.24,red],[0,.402,-.135,0,cream],[.075,.385,-.125,-.24,green],[.14,.350,-.105,-.50,red]];
-  for(const [x,y,z,rz,mat] of feathers)box(head,[.050,.145,.020],[x,y,z],mat,[0,0,rz],'costume-jaguar-feather');
-  const collar=mesh(torso,new THREE.TorusGeometry(.145,.018,8,24),red,'costume-jaguar-collar',[0,.135,.020]);
-  collar.rotation.x=.04;
-  const medallion=mesh(torso,new THREE.CylinderGeometry(.030,.030,.014,18),gold,'costume-jaguar-medallion',[0,.085,.151]);medallion.rotation.x=Math.PI/2;
-  for(const sign of [-2,-1,0,1,2])cone(torso,.010,.036,[sign*.034,.092-Math.abs(sign)*.006,.145],cream,[0,0,Math.PI],'costume-jaguar-collar-tooth');
+  const faceFrame=mesh(head,new THREE.TorusGeometry(frame.radius,frame.tube,10,38),cream,'costume-jaguar-face-frame',frame.position,frame.scale);
+  faceFrame.rotation.x=0;
+  sphere(head,muzzle.radius,[-.044,muzzle.y,muzzle.z],cream,[1.04,.70,muzzle.zScale],'costume-jaguar-muzzle');
+  sphere(head,muzzle.radius,[.044,muzzle.y,muzzle.z],cream,[1.04,.70,muzzle.zScale],'costume-jaguar-muzzle');
+  sphere(head,.022,[0,.303,.150],dark,[1,.70,.50],'costume-jaguar-nose');
+  for(const sign of [-1,1])cone(head,.012,.050,[sign*.070,.248,.171],cream,[0,0,Math.PI],'costume-jaguar-fang');
+  const feathers=[[-.145,.354,-.106,.52,green],[-.076,.390,-.120,.25,red],[0,.408,-.126,0,cream],[.076,.390,-.120,-.25,green],[.145,.354,-.106,-.52,red]];
+  for(const [x,y,z,rz,mat] of feathers){const feather=sphere(head,.074,[x,y,z],mat,[.28,1,.12],'costume-jaguar-feather');feather.rotation.z=rz}
+  const collar=mesh(torso,new THREE.TorusGeometry(.142,.016,8,26),red,'costume-jaguar-collar',[0,.132,.030]);collar.rotation.x=.04;
+  const medallion=mesh(torso,new THREE.CylinderGeometry(.029,.029,.012,20),gold,'costume-jaguar-medallion',[0,.086,.153]);medallion.rotation.x=Math.PI/2;
+  for(const sign of [-2,-1,0,1,2])cone(torso,.009,.033,[sign*.033,.093-Math.abs(sign)*.005,.148],cream,[0,0,Math.PI],'costume-jaguar-collar-tooth');
   for(const [group,sign] of [[refs.costumeHandLeftGroup,-1],[refs.costumeHandRightGroup,1]]){
-    sphere(group,.058,[0,-.012,.002],jaguar,[.94,.92,.88],'costume-jaguar-claw-glove');
-    spot(group,.016,[sign*.020,.005,.045],dark,[.9,.8,.16]);
-    for(const x of [-.022,0,.022])cone(group,.006,.022,[x,-.052,.035],cream,[Math.PI/2,0,0],'costume-jaguar-hand-claw');
+    sphere(group,.060,[0,-.012,.004],jaguar,[.96,.92,.90],'costume-jaguar-claw-glove');
+    spot(group,.015,[sign*.020,.006,.047],dark,[.88,.78,.12]);
+    for(const x of [-.022,0,.022])cone(group,.006,.021,[x,-.052,.036],cream,[Math.PI/2,0,0],'costume-jaguar-hand-claw');
   }
   for(const [group,sign] of [[refs.costumeLegLeftGroup,-1],[refs.costumeLegRightGroup,1]]){
-    sphere(group,.073,[0,-.145,.030],jaguar,[.92,.56,1.22],'costume-jaguar-paw-boot');
-    spot(group,.018,[sign*.020,-.136,.092],dark,[.9,.7,.14]);
-    for(const x of [-.026,0,.026])cone(group,.007,.024,[x,-.158,.095],cream,[Math.PI/2,0,0],'costume-jaguar-foot-claw');
+    sphere(group,.075,[0,-.135,.030],jaguar,[.94,.58,1.20],'costume-jaguar-paw-boot');
+    spot(group,.017,[sign*.020,-.128,.094],dark,[.88,.68,.12]);
+    for(const x of [-.026,0,.026])cone(group,.007,.023,[x,-.150,.097],cream,[Math.PI/2,0,0],'costume-jaguar-foot-claw');
   }
   const tail=[[.08,-.02,-.12],[.14,-.05,-.15],[.18,-.10,-.16],[.20,-.16,-.14],[.19,-.21,-.10]];
-  tail.forEach((pos,index)=>{
-    sphere(torso,index===tail.length-1?.030:.035,pos,index===tail.length-1?dark:jaguar,[.75,1.15,.75],'costume-jaguar-tail');
-    if(index===1||index===3)spot(torso,.014,[pos[0]+.006,pos[1],pos[2]+.023],dark,[.8,.8,.14]);
-  });
+  tail.forEach((pos,index)=>{sphere(torso,index===tail.length-1?.030:.035,pos,index===tail.length-1?dark:jaguar,[.75,1.15,.75],'costume-jaguar-tail');if(index===1||index===3)spot(torso,.014,[pos[0]+.006,pos[1],pos[2]+.023],dark,[.8,.8,.14])});
   const shield=refs.costumePropLeftGroup;
-  const disc=mesh(shield,new THREE.CylinderGeometry(.093,.093,.018,28),cream,'costume-jaguar-shield',[0,-.005,.072]);disc.rotation.x=Math.PI/2;
-  mesh(shield,new THREE.TorusGeometry(.094,.010,8,28),gold,'costume-jaguar-shield-rim',[0,-.005,.083]);
-  box(shield,[.071,.060,.012],[-.033,.018,.087],red,null,'costume-jaguar-shield-red');
-  box(shield,[.071,.060,.012],[.033,-.020,.087],green,null,'costume-jaguar-shield-green');
+  const disc=mesh(shield,new THREE.CylinderGeometry(.093,.093,.016,32),cream,'costume-jaguar-shield',[0,-.005,.072]);disc.rotation.x=Math.PI/2;
+  mesh(shield,new THREE.TorusGeometry(.094,.009,8,32),gold,'costume-jaguar-shield-rim',[0,-.005,.083]);
+  box(shield,[.071,.060,.010],[-.033,.018,.087],red,null,'costume-jaguar-shield-red');
+  box(shield,[.071,.060,.010],[.033,-.020,.087],green,null,'costume-jaguar-shield-green');
 }
