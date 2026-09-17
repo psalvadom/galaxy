@@ -595,6 +595,16 @@ Checkpoint: `backups/20260908-192732-p0242-restaurant-identity`
 - The pre-authority `main` baseline is preserved as tag `release-authority/pre-main-p0368-20260916`.
 - This repository currently has no Git remote configured. P0.36.8 intentionally does not invent or infer an upstream; remote authority remains a separate infrastructure task.
 
+
+## P0.36.10 — Galaxy Robot v1 Field Test (2026-09-16)
+
+- Adds `rpm34` / `galaxy-robot-v1` as a reversible visual provider beside `rpm33`; it does not replace the existing Galaxy avatar.
+- Robot v1 reuses the exact RPM v3.3 GLB, skeleton, 32 animation clips, hand rig and prop sockets; only the visible shell/visor/role presentation changes.
+- Robot avatars are hairless by contract, use a dark visor with cyan eye expressions, and preserve the same fixed body proportions and four role presets.
+- Character Lab exposes `Galaxy Robot v1` and `PROBAR EQUIPO ROBOT`; runtime diagnostics expose `visualVariant=galaxy-robot-v1` and `skeletonPreserved=true`.
+- QA: Lab E2E PASS, 180 animation cases PASS, 540 prop cases / 8,640 frames PASS, headwear PASS, four-role restaurant runtime PASS.
+- App cache revision advances to `app.js?v=184`.
+
 ## P0.36.9 — Staff Assignment Authority v1 (2026-09-16)
 - `waiter`, `busser` and `dishwasher` operational jobs now live in one `staffJobs` authority created by `staff-assignment-engine.js`; the three independent runtime singleton variables were removed.
 - Existing public/debug keys `waiterJob`, `busserJob` and `dishwasherJob` remain compatibility projections only.
