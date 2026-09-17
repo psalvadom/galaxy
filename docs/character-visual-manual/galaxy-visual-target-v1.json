@@ -1,0 +1,69 @@
+{
+  "schema": "rpmx.galaxy.visual-target.v1",
+  "units": "meters",
+  "runtimeBaselineCommit": "5f48ab1",
+  "baseRobot": {
+    "overallHeight": 0.657,
+    "head": {"width": 0.378, "height": 0.3024, "depth": 0.3672},
+    "torso": {"width": 0.33, "height": 0.3564, "depth": 0.2706},
+    "facePlate": {
+      "width": 0.312,
+      "height": 0.154,
+      "centerHeight": 0.519,
+      "surfaceOffset": 0.00045,
+      "geometry": "curved-shell-patch",
+      "role": "face"
+    },
+    "eyes": {
+      "centerHeight": 0.527,
+      "centerSeparation": 0.126,
+      "visualWidth": 0.021,
+      "visualHeight": 0.054
+    },
+    "foot": {"width": 0.125, "height": 0.073, "depth": 0.158}
+  },
+  "jaguar": {
+    "overallHeightWithCrest": [0.82, 0.83],
+    "hood": {
+      "outerWidth": 0.443,
+      "outerHeight": 0.394,
+      "outerDepth": 0.394,
+      "minimumRearClearance": 0.008,
+      "shellThickness": [0.004, 0.006],
+      "maxFaceOpening": {"width": 0.33, "height": 0.172}
+    },
+    "exposedBaseFace": {"width": 0.312, "height": 0.154},
+    "earEnvelope": {"width": 0.09, "height": 0.12},
+    "noseWidth": [0.04, 0.045],
+    "fangVisibleLength": [0.045, 0.05],
+    "featherCount": 5,
+    "tailCenterlineLength": [0.26, 0.27],
+    "shieldDiameter": 0.20,
+    "pawGloveWidth": [0.12, 0.13],
+    "pawBootFootprint": {"width": 0.15, "depth": 0.19}
+  },
+  "camera": {
+    "heroLensMm": 55,
+    "heroDistance": 1.88,
+    "targetHeight": 0.39,
+    "yawDegrees": {"front": 0, "threeQuarter": 41.25, "side": 90, "back": 180}
+  },
+  "orthographic": {
+    "baseVerticalScale": 0.90,
+    "jaguarVerticalScale": 1.00,
+    "maxSilhouetteDriftFraction": 0.025
+  },
+  "materials": {
+    "whiteShell": {"baseColor": "#F2F5F2", "roughness": [0.30, 0.34], "metallic": [0.08, 0.14]},
+    "facePlate": {"baseColor": "#07161D", "roughness": [0.16, 0.20], "metallic": [0.25, 0.30]},
+    "eyes": {"baseColor": "#74EFFF", "roughness": [0.25, 0.32], "metallic": 0.05},
+    "jaguarYellow": {"baseColor": "#D99635", "roughness": [0.55, 0.62], "metallic": 0.0},
+    "jaguarCream": {"baseColor": "#F3E3C2", "roughness": [0.58, 0.66], "metallic": 0.0},
+    "jaguarDark": {"baseColor": "#3B281D", "roughness": [0.62, 0.70], "metallic": 0.0}
+  },
+  "qaTolerances": {
+    "faceAndEyePosition": 0.002,
+    "shellAndCostumeHardPoints": 0.005,
+    "silhouetteFraction": 0.025
+  }
+}
