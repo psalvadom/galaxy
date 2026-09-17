@@ -1,0 +1,78 @@
+{
+  "ok": true,
+  "schema": "rpmx.galaxy.visual-target.v1",
+  "blenderVersion": "3.6.23",
+  "carrier": "character-assets/rpm/rpm-base-v3-3.glb",
+  "carrierArmatures": [
+    "character-male-a"
+  ],
+  "carrierBones": [
+    "arm-left",
+    "arm-right",
+    "forearm-left",
+    "forearm-right",
+    "hand-left",
+    "hand-right",
+    "head",
+    "leg-left",
+    "leg-right",
+    "root",
+    "torso"
+  ],
+  "requiredBonesPresent": true,
+  "blend": "visual/blender/source/galaxy-visual-authority-v1.blend",
+  "exports": [
+    "visual/blender/exports/galaxy-robot-v1-authority.glb",
+    "visual/blender/exports/galaxy-jaguar-v1-authority.glb"
+  ],
+  "approvals": [
+    "visual/blender/approvals/base-front.png",
+    "visual/blender/approvals/base-threeQuarter.png",
+    "visual/blender/approvals/base-side.png",
+    "visual/blender/approvals/base-back.png",
+    "visual/blender/approvals/jaguar-front.png",
+    "visual/blender/approvals/jaguar-threeQuarter.png",
+    "visual/blender/approvals/jaguar-side.png",
+    "visual/blender/approvals/jaguar-back.png"
+  ],
+  "dimensions": {
+    "baseHeight": 0.657,
+    "head": {
+      "width": 0.378,
+      "height": 0.3024,
+      "depth": 0.3672
+    },
+    "facePlate": {
+      "width": 0.312,
+      "height": 0.154,
+      "centerHeight": 0.519,
+      "surfaceOffset": 0.00045,
+      "geometry": "curved-shell-patch",
+      "role": "face"
+    },
+    "eyes": {
+      "centerHeight": 0.527,
+      "centerSeparation": 0.126,
+      "visualWidth": 0.021,
+      "visualHeight": 0.054
+    },
+    "jaguarHood": {
+      "outerWidth": 0.443,
+      "outerHeight": 0.394,
+      "outerDepth": 0.394,
+      "minimumRearClearance": 0.008,
+      "shellThickness": [
+        0.004,
+        0.006
+      ],
+      "maxFaceOpening": {
+        "width": 0.33,
+        "height": 0.172
+      }
+    }
+  },
+  "notes": [
+    "Blender 3.6.23 selected: server CPU lacks SSE4.2 required by Blender 5.2.1",
+    "Carrier rig preserved; authority proxies are non-destructive look-dev geometry"
+  ]
+}

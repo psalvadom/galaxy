@@ -1,0 +1,184 @@
+{
+  "ok": true,
+  "origin": "http://127.0.0.1:57994",
+  "captures": [
+    {
+      "variant": "base",
+      "angle": "front",
+      "file": "visual/chrome/base-front.png",
+      "facePlate": {
+        "integrated": true,
+        "role": "face",
+        "geometry": "curved-shell-patch",
+        "centerY": 0.176,
+        "halfWidth": 0.156,
+        "halfHeight": 0.077,
+        "surfaceOffset": 0.00045,
+        "border": "shell-reveal",
+        "borderWeight": "light",
+        "eyeContainer": "inside-face-plate",
+        "protrusion": "flush",
+        "eyeY": 0.184,
+        "eyeSpacing": 0.063,
+        "eyeSurfaceOffset": 0.0011
+      },
+      "costumeId": "costume.none"
+    },
+    {
+      "variant": "base",
+      "angle": "threeQuarter",
+      "file": "visual/chrome/base-threeQuarter.png",
+      "facePlate": {
+        "integrated": true,
+        "role": "face",
+        "geometry": "curved-shell-patch",
+        "centerY": 0.176,
+        "halfWidth": 0.156,
+        "halfHeight": 0.077,
+        "surfaceOffset": 0.00045,
+        "border": "shell-reveal",
+        "borderWeight": "light",
+        "eyeContainer": "inside-face-plate",
+        "protrusion": "flush",
+        "eyeY": 0.184,
+        "eyeSpacing": 0.063,
+        "eyeSurfaceOffset": 0.0011
+      },
+      "costumeId": "costume.none"
+    },
+    {
+      "variant": "base",
+      "angle": "side",
+      "file": "visual/chrome/base-side.png",
+      "facePlate": {
+        "integrated": true,
+        "role": "face",
+        "geometry": "curved-shell-patch",
+        "centerY": 0.176,
+        "halfWidth": 0.156,
+        "halfHeight": 0.077,
+        "surfaceOffset": 0.00045,
+        "border": "shell-reveal",
+        "borderWeight": "light",
+        "eyeContainer": "inside-face-plate",
+        "protrusion": "flush",
+        "eyeY": 0.184,
+        "eyeSpacing": 0.063,
+        "eyeSurfaceOffset": 0.0011
+      },
+      "costumeId": "costume.none"
+    },
+    {
+      "variant": "base",
+      "angle": "back",
+      "file": "visual/chrome/base-back.png",
+      "facePlate": {
+        "integrated": true,
+        "role": "face",
+        "geometry": "curved-shell-patch",
+        "centerY": 0.176,
+        "halfWidth": 0.156,
+        "halfHeight": 0.077,
+        "surfaceOffset": 0.00045,
+        "border": "shell-reveal",
+        "borderWeight": "light",
+        "eyeContainer": "inside-face-plate",
+        "protrusion": "flush",
+        "eyeY": 0.184,
+        "eyeSpacing": 0.063,
+        "eyeSurfaceOffset": 0.0011
+      },
+      "costumeId": "costume.none"
+    },
+    {
+      "variant": "jaguar",
+      "angle": "front",
+      "file": "visual/chrome/jaguar-front.png",
+      "facePlate": {
+        "integrated": true,
+        "role": "face",
+        "geometry": "curved-shell-patch",
+        "centerY": 0.176,
+        "halfWidth": 0.156,
+        "halfHeight": 0.077,
+        "surfaceOffset": 0.00045,
+        "border": "shell-reveal",
+        "borderWeight": "light",
+        "eyeContainer": "inside-face-plate",
+        "protrusion": "flush",
+        "eyeY": 0.184,
+        "eyeSpacing": 0.063,
+        "eyeSurfaceOffset": 0.0011
+      },
+      "costumeId": "costume.jaguar-warrior.v1"
+    },
+    {
+      "variant": "jaguar",
+      "angle": "threeQuarter",
+      "file": "visual/chrome/jaguar-threeQuarter.png",
+      "facePlate": {
+        "integrated": true,
+        "role": "face",
+        "geometry": "curved-shell-patch",
+        "centerY": 0.176,
+        "halfWidth": 0.156,
+        "halfHeight": 0.077,
+        "surfaceOffset": 0.00045,
+        "border": "shell-reveal",
+        "borderWeight": "light",
+        "eyeContainer": "inside-face-plate",
+        "protrusion": "flush",
+        "eyeY": 0.184,
+        "eyeSpacing": 0.063,
+        "eyeSurfaceOffset": 0.0011
+      },
+      "costumeId": "costume.jaguar-warrior.v1"
+    },
+    {
+      "variant": "jaguar",
+      "angle": "side",
+      "file": "visual/chrome/jaguar-side.png",
+      "facePlate": {
+        "integrated": true,
+        "role": "face",
+        "geometry": "curved-shell-patch",
+        "centerY": 0.176,
+        "halfWidth": 0.156,
+        "halfHeight": 0.077,
+        "surfaceOffset": 0.00045,
+        "border": "shell-reveal",
+        "borderWeight": "light",
+        "eyeContainer": "inside-face-plate",
+        "protrusion": "flush",
+        "eyeY": 0.184,
+        "eyeSpacing": 0.063,
+        "eyeSurfaceOffset": 0.0011
+      },
+      "costumeId": "costume.jaguar-warrior.v1"
+    },
+    {
+      "variant": "jaguar",
+      "angle": "back",
+      "file": "visual/chrome/jaguar-back.png",
+      "facePlate": {
+        "integrated": true,
+        "role": "face",
+        "geometry": "curved-shell-patch",
+        "centerY": 0.176,
+        "halfWidth": 0.156,
+        "halfHeight": 0.077,
+        "surfaceOffset": 0.00045,
+        "border": "shell-reveal",
+        "borderWeight": "light",
+        "eyeContainer": "inside-face-plate",
+        "protrusion": "flush",
+        "eyeY": 0.184,
+        "eyeSpacing": 0.063,
+        "eyeSurfaceOffset": 0.0011
+      },
+      "costumeId": "costume.jaguar-warrior.v1"
+    }
+  ],
+  "errors": [],
+  "httpErrors": []
+}
