@@ -650,3 +650,13 @@ Checkpoint: `backups/20260908-192732-p0242-restaurant-identity`
 - Island bars remain bilateral 2+2 with per-slot tableware from P0.36.13; wall bars retain the same service-surface authority with only effective seat topology changing.
 - QA adds `wall-bar-seat-semantics-smoke.mjs` and Browser Release Gate coverage for island → lateral wall → back wall → island capacity restoration.
 - `wall-bar-engine.js` cache advances to `v=2`; app cache advances to `app.js?v=187`.
+
+## P0.36.16 — Galaxy Robot Visual Consistency v2 (2026-09-17)
+- Galaxy Robot v1 adopts one explicit rounded-toy visual contract shared by Lab and restaurant runtime; DNA, skeleton, animation clips and role semantics are unchanged.
+- The black visor is now near-flush with the head shell and sits behind a thin bezel lip instead of projecting like a snout; cyan eyes remain inside the same depth envelope.
+- Robot torso, hands, legs and feet are slightly rounder/chunkier so the real 3D avatar reads closer to gallery/card art without changing gameplay proportions.
+- Jaguar Warrior moves to visual style v2: shallow upper muzzle, thin face frame, five readable spots, five rounded-leaf feathers, simplified collar and the same modular hood/claws/paws/tail/shield slots.
+- Adds `character-visual-style.js` as the visual token authority and exposes robot/costume visual profiles through Character Lab diagnostics.
+- QA adds a structural visual-consistency smoke plus a browser gate that verifies near-flush visor geometry, Jaguar style v2, and costume persistence through idle/walk/interact/sit.
+- Full Galaxy Robot Lab E2E and four-role restaurant runtime browser tests remain PASS after the visual change.
+- Runtime cache advances to `character-runtime.js?v=17`, shared pipeline to `character-asset-pipeline.js?v=30`, Character Lab to `character-lab.js?v=34`, and app cache to `app.js?v=188`.
