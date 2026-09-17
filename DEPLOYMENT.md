@@ -630,3 +630,14 @@ Checkpoint: `backups/20260908-192732-p0242-restaurant-identity`
 - `service-surface-engine.js` remains the visit/state authority; P0.36.13 adds presentation semantics without changing its persisted contract.
 - QA adds bilateral topology, dual-side facing, seat-height and per-slot tableware smokes plus Browser Release Gate assertions for opposite-side dirty settings.
 - App cache revision advances to `app.js?v=186`.
+
+## P0.36.14 — Collectible Costumes v1 (2026-09-16)
+- Character Lab adds a real collectible costume inventory/gallery for `Galaxy Robot v1`; the avatar DNA, skeleton, animations and role presets remain the same underlying character.
+- Adds a generic `CollectibleItem` catalog contract (`costume`, `furniture`, `prop`, `world_item`) so costume inventory can converge with the existing furniture/catalog pattern instead of becoming a separate economy.
+- Adds `CostumeDefinition` registry semantics with stable IDs, compatibility, slots and cosmetic-only policy. `costume.jaguar-warrior.v1` is the first renderable costume.
+- Jaguar is modular: hood, collar, claws, paw boots, tail and round shield mount on presentation bones without duplicating the base avatar.
+- Lab gallery ships six catalog entries and three states (`available`, `locked`, `coming_soon`); only Jaguar is owned/unlocked/renderable in v1.
+- Costume inventory separates owned/unlocked/equipped state and persists locally under `rpmx.character.costumeInventory.v1`.
+- Headwear editing is disabled while a costume that owns headwear is equipped; unequip restores the underlying modular controls.
+- QA: collectible/registry smoke PASS; dedicated browser costume gate PASS for gallery, equip/unequip/reequip and animation persistence; full Galaxy Robot Lab E2E remains PASS for four roles × idle/walk/interact/sit, carry props, cast and game view.
+- Character Lab cache advances to `character-lab.js?v=33`, `character-lab.css?v=6`; its shared character pipeline import advances to `character-asset-pipeline.js?v=29`.

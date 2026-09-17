@@ -1,6 +1,6 @@
 import * as THREE from './vendor/three.module.js';
 import {CHARACTER_FEATURE_KEY,CHARACTER_TARGET_KEY,CHARACTER_TRAITS,customizeCharacterDNA,generateCharacterDNA} from './character-contracts.js';
-import {applyHumanoidDNA as applyKenneyDNA,applyHumanoidPresentation as applyKenneyPresentation,createHumanoidInstance as createKenneyInstance,createRPMBaseInstance,createRPMCandidateInstance,createGalaxyRobotInstance} from './character-asset-pipeline.js?v=28';
+import {applyHumanoidDNA as applyKenneyDNA,applyHumanoidPresentation as applyKenneyPresentation,createHumanoidInstance as createKenneyInstance,createRPMBaseInstance,createRPMCandidateInstance,createGalaxyRobotInstance} from './character-asset-pipeline.js?v=29';
 import {applyQuaterniusCookDNA,applyQuaterniusCookPresentation,createQuaterniusCookCapableInstance} from './character-outfit-quaternius.js';
 import {presentationForPresetId} from './character-presentation-presets.js?v=7';
 import {CHARACTER_CAST,CHARACTER_CAST_BASE_OVERRIDES,CHARACTER_CAST_BASE_SEED} from './character-cast.js?v=3';
