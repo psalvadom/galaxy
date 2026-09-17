@@ -35,7 +35,7 @@ export function renderCharacterCostume(root,refs,costumeId){
 
 function renderJaguar(refs){
   const style=JAGUAR_VISUAL_STYLE;
-  const jaguar=material(0xd99635,.68),dark=material(0x3b281d,.76),cream=material(0xf3e3c2,.68),red=material(0xa94936,.74),green=material(0x45633e,.76),gold=material(0xcda04b,.60,.04);
+  const jaguar=material(0xd99635,.59,0),dark=material(0x3b281d,.66,0),cream=material(0xf3e3c2,.62,0),red=material(0xa94936,.56,0),green=material(0x45633e,.58,0),gold=material(0xcda04b,.40,.15);
   const head=refs.costumeHeadGroup,torso=refs.costumeTorsoGroup,h=style.hood,cheek=style.cheek,muzzle=style.muzzle;
   sphere(head,h.radius,h.position,jaguar,h.scale,'costume-jaguar-hood');
   const spots=[[-.110,.235,.118,.023],[.105,.238,.116,.021],[-.070,.318,.055,.022],[.062,.322,.058,.018],[-.146,.178,.056,.019],[.144,.180,.054,.018]];

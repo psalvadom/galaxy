@@ -718,3 +718,14 @@ Checkpoint: `backups/20260908-192732-p0242-restaurant-identity`
 - Premium Jaguar asset failure degrades to the existing procedural Jaguar without dropping the premium Galaxy base.
 - Release Authority protects both premium Galaxy and premium Jaguar GLBs.
 - QA covers four Lab angles, idle/walk/interact/sit, unequip/re-equip, failed-GLB fallback, targeted restaurant runtime, static visual/runtime smokes and production browser gates.
+
+## P0.36.18E — Premium Material & Lighting Pass (2026-09-17)
+
+- Adds `character-render-standard.js` as the shared Character Lab/restaurant render authority: sRGB, ACES Filmic exposure `1.05`, PCF soft shadows and one controlled character key-shadow rig.
+- Desktop/Lab uses a `1024²` shadow map; mobile uses `512²`; intensity is limited to `0.45` to preserve soft toy-like grounding rather than dramatic black shadows.
+- Galaxy premium and procedural roots cast/receive character shadows; Lab/restaurant floors receive them without converting unrelated world geometry into global shadow casters.
+- Browser and Blender audits prove premium Galaxy PBR values already survive GLB export, so premium GLB bytes remain unchanged; no unnecessary binary re-export is introduced.
+- Procedural Galaxy/Jaguar fallback materials are aligned with the same PBR families, including Galaxy clearcoat and Jaguar yellow/cream/dark/gold roughness/metalness.
+- Blender 3.6.23 audit verifies base/Jaguar Principled materials and KEY/FILL/RIM soft/contact shadows, with fresh three-quarter approval renders.
+- QA adds a static material-lighting smoke and a browser gate covering actual renderer state, PBR values, shadows, Jaguar 50-piece activation and all four restaurant roles.
+- Cache graph advances to `app.js?v=195`, `character-runtime.js?v=22`, `character-asset-pipeline.js?v=34`, `character-costume-renderer.js?v=5`, Character Lab `v=38`; Release Authority adds `character-render-standard.js`.

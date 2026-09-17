@@ -11,7 +11,7 @@ import {
   loadActiveCharacterVisualProvider,
   normalizeCharacterVisualProvider
 } from './character-system.js?v=4';
-import {humanoidCharacterVisualAdapter,rpmCandidateCharacterVisualAdapter,galaxyRobotCharacterVisualAdapter} from './character-asset-pipeline.js?v=33';
+import {humanoidCharacterVisualAdapter,rpmCandidateCharacterVisualAdapter,galaxyRobotCharacterVisualAdapter} from './character-asset-pipeline.js?v=34';
 import {characterIsTargeted} from './character-targeting.js?v=1';
 import {quaterniusCookCharacterVisualAdapter} from './character-outfit-quaternius.js';
 
@@ -151,6 +151,9 @@ export function characterRuntimeDiagnostics(){
     baseAvatarId:state.handle?.instance?.root?.userData?.characterBaseAvatarId??null,
     visualVariant:state.handle?.instance?.root?.userData?.characterVisualVariant??null,
     skeletonPreserved:state.handle?.instance?.root?.userData?.characterRobotSkeletonPreserved??null,
+    lightingStandardVersion:state.handle?.instance?.root?.userData?.characterLightingStandardVersion??null,
+    shadowCasterCount:state.handle?.instance?.root?.userData?.characterShadowCasterCount??0,
+    shadowReceiverCount:state.handle?.instance?.root?.userData?.characterShadowReceiverCount??0,
     premiumBase:state.handle?.instance?.root?.userData?.characterPremiumBase??false,
     premiumBaseRequested:state.handle?.instance?.root?.userData?.characterPremiumBaseRequested??false,
     premiumBaseFallback:state.handle?.instance?.root?.userData?.characterPremiumBaseFallback??false,

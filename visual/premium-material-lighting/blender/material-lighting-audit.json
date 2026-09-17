@@ -1,0 +1,99 @@
+{
+  "schema": "rpmx.p03618e.material-lighting-audit.v1",
+  "blenderVersion": "3.6.23",
+  "base": {
+    "materials": {
+      "white": {
+        "roughness": 0.3100000023841858,
+        "metallic": 0.10999999940395355,
+        "clearcoat": 0.18000000715255737
+      },
+      "face": {
+        "roughness": 0.18000000715255737,
+        "metallic": 0.2800000011920929,
+        "clearcoat": 0.36000001430511475
+      },
+      "eye": {
+        "roughness": 0.2800000011920929,
+        "metallic": 0.05000000074505806,
+        "clearcoat": 0.11999999731779099
+      },
+      "joint": {
+        "roughness": 0.3799999952316284,
+        "metallic": 0.12999999523162842,
+        "clearcoat": 0.07999999821186066
+      }
+    },
+    "lights": {
+      "KEY": {
+        "energy": 150.0,
+        "shadow": true,
+        "contact": true
+      },
+      "FILL": {
+        "energy": 45.0,
+        "shadow": true,
+        "contact": true
+      },
+      "RIM": {
+        "energy": 90.0,
+        "shadow": true,
+        "contact": true
+      }
+    },
+    "render": "visual/premium-material-lighting/blender/base-threeQuarter-reference.png"
+  },
+  "jaguar": {
+    "materials": {
+      "yellow": {
+        "roughness": 0.5899999737739563,
+        "metallic": 0.0,
+        "clearcoat": 0.0
+      },
+      "cream": {
+        "roughness": 0.6200000047683716,
+        "metallic": 0.0,
+        "clearcoat": 0.0
+      },
+      "dark": {
+        "roughness": 0.6600000262260437,
+        "metallic": 0.0,
+        "clearcoat": 0.0
+      },
+      "red": {
+        "roughness": 0.5600000023841858,
+        "metallic": 0.0,
+        "clearcoat": 0.0
+      },
+      "green": {
+        "roughness": 0.5799999833106995,
+        "metallic": 0.0,
+        "clearcoat": 0.0
+      },
+      "gold": {
+        "roughness": 0.4000000059604645,
+        "metallic": 0.15000000596046448,
+        "clearcoat": 0.07999999821186066
+      }
+    },
+    "lights": {
+      "KEY": {
+        "energy": 150.0,
+        "shadow": true,
+        "contact": true
+      },
+      "FILL": {
+        "energy": 45.0,
+        "shadow": true,
+        "contact": true
+      },
+      "RIM": {
+        "energy": 90.0,
+        "shadow": true,
+        "contact": true
+      }
+    },
+    "render": "visual/premium-material-lighting/blender/jaguar-threeQuarter-reference.png"
+  },
+  "ok": true
+}

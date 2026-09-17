@@ -1,6 +1,7 @@
 import * as THREE from './vendor/three.module.js';
 import {CHARACTER_FEATURE_KEY,CHARACTER_TARGET_KEY,CHARACTER_TRAITS,customizeCharacterDNA,generateCharacterDNA} from './character-contracts.js';
-import {GALAXY_PREMIUM_BASE_FEATURE_KEY,galaxyPremiumBaseEnabled,applyHumanoidDNA as applyKenneyDNA,applyHumanoidPresentation as applyKenneyPresentation,createHumanoidInstance as createKenneyInstance,createRPMBaseInstance,createRPMCandidateInstance,createGalaxyRobotInstance} from './character-asset-pipeline.js?v=33';
+import {GALAXY_PREMIUM_BASE_FEATURE_KEY,galaxyPremiumBaseEnabled,applyHumanoidDNA as applyKenneyDNA,applyHumanoidPresentation as applyKenneyPresentation,createHumanoidInstance as createKenneyInstance,createRPMBaseInstance,createRPMCandidateInstance,createGalaxyRobotInstance} from './character-asset-pipeline.js?v=34';
+import {characterRenderDiagnostics,configureCharacterKeyLight,configureCharacterRenderer,configureCharacterShadowReceiver} from './character-render-standard.js?v=1';
 import {applyQuaterniusCookDNA,applyQuaterniusCookPresentation,createQuaterniusCookCapableInstance} from './character-outfit-quaternius.js';
 import {presentationForPresetId} from './character-presentation-presets.js?v=7';
 import {CHARACTER_CAST,CHARACTER_CAST_BASE_OVERRIDES,CHARACTER_CAST_BASE_SEED} from './character-cast.js?v=3';
@@ -17,18 +18,17 @@ const $=id=>document.getElementById(id);
 const canvas=$('characterCanvas'),controls=$('traitControls'),lookControls=$('lookControls'),status=$('labStatus');
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.75));
-renderer.outputColorSpace=THREE.SRGBColorSpace;
-renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
+configureCharacterRenderer(renderer);
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x071820);
 const camera=new THREE.PerspectiveCamera(36,1,.025,40);
 const stage=new THREE.Group();scene.add(stage);
 const characterPivot=new THREE.Group();stage.add(characterPivot);
 const castPivot=new THREE.Group();castPivot.visible=false;stage.add(castPivot);
 scene.add(new THREE.HemisphereLight(0xcaf5ff,0x263327,2.1));
-const sun=new THREE.DirectionalLight(0xffe6b8,3.1);sun.position.set(3,5,4);scene.add(sun);
+const sun=new THREE.DirectionalLight(0xffe6b8,3.1);sun.position.set(3,5,4);configureCharacterKeyLight(sun,{lab:true});scene.add(sun);
 const rim=new THREE.DirectionalLight(0x4eb6df,1.4);rim.position.set(-4,2,-3);scene.add(rim);
 const floor=new THREE.Mesh(new THREE.PlaneGeometry(7.1,5.7),new THREE.MeshStandardMaterial({color:0x17383b,roughness:1}));
-floor.rotation.x=-Math.PI/2;stage.add(floor);
+floor.rotation.x=-Math.PI/2;configureCharacterShadowReceiver(floor);stage.add(floor);
 const grid=new THREE.GridHelper(7.1,14,0x4b7778,0x21494a);grid.position.y=.002;stage.add(grid);
 const table=new THREE.Mesh(new THREE.BoxGeometry(1.35,.08,.8),new THREE.MeshStandardMaterial({color:0x8f6846,roughness:.9}));
 table.position.set(-1.35,.76,.6);stage.add(table);
@@ -302,13 +302,14 @@ window.__rpmxCharacterLabReferenceFit=async()=>{
 };
 
 window.__rpmxCharacterLabDebug=()=>({
-  version:3,assetId,presentationId,view,angle:$('angleSelect')?.value||null,
+  version:4,assetId,presentationId,view,angle:$('angleSelect')?.value||null,
   activity:$('animationSelect')?.value||'idle',propActivity:$('propActivitySelect')?.value||'auto',emotion:$('emotionSelect')?.value||null,dna:JSON.parse(JSON.stringify(dna)),
   visual:{presetId:instance?.root?.userData?.characterPresentationPresetId??null,outfitId:instance?.root?.userData?.characterOutfitId??null,costumeId:instance?.root?.userData?.characterCostumeId??null,costumeSlots:instance?.root?.userData?.characterCostumeSlots?JSON.parse(JSON.stringify(instance.root.userData.characterCostumeSlots)):null,costumeRenderable:instance?.root?.userData?.characterCostumeRenderable??null,baseAvatarId:instance?.root?.userData?.characterBaseAvatarId??null,visualVariant:instance?.root?.userData?.characterVisualVariant??null,skeletonPreserved:instance?.root?.userData?.characterRobotSkeletonPreserved??null,premiumBase:instance?.root?.userData?.characterPremiumBase??false,premiumBaseRequested:instance?.root?.userData?.characterPremiumBaseRequested??false,premiumBaseFallback:instance?.root?.userData?.characterPremiumBaseFallback??false,premiumBaseSource:instance?.root?.userData?.characterPremiumBaseSource??null,premiumBaseError:instance?.root?.userData?.characterPremiumBaseError??null,premiumJaguarAvailable:instance?.root?.userData?.characterPremiumJaguarAvailable??false,premiumJaguarActive:instance?.root?.userData?.characterPremiumJaguarActive??false,premiumJaguarMeshCount:instance?.root?.userData?.characterPremiumJaguarMeshCount??0,premiumJaguarVisibleMeshes:instance?.root?.userData?.characterPremiumJaguarVisibleMeshes??0,premiumJaguarBaseOwnedHidden:instance?.root?.userData?.characterPremiumJaguarBaseOwnedHidden??false,premiumJaguarSource:instance?.root?.userData?.characterPremiumJaguarSource??null,premiumJaguarError:instance?.root?.userData?.characterPremiumJaguarError??null,premiumFaceVisible:instance?.root?.getObjectByName?.('PREMIUM_FACE')?.visible??null,premiumFaceColor:instance?.root?.getObjectByName?.('PREMIUM_FACE')?.material?.color?.getHexString?.()??null,premiumHeadColor:instance?.root?.getObjectByName?.('PREMIUM_HEAD')?.material?.color?.getHexString?.()??null,premiumTorsoColor:instance?.root?.getObjectByName?.('PREMIUM_TORSO')?.material?.color?.getHexString?.()??null,premiumMeshCount:instance?.root?.userData?.characterRobotShell?.premium?instance.root.userData.characterRobotShell.meshes?.length??0:0,facePlateIntegrated:instance?.root?.userData?.characterFacePlateIntegrated??null,robotVisualProfile:instance?.root?.userData?.characterRobotVisualProfile?JSON.parse(JSON.stringify(instance.root.userData.characterRobotVisualProfile)):null,costumeVisualProfile:instance?.root?.userData?.characterCostumeVisualProfile?JSON.parse(JSON.stringify(instance.root.userData.characterCostumeVisualProfile)):null,look:instance?.root?.userData?.characterLook?JSON.parse(JSON.stringify(instance.root.userData.characterLook)):null,lookFingerprint:instance?.root?.userData?.characterLookFingerprint??null,renderedProportions:instance?.root?.userData?.characterRenderedProportions?JSON.parse(JSON.stringify(instance.root.userData.characterRenderedProportions)):null,propId:instance?.root?.userData?.characterPresentationProp??null,carryPose:instance?.root?.userData?.characterPresentationCarryPose??null,faceExpression:instance?.root?.userData?.characterFaceExpression??null,mouthVisible:instance?.root?.userData?.characterMouthVisible??null,eyeScale:instance?.root?.userData?.characterEyeScale??null,eyeSpacingScale:instance?.root?.userData?.characterEyeSpacingScale??null,eyeShape:instance?.root?.userData?.characterEyeShape??null,emotionLevel:instance?.root?.userData?.characterEmotionLevel??null,emotionIntensity:instance?.root?.userData?.characterEmotionIntensity??null,emotionPose:instance?.root?.userData?.characterEmotionPose??null,animation:instance?.animation??null},
   costumeInventory:JSON.parse(JSON.stringify(costumeInventory)),costumeCatalog:collectibleCatalog({type:'costume'}).map(item=>({id:item.id,status:item.status,rarity:item.rarity})),
   castBaseSeed:CHARACTER_CAST_BASE_SEED,
   cast:castInstances.map(entry=>({characterId:entry.member.characterId,roleId:entry.member.roleId,seed:entry.member.seed,phaseOffset:entry.phaseOffset??0,presetId:entry.instance?.root?.userData?.characterPresentationPresetId??null,fingerprint:entry.instance?.root?.userData?.characterDNAFingerprint??null,baseAvatarId:entry.instance?.root?.userData?.characterBaseAvatarId??null,visualVariant:entry.instance?.root?.userData?.characterVisualVariant??null,skeletonPreserved:entry.instance?.root?.userData?.characterRobotSkeletonPreserved??null,premiumBase:entry.instance?.root?.userData?.characterPremiumBase??false,premiumBaseFallback:entry.instance?.root?.userData?.characterPremiumBaseFallback??false,look:entry.instance?.root?.userData?.characterLook?JSON.parse(JSON.stringify(entry.instance.root.userData.characterLook)):null,renderedProportions:entry.instance?.root?.userData?.characterRenderedProportions?JSON.parse(JSON.stringify(entry.instance.root.userData.characterRenderedProportions)):null,faceVariant:entry.instance?.root?.userData?.characterFaceVariant??null,mouthVisible:entry.instance?.root?.userData?.characterMouthVisible??null,eyeScale:entry.instance?.root?.userData?.characterEyeScale??null,eyeSpacingScale:entry.instance?.root?.userData?.characterEyeSpacingScale??null,eyeShape:entry.instance?.root?.userData?.characterEyeShape??null,emotion:entry.instance?.root?.userData?.characterFaceExpression??null,emotionLevel:entry.instance?.root?.userData?.characterEmotionLevel??null,emotionPose:entry.instance?.root?.userData?.characterEmotionPose??null})),
-  camera:{fov:+camera.fov.toFixed(2),position:camera.position.toArray().map(v=>+v.toFixed(3)),castYaw:+castPivot.rotation.y.toFixed(3)}
+  camera:{fov:+camera.fov.toFixed(2),position:camera.position.toArray().map(v=>+v.toFixed(3)),castYaw:+castPivot.rotation.y.toFixed(3)},
+  render:characterRenderDiagnostics(renderer,sun,instance?.root??null)
 });
 
 buildControls();updateAssetMeta();
