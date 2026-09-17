@@ -5,3 +5,5 @@ tmp/
 .asset-download/
 .asset-inspect/
 .qa-libs/
+__pycache__/
+*.blend1

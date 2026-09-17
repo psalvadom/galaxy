@@ -1,0 +1,108 @@
+{
+  "ok": true,
+  "schema": "rpmx.galaxy.premium-base.v1",
+  "blenderVersion": "3.6.23",
+  "authoritySchema": "rpmx.galaxy.visual-target.v1",
+  "carrierArmature": "character-male-a",
+  "carrierBones": [
+    "arm-left",
+    "arm-right",
+    "forearm-left",
+    "forearm-right",
+    "hand-left",
+    "hand-right",
+    "head",
+    "leg-left",
+    "leg-right",
+    "root",
+    "torso"
+  ],
+  "animationActions": 32,
+  "profile": "premium-collectible-toy",
+  "baseHeightM": 0.657,
+  "headM": {
+    "width": 0.378,
+    "height": 0.3024,
+    "depth": 0.3672
+  },
+  "facePlateM": {
+    "width": 0.312,
+    "height": 0.154,
+    "centerHeight": 0.519,
+    "surfaceOffset": 0.00045,
+    "geometry": "curved-shell-patch",
+    "role": "face"
+  },
+  "eyesM": {
+    "centerHeight": 0.527,
+    "centerSeparation": 0.126,
+    "visualWidth": 0.021,
+    "visualHeight": 0.054
+  },
+  "premiumDetails": [
+    "neck-gasket",
+    "chest-ring",
+    "shoulder-sockets",
+    "sole-insets"
+  ],
+  "materials": {
+    "white": {
+      "roughness": 0.31,
+      "metallic": 0.11,
+      "clearcoat": 0.18
+    },
+    "face": {
+      "roughness": 0.18,
+      "metallic": 0.28,
+      "clearcoat": 0.36
+    },
+    "eyes": {
+      "roughness": 0.28,
+      "metallic": 0.05,
+      "emission": 1.45
+    },
+    "joint": {
+      "roughness": 0.38,
+      "metallic": 0.13
+    }
+  },
+  "boneBindings": {
+    "PREMIUM_HEAD": "head",
+    "PREMIUM_TORSO": "torso",
+    "PREMIUM_FACE": "head",
+    "PREMIUM_EYE_0": "head",
+    "PREMIUM_EYE_1": "head",
+    "PREMIUM_UPPER_ARM_L": "arm-right",
+    "PREMIUM_FOREARM_L": "forearm-right",
+    "PREMIUM_HAND_L": "hand-right",
+    "PREMIUM_LEG_L": "leg-right",
+    "PREMIUM_FOOT_L": "leg-right",
+    "PREMIUM_UPPER_ARM_R": "arm-left",
+    "PREMIUM_FOREARM_R": "forearm-left",
+    "PREMIUM_HAND_R": "hand-left",
+    "PREMIUM_LEG_R": "leg-left",
+    "PREMIUM_FOOT_R": "leg-left",
+    "PREMIUM_NECK_GASKET": "torso",
+    "PREMIUM_CHEST_RING": "torso",
+    "PREMIUM_SHOULDER_SOCKET_L": "arm-right",
+    "PREMIUM_SHOULDER_SOCKET_R": "arm-left",
+    "PREMIUM_SOLE_L": "leg-right",
+    "PREMIUM_SOLE_R": "leg-left"
+  },
+  "blend": "visual/premium-base/source/galaxy-robot-premium-base-v1.blend",
+  "glb": "visual/premium-base/exports/galaxy-robot-v1-premium-base.glb",
+  "approvals": [
+    "visual/premium-base/approvals/premium-front.png",
+    "visual/premium-base/approvals/premium-threeQuarter.png",
+    "visual/premium-base/approvals/premium-side.png",
+    "visual/premium-base/approvals/premium-back.png",
+    "visual/premium-base/approvals/premium-face-closeup.png",
+    "visual/premium-base/approvals/premium-walk-threeQuarter.png"
+  ],
+  "gates": {
+    "dimensions": true,
+    "smoothShading": true,
+    "allPartsBoneBound": true,
+    "carrierArtExcluded": true
+  }
+}

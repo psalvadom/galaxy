@@ -1,0 +1,659 @@
+{
+  "origin": "http://127.0.0.1:57995",
+  "errors": [],
+  "httpErrors": [],
+  "shots": [
+    "visual/premium-base/chrome/premium-front.png",
+    "visual/premium-base/chrome/premium-threeQuarter.png",
+    "visual/premium-base/chrome/premium-side.png",
+    "visual/premium-base/chrome/premium-back.png",
+    "visual/premium-base/chrome/premium-walk-threeQuarter.png"
+  ],
+  "initial": {
+    "ready": true,
+    "errors": [],
+    "animations": [
+      "attack-kick-left",
+      "attack-kick-right",
+      "attack-melee-left",
+      "attack-melee-right",
+      "crouch",
+      "die",
+      "drive",
+      "emote-no",
+      "emote-yes",
+      "fall",
+      "holding-both-shoot",
+      "holding-both",
+      "holding-left-shoot",
+      "holding-left",
+      "holding-right-shoot",
+      "holding-right",
+      "idle",
+      "interact-left",
+      "interact-right",
+      "jump",
+      "pick-up",
+      "sit",
+      "sprint",
+      "static",
+      "walk",
+      "wheelchair-look-left",
+      "wheelchair-look-right",
+      "wheelchair-move-back",
+      "wheelchair-move-forward",
+      "wheelchair-move-left",
+      "wheelchair-move-right",
+      "wheelchair-sit"
+    ],
+    "walkTracks": [
+      "root.position",
+      "root.quaternion",
+      "root.scale",
+      "leg-left.position",
+      "leg-left.quaternion",
+      "leg-left.scale",
+      "leg-right.position",
+      "leg-right.quaternion",
+      "leg-right.scale",
+      "torso.position",
+      "torso.quaternion",
+      "torso.scale",
+      "arm-left.position",
+      "arm-left.quaternion",
+      "arm-left.scale",
+      "forearm-left.position",
+      "forearm-left.quaternion",
+      "forearm-left.scale",
+      "hand-left.position",
+      "hand-left.quaternion",
+      "hand-left.scale",
+      "arm-right.position",
+      "arm-right.quaternion",
+      "arm-right.scale",
+      "forearm-right.position",
+      "forearm-right.quaternion",
+      "forearm-right.scale",
+      "hand-right.position",
+      "hand-right.quaternion",
+      "hand-right.scale",
+      "head.position",
+      "head.quaternion",
+      "head.scale"
+    ],
+    "meshNames": [
+      "PREMIUM_FOOT_R",
+      "PREMIUM_LEG_R",
+      "PREMIUM_SOLE_R",
+      "PREMIUM_FOOT_L",
+      "PREMIUM_LEG_L",
+      "PREMIUM_SOLE_L",
+      "PREMIUM_HAND_R",
+      "PREMIUM_FOREARM_R",
+      "PREMIUM_SHOULDER_SOCKET_R",
+      "PREMIUM_UPPER_ARM_R",
+      "PREMIUM_HAND_L",
+      "PREMIUM_FOREARM_L",
+      "PREMIUM_SHOULDER_SOCKET_L",
+      "PREMIUM_UPPER_ARM_L",
+      "PREMIUM_EYE_0",
+      "PREMIUM_EYE_1",
+      "PREMIUM_FACE",
+      "PREMIUM_HEAD",
+      "PREMIUM_CHEST_RING",
+      "PREMIUM_NECK_GASKET",
+      "PREMIUM_TORSO"
+    ],
+    "bounds": {
+      "min": [
+        -0.2750000236775664,
+        1.3877787807814457e-17,
+        -0.18381530371276483
+      ],
+      "max": [
+        0.2750000236775664,
+        0.6570000128870559,
+        0.18381530371276486
+      ],
+      "size": [
+        0.5500000473551327,
+        0.6570000128870559,
+        0.36763060742552967
+      ],
+      "center": [
+        0,
+        0.32850000644352795,
+        1.3877787807814457e-17
+      ]
+    },
+    "pose": {
+      "PREMIUM_HAND_L": [
+        -0.22499998598014398,
+        0.10499998555478061,
+        -0.014784771365573712
+      ],
+      "PREMIUM_HAND_R": [
+        0.2249999993861502,
+        0.1049999735619477,
+        -0.01478473635800574
+      ],
+      "PREMIUM_FOOT_L": [
+        -0.0835999904854945,
+        0.036500003408895115,
+        -0.024784775238363654
+      ],
+      "PREMIUM_FOOT_R": [
+        0.08360002350967645,
+        0.03650000340889514,
+        -0.024784770525939526
+      ]
+    },
+    "parents": {
+      "PREMIUM_HAND_L": {
+        "parent": "hand-right",
+        "parentIsBone": true
+      },
+      "PREMIUM_HAND_R": {
+        "parent": "hand-left",
+        "parentIsBone": true
+      },
+      "PREMIUM_FOOT_L": {
+        "parent": "leg-right",
+        "parentIsBone": true
+      },
+      "PREMIUM_FOOT_R": {
+        "parent": "leg-left",
+        "parentIsBone": true
+      }
+    },
+    "bones": {
+      "hand-right": {
+        "position": [
+          -0.14399997876691256,
+          0.20399998998462918,
+          0.00021522570866727356
+        ],
+        "quaternion": [
+          0.9999999999999851,
+          -1.1175870602693963e-7,
+          7.29801666074631e-8,
+          -1.0714851311233053e-7
+        ]
+      },
+      "hand-left": {
+        "position": [
+          0.14400000307564167,
+          0.2039999804355844,
+          0.00021525151049358885
+        ],
+        "quaternion": [
+          0.9999999999999963,
+          5.215405946356313e-8,
+          -4.3013493163331025e-8,
+          -4.754387599227627e-8
+        ]
+      },
+      "leg-right": {
+        "position": [
+          -0.08357094191427232,
+          0.17624996245593055,
+          -0.0285347605508818
+        ],
+        "quaternion": [
+          -8.557136332854048e-9,
+          2.160617462720894e-8,
+          -3.919973753233058e-16,
+          0.9999999999999998
+        ]
+      },
+      "leg-left": {
+        "position": [
+          0.08357097245340335,
+          0.1762499624559304,
+          -0.0285347667789873
+        ],
+        "quaternion": [
+          -8.557136332854048e-9,
+          2.160617462720894e-8,
+          -3.919973753233058e-16,
+          0.9999999999999998
+        ]
+      }
+    },
+    "carrierArt": [],
+    "premiumMeshes": 21
+  },
+  "walkBaseline": {
+    "ready": true,
+    "errors": [],
+    "animations": [
+      "attack-kick-left",
+      "attack-kick-right",
+      "attack-melee-left",
+      "attack-melee-right",
+      "crouch",
+      "die",
+      "drive",
+      "emote-no",
+      "emote-yes",
+      "fall",
+      "holding-both-shoot",
+      "holding-both",
+      "holding-left-shoot",
+      "holding-left",
+      "holding-right-shoot",
+      "holding-right",
+      "idle",
+      "interact-left",
+      "interact-right",
+      "jump",
+      "pick-up",
+      "sit",
+      "sprint",
+      "static",
+      "walk",
+      "wheelchair-look-left",
+      "wheelchair-look-right",
+      "wheelchair-move-back",
+      "wheelchair-move-forward",
+      "wheelchair-move-left",
+      "wheelchair-move-right",
+      "wheelchair-sit"
+    ],
+    "walkTracks": [
+      "root.position",
+      "root.quaternion",
+      "root.scale",
+      "leg-left.position",
+      "leg-left.quaternion",
+      "leg-left.scale",
+      "leg-right.position",
+      "leg-right.quaternion",
+      "leg-right.scale",
+      "torso.position",
+      "torso.quaternion",
+      "torso.scale",
+      "arm-left.position",
+      "arm-left.quaternion",
+      "arm-left.scale",
+      "forearm-left.position",
+      "forearm-left.quaternion",
+      "forearm-left.scale",
+      "hand-left.position",
+      "hand-left.quaternion",
+      "hand-left.scale",
+      "arm-right.position",
+      "arm-right.quaternion",
+      "arm-right.scale",
+      "forearm-right.position",
+      "forearm-right.quaternion",
+      "forearm-right.scale",
+      "hand-right.position",
+      "hand-right.quaternion",
+      "hand-right.scale",
+      "head.position",
+      "head.quaternion",
+      "head.scale"
+    ],
+    "meshNames": [
+      "PREMIUM_FOOT_R",
+      "PREMIUM_LEG_R",
+      "PREMIUM_SOLE_R",
+      "PREMIUM_FOOT_L",
+      "PREMIUM_LEG_L",
+      "PREMIUM_SOLE_L",
+      "PREMIUM_HAND_R",
+      "PREMIUM_FOREARM_R",
+      "PREMIUM_SHOULDER_SOCKET_R",
+      "PREMIUM_UPPER_ARM_R",
+      "PREMIUM_HAND_L",
+      "PREMIUM_FOREARM_L",
+      "PREMIUM_SHOULDER_SOCKET_L",
+      "PREMIUM_UPPER_ARM_L",
+      "PREMIUM_EYE_0",
+      "PREMIUM_EYE_1",
+      "PREMIUM_FACE",
+      "PREMIUM_HEAD",
+      "PREMIUM_CHEST_RING",
+      "PREMIUM_NECK_GASKET",
+      "PREMIUM_TORSO"
+    ],
+    "bounds": {
+      "min": [
+        -0.2631536810074197,
+        1.3877787807814457e-17,
+        -0.2624389364646918
+      ],
+      "max": [
+        0.2631537086117665,
+        0.6570000128870559,
+        0.26286950965144906
+      ],
+      "size": [
+        0.5263073896191862,
+        0.6570000128870559,
+        0.5253084461161408
+      ],
+      "center": [
+        1.3802173404187101e-8,
+        0.32850000644352795,
+        0.00021528659337863298
+      ]
+    },
+    "pose": {
+      "PREMIUM_HAND_L": [
+        -0.17905413234558426,
+        0.10499998555478061,
+        0.13729044283249536
+      ],
+      "PREMIUM_HAND_R": [
+        0.15927379309984652,
+        0.1049999735619477,
+        -0.15941513799377982
+      ],
+      "PREMIUM_FOOT_L": [
+        -0.0793374476598672,
+        0.036500003408895115,
+        0.03654054656142218
+      ],
+      "PREMIUM_FOOT_R": [
+        0.04637018177986159,
+        0.03650000340889514,
+        -0.07370207940797868
+      ]
+    },
+    "parents": {
+      "PREMIUM_HAND_L": {
+        "parent": "hand-right",
+        "parentIsBone": true
+      },
+      "PREMIUM_HAND_R": {
+        "parent": "hand-left",
+        "parentIsBone": true
+      },
+      "PREMIUM_FOOT_L": {
+        "parent": "leg-right",
+        "parentIsBone": true
+      },
+      "PREMIUM_FOOT_R": {
+        "parent": "leg-left",
+        "parentIsBone": true
+      }
+    },
+    "bones": {
+      "hand-right": {
+        "position": [
+          -0.10826491721917847,
+          0.20399998998462918,
+          0.09516102196585838
+        ],
+        "quaternion": [
+          0.935905952464579,
+          -1.387264615441031e-7,
+          -0.35224997961865756,
+          -5.92772331545222e-8
+        ]
+      },
+      "hand-left": {
+        "position": [
+          0.10826495069560275,
+          0.2039999804355844,
+          -0.09473054141208548
+        ],
+        "quaternion": [
+          0.9359059116058173,
+          3.370064774197446e-8,
+          -0.3522500881778152,
+          -6.648011075700218e-8
+        ]
+      },
+      "leg-right": {
+        "position": [
+          -0.08178814491016753,
+          0.17624996245593055,
+          0.03370200527213956
+        ],
+        "quaternion": [
+          -8.008674748069644e-9,
+          0.3522500681425802,
+          3.0142513164436984e-9,
+          0.9359059191465496
+        ]
+      },
+      "leg-left": {
+        "position": [
+          0.04387579570321817,
+          0.1762499624559304,
+          -0.0765023211765391
+        ],
+        "quaternion": [
+          -8.008674748069644e-9,
+          0.3522500681425802,
+          3.0142513164436984e-9,
+          0.9359059191465496
+        ]
+      }
+    },
+    "carrierArt": [],
+    "premiumMeshes": 21
+  },
+  "final": {
+    "ready": true,
+    "errors": [],
+    "animations": [
+      "attack-kick-left",
+      "attack-kick-right",
+      "attack-melee-left",
+      "attack-melee-right",
+      "crouch",
+      "die",
+      "drive",
+      "emote-no",
+      "emote-yes",
+      "fall",
+      "holding-both-shoot",
+      "holding-both",
+      "holding-left-shoot",
+      "holding-left",
+      "holding-right-shoot",
+      "holding-right",
+      "idle",
+      "interact-left",
+      "interact-right",
+      "jump",
+      "pick-up",
+      "sit",
+      "sprint",
+      "static",
+      "walk",
+      "wheelchair-look-left",
+      "wheelchair-look-right",
+      "wheelchair-move-back",
+      "wheelchair-move-forward",
+      "wheelchair-move-left",
+      "wheelchair-move-right",
+      "wheelchair-sit"
+    ],
+    "walkTracks": [
+      "root.position",
+      "root.quaternion",
+      "root.scale",
+      "leg-left.position",
+      "leg-left.quaternion",
+      "leg-left.scale",
+      "leg-right.position",
+      "leg-right.quaternion",
+      "leg-right.scale",
+      "torso.position",
+      "torso.quaternion",
+      "torso.scale",
+      "arm-left.position",
+      "arm-left.quaternion",
+      "arm-left.scale",
+      "forearm-left.position",
+      "forearm-left.quaternion",
+      "forearm-left.scale",
+      "hand-left.position",
+      "hand-left.quaternion",
+      "hand-left.scale",
+      "arm-right.position",
+      "arm-right.quaternion",
+      "arm-right.scale",
+      "forearm-right.position",
+      "forearm-right.quaternion",
+      "forearm-right.scale",
+      "hand-right.position",
+      "hand-right.quaternion",
+      "hand-right.scale",
+      "head.position",
+      "head.quaternion",
+      "head.scale"
+    ],
+    "meshNames": [
+      "PREMIUM_FOOT_R",
+      "PREMIUM_LEG_R",
+      "PREMIUM_SOLE_R",
+      "PREMIUM_FOOT_L",
+      "PREMIUM_LEG_L",
+      "PREMIUM_SOLE_L",
+      "PREMIUM_HAND_R",
+      "PREMIUM_FOREARM_R",
+      "PREMIUM_SHOULDER_SOCKET_R",
+      "PREMIUM_UPPER_ARM_R",
+      "PREMIUM_HAND_L",
+      "PREMIUM_FOREARM_L",
+      "PREMIUM_SHOULDER_SOCKET_L",
+      "PREMIUM_UPPER_ARM_L",
+      "PREMIUM_EYE_0",
+      "PREMIUM_EYE_1",
+      "PREMIUM_FACE",
+      "PREMIUM_HEAD",
+      "PREMIUM_CHEST_RING",
+      "PREMIUM_NECK_GASKET",
+      "PREMIUM_TORSO"
+    ],
+    "bounds": {
+      "min": [
+        -0.2594443337599008,
+        0.0445086644457062,
+        -0.26760562041111075
+      ],
+      "max": [
+        0.26742603225537015,
+        0.695360016719258,
+        0.25937084403857286
+      ],
+      "size": [
+        0.5268703660152709,
+        0.6508513522735517,
+        0.5269764644496836
+      ],
+      "center": [
+        0.003990849247734685,
+        0.3699343405824821,
+        -0.004117388186268944
+      ]
+    },
+    "pose": {
+      "PREMIUM_HAND_L": [
+        -0.11420569138475746,
+        0.1098132263661589,
+        0.0804345939853191
+      ],
+      "PREMIUM_HAND_R": [
+        0.09609542036446023,
+        0.10983592075212387,
+        -0.10529878486927433
+      ],
+      "PREMIUM_FOOT_L": [
+        -0.0030444589450922266,
+        0.14199181434189417,
+        0.1235360193976307
+      ],
+      "PREMIUM_FOOT_R": [
+        -0.03218678565765352,
+        0.13568984460947037,
+        -0.1632791249783773
+      ]
+    },
+    "parents": {
+      "PREMIUM_HAND_L": {
+        "parent": "hand-right",
+        "parentIsBone": true
+      },
+      "PREMIUM_HAND_R": {
+        "parent": "hand-left",
+        "parentIsBone": true
+      },
+      "PREMIUM_FOOT_L": {
+        "parent": "leg-right",
+        "parentIsBone": true
+      },
+      "PREMIUM_FOOT_R": {
+        "parent": "leg-left",
+        "parentIsBone": true
+      }
+    },
+    "bones": {
+      "hand-right": {
+        "position": [
+          -0.07328343257605491,
+          0.2318549649083682,
+          0.08469941452212994
+        ],
+        "quaternion": [
+          0.9717488964534133,
+          0.18831922114618563,
+          -0.1391613754076489,
+          -0.029564600971255656
+        ]
+      },
+      "hand-left": {
+        "position": [
+          0.063621021631421,
+          0.23202902671553494,
+          -0.08077804257553907
+        ],
+        "quaternion": [
+          0.9717488670024544,
+          -0.18831934130271674,
+          -0.13916143665230854,
+          0.02956449492077782
+        ]
+      },
+      "leg-right": {
+        "position": [
+          -0.08178814675839494,
+          0.21460996605664862,
+          0.03370200316464019
+        ],
+        "quaternion": [
+          -0.44778164412292504,
+          0.3093165187101632,
+          0.16853308802569764,
+          0.8218342221397926
+        ]
+      },
+      "leg-left": {
+        "position": [
+          0.04387579385499076,
+          0.21460996605664842,
+          -0.07650232328403847
+        ],
+        "quaternion": [
+          0.44778163005782995,
+          0.30931652159448464,
+          -0.16853308273197057,
+          0.8218342298032495
+        ]
+      }
+    },
+    "carrierArt": [],
+    "premiumMeshes": 21
+  },
+  "poseMotion": {
+    "handL": 0.08637751518937734,
+    "footL": 0.15658018583125993
+  },
+  "ok": true
+}
