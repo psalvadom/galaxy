@@ -62,6 +62,8 @@ try{
  assert.equal(result.steps.service.mode.phase,'service');
  result.steps.surfaceAuthority=await page.evaluate(()=>window.__rpmxServiceSurfaceDebug?.()??null);
  assert.equal(result.steps.surfaceAuthority?.version,1);assert(result.steps.surfaceAuthority.surfaces.every(s=>s.invariants?.recordAddressable===true));
+ result.steps.staffAssignments=await page.evaluate(()=>window.__rpmxStaffAssignments?.()??null);
+ assert.equal(result.steps.staffAssignments?.version,1);assert.equal(result.steps.staffAssignments?.authority,'staff-assignment-runtime');assert.equal(result.steps.staffAssignments?.invariants?.knownRolesOnly,true);assert.equal(result.steps.staffAssignments?.invariants?.rolesPresent,true);
  assert.equal(await page.evaluate(()=>!!window.__rpmxBrowserQa),true);
  result.steps.wallBar=await page.evaluate(()=>__rpmxBrowserQa.probeWallBarPlacement());
  assert.equal(result.steps.wallBar.version,1);assert.equal(result.steps.wallBar.side.mode,'wall');assert.equal(result.steps.wallBar.side.wallId,'left');assert.equal(result.steps.wallBar.side.geometry.ok,true);assert.equal(result.steps.wallBar.side.coreNavigation,true);assert.equal(result.steps.wallBar.side.policy.allowed,true);assert(result.steps.wallBar.side.service.x>result.steps.wallBar.side.candidate.x);
@@ -74,9 +76,13 @@ try{
  assert.equal(result.steps.seatFacing.version,1);assert.equal(result.steps.seatFacing.invariants.allFaceSurface,true);assert(result.steps.seatFacing.rows.length>=2);
  result.steps.normalPrepared=await page.evaluate(()=>__rpmxBrowserQa.prepareNormalCleaningBacklog(0));
  assert.equal(result.steps.normalPrepared.state,'cleaning');assert.equal(result.steps.normalPrepared.waiterJob?.kind,'clean');assert.equal(result.steps.normalPrepared.busserHired,false);
+ result.steps.normalAssignment=await page.evaluate(()=>__rpmxStaffAssignments());
+ assert.equal(result.steps.normalAssignment.active.waiter?.kind,'clean');assert.equal(result.steps.normalAssignment.active.busser,null);
  await page.$eval('#upgradeBuy',el=>el.click());
  await page.waitForFunction(()=>{const s=__rpmxBrowserQa.snapshot(0);return s.busserHired&&s.busserJob?.kind==='clean'}, {timeout:5000});
  result.steps.busserTakeover=await page.evaluate(()=>__rpmxBrowserQa.snapshot(0));
+ result.steps.busserAssignment=await page.evaluate(()=>__rpmxStaffAssignments());
+ assert.equal(result.steps.busserAssignment.active.waiter,null);assert.equal(result.steps.busserAssignment.active.busser?.kind,'clean');
  const normalCleanStarted=Date.now();
  await page.waitForFunction(()=>{const s=__rpmxBrowserQa.snapshot(0);return s.state==='free'&&!s.busserJob}, {timeout:movementTimeout});
  result.steps.normalCleaned=await page.evaluate(()=>__rpmxBrowserQa.snapshot(0));result.steps.normalCleaned.durationMs=Date.now()-normalCleanStarted;

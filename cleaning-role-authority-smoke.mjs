@@ -18,7 +18,7 @@ const records=[
   {state:'dirty',taskSince:20,manualBoostUntil:0}
 ];
 const ctx={
-  simTime:100, serviceClosed:true, busserJob:null, staffManualMoves:new Map(),
+  simTime:100, serviceClosed:true, staffJobs:{waiter:null,busser:null,dishwasher:null}, staffManualMoves:new Map(),
   workers:{busser:{hired:false,resting:false,exhausted:false}},
   workerResting:w=>!!w?.resting, workerExhausted:w=>!!w?.exhausted,
   customers:[], tables:[{group:{visible:true}},{group:{visible:true}}],
@@ -36,18 +36,18 @@ ctx.workers.busser.hired=true;
 assert.equal(ctx.api.busserOwnsCleaningQueue(),true,'after hire: busser owns cleaning queue immediately');
 assert.equal(cleanCount(ctx.api.waiterCandidates()),0,'after hire: waiter yields pre-existing dirty backlog');
 assert.equal(cleanCount(ctx.api.busserCandidates()),2,'after hire: both pre-existing dirty surfaces enter busser queue');
-records[0].state='cleaning'; ctx.busserJob={kind:'clean',tableIndex:0};
+records[0].state='cleaning'; ctx.staffJobs.busser={kind:'clean',tableIndex:0};
 assert.equal(ctx.api.busserOwnsCleaningQueue(),true,'busy busser still owns queue');
 assert.equal(ctx.api.busserCanStartCleaning(),false,'busy busser cannot start second job concurrently');
 assert.equal(cleanCount(ctx.api.waiterCandidates()),0,'busy busser: waiter does not steal remaining dirty surface');
 assert.equal(cleanCount(ctx.api.busserCandidates()),1,'busy busser: remaining dirty surface stays queued for busser');
-records[0].state='dirty'; ctx.busserJob=null; ctx.workers.busser.resting=true;
+records[0].state='dirty'; ctx.staffJobs.busser=null; ctx.workers.busser.resting=true;
 assert.equal(cleanCount(ctx.api.waiterCandidates()),2,'resting busser: waiter fallback protects throughput');
 ctx.workers.busser.resting=false; ctx.workers.busser.exhausted=true;
 assert.equal(cleanCount(ctx.api.waiterCandidates()),2,'exhausted busser: waiter fallback protects throughput');
 ctx.workers.busser.exhausted=false; ctx.staffManualMoves.set('busser',{target:{}});
 assert.equal(cleanCount(ctx.api.waiterCandidates()),2,'temporarily unavailable busser: waiter fallback');
 assert(app.includes("const workerKey=next.kind==='clean'&&busserOwnsCleaningQueue()?'busser':'waiter'"),'manual priority follows queue ownership');
-assert(app.includes("waiterJob.kind==='clean'?'LIMPIA'"),'waiter fallback cleaning is labeled LIMPIA');
-assert(html.includes('app.js?v=182'),'cache guard v177');
+assert(app.includes("staffJobs.waiter.kind==='clean'?'LIMPIA'"),'waiter fallback cleaning is labeled LIMPIA');
+assert(html.includes('app.js?v=183'),'cache guard v177');
 console.log('cleaning-role-authority-smoke PASS');

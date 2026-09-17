@@ -17,7 +17,7 @@ function scenario({waiterPhase='toTable',second='dirty',orphan=false}={}){
   const ctx={
     worldEngineConfig:{storyRuntime:{staffRoles:{busser:{taskCapabilities:['table_turnover']},dishwasher:{taskCapabilities:['dishwashing']}}}},
     workers:{busser:{hired:true},dishwasher:{hired:true}}, staffManualMoves:new Map([['busser',{target:{}}]]),
-    waiterJob:orphan?null:{kind:'clean',tableIndex:0,visitId:null,phase:waiterPhase}, busserJob:null, dishwasherJob:null, ownerJob:null,
+    staffJobs:{waiter:orphan?null:{kind:'clean',tableIndex:0,visitId:null,phase:waiterPhase},busser:null,dishwasher:null}, ownerJob:null,
     waiter:{userData:{navRoute:{old:true}}}, tables:[{group:{visible:true}},{group:{visible:true}}], customers:[], simTime:100,
     servicePolicy:{basePriority:{clean:50},agingPerSecond:{clean:10},maxAgeBonus:120,cleanPerWaiting:0,cleanBlockedCapacityBonus:0,manualBoost:75},
     upgradeCatalog:{serviceBusser:{cleanSeconds:.86}},
@@ -35,25 +35,25 @@ function scenario({waiterPhase='toTable',second='dirty',orphan=false}={}){
 {
   const {ctx,records}=scenario({waiterPhase:'toTable'});
   const result=ctx.api.reconcileStaffActivation('busser',{taskCapabilities:['table_turnover']});
-  assert.equal(ctx.waiterJob,null,'fallback waiter clean en route is released');
+  assert.equal(ctx.staffJobs.waiter,null,'fallback waiter clean en route is released');
   assert.equal(ctx.staffManualMoves.has('busser'),false,'new busser is released from stale manual movement');
-  assert.ok(ctx.busserJob,'new busser immediately claims pending cleaning');
+  assert.ok(ctx.staffJobs.busser,'new busser immediately claims pending cleaning');
   assert.equal(records.filter(r=>r.state==='cleaning').length,1,'exactly one cleaning becomes active');
   assert.equal(records.filter(r=>r.state==='dirty').length,1,'remaining backlog stays queued');
-  assert.equal(result.assigned,`surface-${ctx.busserJob.tableIndex}:table`);
+  assert.equal(result.assigned,`surface-${ctx.staffJobs.busser.tableIndex}:table`);
 }
 {
   const {ctx,records}=scenario({waiterPhase:'cleaning'});
   ctx.api.reconcileStaffActivation('busser',{taskCapabilities:['table_turnover']});
-  assert.ok(ctx.waiterJob,'already executing waiter cleaning is not interrupted');
-  assert.equal(ctx.busserJob?.tableIndex,1,'busser takes the next dirty task instead');
+  assert.ok(ctx.staffJobs.waiter,'already executing waiter cleaning is not interrupted');
+  assert.equal(ctx.staffJobs.busser?.tableIndex,1,'busser takes the next dirty task instead');
   assert.equal(records[0].state,'cleaning');
 }
 {
   const {ctx}=scenario({orphan:true,second:'free'});
   ctx.api.reconcileStaffActivation('busser',{taskCapabilities:['table_turnover']});
-  assert.ok(ctx.busserJob,'orphan cleaning state is recovered and assigned');
-  assert.equal(ctx.busserJob.tableIndex,0);
+  assert.ok(ctx.staffJobs.busser,'orphan cleaning state is recovered and assigned');
+  assert.equal(ctx.staffJobs.busser.tableIndex,0);
 }
 {
   const {ctx}=scenario({orphan:true,second:'free'});

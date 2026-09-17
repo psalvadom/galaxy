@@ -35,7 +35,8 @@ export function deriveStaffRosterShadow(input={}){
   const duplicateRoles=Object.entries(roles).filter(([,ids])=>ids.length>1).map(([roleId,ids])=>({roleId,count:ids.length,employeeIds:[...ids]}));
   const ids=roster.map(x=>x.employeeId),uniqueIds=new Set(ids);
   const roleKeys=[...new Set([...ROLE_ORDER,...Object.keys(roles)])].filter(roleId=>roles[roleId]?.length);
-  return {version:STAFF_ROSTER_SHADOW_VERSION,authority:'legacy-role-runtime',altersOperation:false,altersStaffing:false,
+  const assignmentAuthority=input.assignmentAuthority?.authority==='staff-assignment-runtime'?input.assignmentAuthority:null;
+  return {version:STAFF_ROSTER_SHADOW_VERSION,authority:assignmentAuthority?.authority||'legacy-role-runtime',altersOperation:!!assignmentAuthority,altersStaffing:false,
     roster,roles,roleOrder:roleKeys,duplicateRoles,
     invariants:{uniqueEmployeeIds:uniqueIds.size===ids.length,preservesEmployees:roster.length===employees.length+(input.owner?1:0),
       legacySingletonsBound:Object.entries(roles).every(([roleId,ids])=>roleId==='owner'||ids.length!==1||roster.find(x=>x.employeeId===ids[0])?.legacyBindingKey===roleId)}};

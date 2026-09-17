@@ -7,12 +7,12 @@ const start=app.indexOf('function clearOrphanServiceJob(tableIndex,visitId=null)
 const end=app.indexOf('function reconcileTableLifecycle()',start);
 const block=app.slice(start,end);
 assert(start>=0&&end>start,'orphan service cleanup block exists');
-assert(block.includes("waiterJob.kind==='serve')releaseServeJobReservations(waiterJob)"),'waiter serve releases token + plate reservations');
+assert(block.includes("staffJobs.waiter.kind==='serve')releaseServeJobReservations(staffJobs.waiter)"),'waiter serve releases token + plate reservations');
 assert(block.includes("ownerJob.serviceKind==='serve'&&ownerJob.serviceBatch)releaseServiceBatch(ownerJob.serviceBatch)"),'owner serve releases token + plate reservation');
-assert(!block.includes("waiterJob.kind==='serve'&&waiterJob.reservedPlates)releaseReservedPlates"),'old partial waiter cleanup removed');
+assert(!block.includes("staffJobs.waiter.kind==='serve'&&staffJobs.waiter.reservedPlates)releaseReservedPlates"),'old partial waiter cleanup removed');
 assert(app.includes("storeTableAssetBtn.textContent=canRemove?'ALMACENAR'"),'asset action copy uses almacenar');
 assert(app.includes("installStoredTableBtn.textContent='USA MI MOBILIARIO'")&&app.includes("bar?'BARRA ALMACENADA':'MESA ALMACENADA'"),'asset state copy updated');
 assert(html.includes('id="storeTableAssetBtn">ALMACENAR</button>'),'html fallback copy updated');
 assert(lobby.includes('almacenadas'),'lobby inventory copy updated');
-assert(html.includes('app.js?v=182')&&app.includes('story-zero-lobby.js?v=9'),'cache guards bumped');
+assert(html.includes('app.js?v=183')&&app.includes('story-zero-lobby.js?v=9'),'cache guards bumped');
 console.log('service-reservation-hotfix-smoke PASS');
