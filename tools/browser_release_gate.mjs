@@ -91,8 +91,10 @@ try{
  assert.equal(result.steps.normalCleaned.state,'free');assert(result.steps.normalCleaned.cleanedCount>=1);
  result.steps.barPrepared=await page.evaluate(()=>__rpmxBrowserQa.prepareSharedBarCleaning(1));
  result.steps.barAuthorityPrepared=await page.evaluate(()=>__rpmxServiceSurfaceDebug().surfaces[1]);
+ result.steps.barSeating=await page.evaluate(()=>{const debug=__rpmxBarSeatingDebug();return {...debug,bar:debug.bars.find(x=>x.tableIndex===1)??null}});
  assert.equal(result.steps.barPrepared.seatType,'bar');assert.equal(result.steps.barPrepared.visits.length,1);assert.equal(result.steps.barPrepared.visits[0].state,'cleaning');
  assert.equal(result.steps.barAuthorityPrepared.kind,'shared-bar');assert.equal(result.steps.barAuthorityPrepared.visitCount,1);assert.equal(result.steps.barAuthorityPrepared.invariants.recordAddressable,true);
+ assert.equal(result.steps.barSeating.version,1);assert(result.steps.barSeating.occupantY>.25);assert(result.steps.barSeating.topDepth>.42);assert.equal(result.steps.barSeating.bar?.seats.length,4);assert.equal(result.steps.barSeating.bar.seats.filter(x=>x.side==='front').length,2);assert.equal(result.steps.barSeating.bar.seats.filter(x=>x.side==='back').length,2);assert.equal(result.steps.barSeating.bar.tableware.filter(x=>x.plate).length,2);assert.equal(new Set(result.steps.barSeating.bar.tableware.map(x=>x.platePosition.join(':'))).size,4);
  const barCleanStarted=Date.now();
  await page.waitForFunction(()=>{const s=__rpmxBrowserQa.snapshot(1);return s.state==='free'&&s.visits.length===0&&!s.busserJob}, {timeout:movementTimeout});
  result.steps.barCleaned=await page.evaluate(()=>__rpmxBrowserQa.snapshot(1));result.steps.barCleaned.durationMs=Date.now()-barCleanStarted;

@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+import {deriveSeatFacingYaw,seatFacingError} from './seat-facing-engine.js';
+const front=[-.42,-.49],back=[-.42,.49];
+const f0=deriveSeatFacingYaw({seatType:'bar',localSeat:front,surfaceRotation:0});
+const b0=deriveSeatFacingYaw({seatType:'bar',localSeat:back,surfaceRotation:0});
+assert(seatFacingError(f0,0)<1e-9,'front seat faces bar center');
+assert(seatFacingError(b0,Math.PI)<1e-9,'back seat faces bar center');
+const f90=deriveSeatFacingYaw({seatType:'bar',localSeat:front,surfaceRotation:Math.PI/2});
+const b90=deriveSeatFacingYaw({seatType:'bar',localSeat:back,surfaceRotation:Math.PI/2});
+assert(seatFacingError(f90,-Math.PI/2)<1e-9,'front facing rotates with bar');
+assert(seatFacingError(b90,Math.PI/2)<1e-9,'back facing rotates with bar');
+console.log('bar-facing-dual-side-smoke PASS',{front:f0,back:b0,front90:f90,back90:b90});

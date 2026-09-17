@@ -1,0 +1,14 @@
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+const app=fs.readFileSync(new URL('./app.js',import.meta.url),'utf8');
+assert(app.includes('BAR_SEATING_SEMANTICS_VERSION=1'));
+assert.equal((app.match(/side:'front'/g)||[]).length>=2,true);
+assert.equal((app.match(/side:'back'/g)||[]).length>=2,true);
+assert(app.includes("seatLocals=bar?BAR_SEAT_LAYOUT.map(slot=>[...slot.occupant])"));
+assert(app.includes('table.barSeatLayout=bar?BAR_SEAT_LAYOUT.map'));
+assert(app.includes('tableChairObstacleOffsets(table)'));
+const depth=Number(app.match(/BAR_TOP_DEPTH=([.0-9]+)/)?.[1]);
+assert(depth>.42&&depth<=.60,'bar top depth widened without becoming oversized');
+assert(app.includes('configureSeatVisual(seat,i,bar)'));
+assert(app.includes('barStoolPart'));
+console.log('bar-bilateral-seating-smoke PASS',{depth,front:2,back:2});

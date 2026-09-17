@@ -1,0 +1,11 @@
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+const app=fs.readFileSync(new URL('./app.js',import.meta.url),'utf8');
+const y=Number(app.match(/BAR_OCCUPANT_Y=([.0-9]+)/)?.[1]);
+assert(y>=.28&&y<=.42,'bar occupant root is lifted to stool-seat height');
+assert(app.includes("function seatOccupantY(table){return table?.seatType==='bar'?BAR_OCCUPANT_Y:0}"));
+assert(app.includes("guest.target=new THREE.Vector3(slot.world.x,seatOccupantY(table),slot.world.z)"));
+assert(app.includes('customer.mesh.position.copy(customer.target);applySeatFacing'));
+assert(app.includes('customer.state=state;customer.mesh.position.y=0;customer.target.copy(exitPoint)'));
+assert(app.includes('distance=Math.hypot(customer.mesh.position.x-customer.target.x,customer.mesh.position.z-customer.target.z)'));
+console.log('bar-seat-height-smoke PASS',{occupantY:y});

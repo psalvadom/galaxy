@@ -1,0 +1,14 @@
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+const app=fs.readFileSync(new URL('./app.js',import.meta.url),'utf8');
+assert(app.includes('function makeBarTablewareSetting(slot)'));
+assert(app.includes('const barTableware=BAR_TABLEWARE_LAYOUT.map((_,slot)=>makeBarTablewareSetting(slot))'));
+assert(app.includes('function syncSharedBarVisual(table)'));
+assert(app.includes('const slots=(record.seatSlots??[]).map(Number)'));
+assert(app.includes('setting.plate.visible=served'));
+assert(app.includes('setting.cup.visible=served'));
+assert(app.includes("setting.food.visible=served&&state==='eating'"));
+assert(app.includes('setting.bill.visible=served&&BAR_BILL_STATES.has(state)'));
+assert(app.includes('syncSharedBarVisual(table);return projected'));
+assert.equal((app.match(/plate:\[[^\]]+\]/g)||[]).filter(x=>x.includes('.42')||x.includes('-.42')).length>=4,true);
+console.log('bar-per-seat-tableware-smoke PASS');

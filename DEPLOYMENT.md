@@ -620,3 +620,13 @@ Checkpoint: `backups/20260908-192732-p0242-restaurant-identity`
 - Browser release QA covers a table placed directly over the waiter HOME and requires allowed placement, a clear resolved idle point, and staff displacement.
 - `staff-home-semantics-smoke.mjs` guards the non-blocking HOME contract and the new QA probe.
 - App cache revision advances to `app.js?v=185`.
+
+## P0.36.13 — Bar Seating Semantics (2026-09-16)
+- Shared bars use four bilateral seating slots: two front and two back, with visual stool positions separated from occupant targets.
+- Bar stools render as a seat top, post and base instead of a single solid cylinder; seated guests use a dedicated elevated occupant offset and return to floor height on departure.
+- Bar facing follows the slot side and surface rotation so guests on opposite sides face the counter.
+- Bar top depth increases to `0.50` and navigation obstacles use the stool visual positions rather than occupant targets.
+- Shared-bar tableware is projected per seat slot: independent plate, cup, food and bill meshes follow each visit's `seatSlots` and service state.
+- `service-surface-engine.js` remains the visit/state authority; P0.36.13 adds presentation semantics without changing its persisted contract.
+- QA adds bilateral topology, dual-side facing, seat-height and per-slot tableware smokes plus Browser Release Gate assertions for opposite-side dirty settings.
+- App cache revision advances to `app.js?v=186`.
