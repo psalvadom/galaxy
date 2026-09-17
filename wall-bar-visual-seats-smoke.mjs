@@ -1,0 +1,11 @@
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+const app=fs.readFileSync(new URL('./app.js',import.meta.url),'utf8');
+assert(app.includes('const BAR_WALL_SEAT_LAYOUT=Object.freeze(['));
+assert(app.includes("{index:0,side:'open',visual:[-.42,-.68],occupant:[-.42,-.56]}"));
+assert(app.includes("{index:1,side:'open',visual:[.42,-.68],occupant:[.42,-.56]}"));
+assert(app.includes("function syncBarSeatVisualLayout(table,mode='island',activeSlots=[]){"));
+assert(app.includes("const layout=mode==='wall'?BAR_WALL_SEAT_LAYOUT:BAR_SEAT_LAYOUT"));
+assert(app.includes('chair.position.set(pose.visual[0],.40,pose.visual[1]);chair.visible=active.has(slot)'));
+assert(app.includes("visualLayout:table.seatType==='bar'?(attachment.mode==='wall'?'wall-open-side':'island-bilateral'):'table'"));
+console.log('wall-bar-visual-seats-smoke PASS');

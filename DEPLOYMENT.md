@@ -670,3 +670,9 @@ Checkpoint: `backups/20260908-192732-p0242-restaurant-identity`
 - `character-visual-style.js` v4 records `integrated=true`, `role=face`, `eyeContainer=inside-face-plate`, `border=shell-reveal`, and Jaguar `notSeparateFace=true` to prevent semantic regressions.
 - QA: visual consistency smoke PASS; dedicated Jaguar face-plate smoke PASS; Browser front/3-4/side gate PASS; Galaxy Robot Lab E2E PASS across four roles × idle/walk/interact/sit; restaurant runtime browser test PASS.
 - Cache graph advances to `character-asset-pipeline.js?v=31`, `character-costume-renderer.js?v=3`, `character-lab.js?v=35`, `character-runtime.js?v=18`, and `app.js?v=189`.
+## P0.36.15.1 — Wall Bar Visual Seats Hotfix (2026-09-17)
+- Wall bars now reproject stool visuals when switching between island and wall modes instead of only toggling slot visibility.
+- Wall mode uses an explicit open-side visual layout: two stools are moved farther from the counter and remain visibly separated from the wall/counter silhouette.
+- Seat occupant targets follow the wall layout while retaining facing and service-surface semantics; returning to island restores the 2+2 bilateral layout.
+- Browser QA reproduces the reported 3/4 assigned-stool case and requires exactly two visible open-side stools in wall mode, then four visible stools in island mode.
+- Adds `wall-bar-visual-seats-smoke.mjs`; app cache advances to `app.js?v=190`.
