@@ -676,3 +676,10 @@ Checkpoint: `backups/20260908-192732-p0242-restaurant-identity`
 - Seat occupant targets follow the wall layout while retaining facing and service-surface semantics; returning to island restores the 2+2 bilateral layout.
 - Browser QA reproduces the reported 3/4 assigned-stool case and requires exactly two visible open-side stools in wall mode, then four visible stools in island mode.
 - Adds `wall-bar-visual-seats-smoke.mjs`; app cache advances to `app.js?v=190`.
+## P0.36.15.2 — Wall Bar Interior-Side Projection (2026-09-17)
+- Wall-bar open-side geometry is now derived from the restaurant interior, not from a fixed local `-Z` assumption.
+- `resolveWallBarOpenSign()` compares both local sides against the room build bounds and chooses the side with greater interior clearance.
+- Stool visuals, occupant targets, per-seat tableware, collision footprint and waiter service point all use the same resolved `openSign`.
+- This prevents stools/service targets from appearing beyond the visible room wall when a persisted or rotated wall bar presents the opposite local orientation.
+- QA now records world-space stool positions and requires every visible wall-bar stool to remain inside the room bounds; engine smokes cover both `openSign=-1` and `openSign=+1`.
+- `wall-bar-engine.js` cache advances to `v=3`; app cache advances to `app.js?v=191`.

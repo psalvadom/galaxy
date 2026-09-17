@@ -1,9 +1,10 @@
 import fs from 'node:fs';
 const app=fs.readFileSync(new URL('./app.js',import.meta.url),'utf8');
 const required=[
- "from './wall-bar-engine.js?v=2'",
+ "from './wall-bar-engine.js?v=3'",
  'function wallBarAttachmentFor(',
  'function applyRuntimeSurfaceSeatSemantics(',
+ 'function wallBarOpenLocalSign(',
  'resolveWallBarSeatSlots({mode:attachment.mode,assignedSlots})',
  'function resolveBuildTableCandidate(',
  'function buildSurfaceBounds(',
