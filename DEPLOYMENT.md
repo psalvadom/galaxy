@@ -660,3 +660,13 @@ Checkpoint: `backups/20260908-192732-p0242-restaurant-identity`
 - QA adds a structural visual-consistency smoke plus a browser gate that verifies near-flush visor geometry, Jaguar style v2, and costume persistence through idle/walk/interact/sit.
 - Full Galaxy Robot Lab E2E and four-role restaurant runtime browser tests remain PASS after the visual change.
 - Runtime cache advances to `character-runtime.js?v=17`, shared pipeline to `character-asset-pipeline.js?v=30`, Character Lab to `character-lab.js?v=34`, and app cache to `app.js?v=188`.
+
+## P0.36.17 — Jaguar Integrated Face Plate (2026-09-17)
+- Galaxy Robot black facial surface is now the robot face itself, not a separate visor accessory: `robot-face-plate` is a curved patch mapped directly onto the head shell.
+- The face plate follows the head ellipsoid surface (`curved-shell-patch`) with only a 0.00045 shell offset; the previous separate torus/donut face frame is removed.
+- Cyan eyes are projected onto the same curved face surface and remain the only facial features rendered inside the black plate; Galaxy mouth remains disabled.
+- Jaguar no longer builds a full cream ring around the robot face. The costume uses only partial cheek framing plus a shallow muzzle above the plate, preserving the robot's own face identity.
+- Jaguar v4 keeps six readable hood spots, five rounded feathers, chunkier paw modules and a slightly larger shield without changing CharacterDNA, skeleton, animation clips or gameplay.
+- `character-visual-style.js` v4 records `integrated=true`, `role=face`, `eyeContainer=inside-face-plate`, `border=shell-reveal`, and Jaguar `notSeparateFace=true` to prevent semantic regressions.
+- QA: visual consistency smoke PASS; dedicated Jaguar face-plate smoke PASS; Browser front/3-4/side gate PASS; Galaxy Robot Lab E2E PASS across four roles × idle/walk/interact/sit; restaurant runtime browser test PASS.
+- Cache graph advances to `character-asset-pipeline.js?v=31`, `character-costume-renderer.js?v=3`, `character-lab.js?v=35`, `character-runtime.js?v=18`, and `app.js?v=189`.

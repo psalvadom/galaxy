@@ -1,6 +1,6 @@
 import * as THREE from './vendor/three.module.js';
 import {CHARACTER_COSTUME_NONE,characterCostumeDefinition} from './character-costume-registry.js?v=1';
-import {JAGUAR_VISUAL_STYLE} from './character-visual-style.js?v=1';
+import {JAGUAR_VISUAL_STYLE} from './character-visual-style.js?v=2';
 
 const material=(color,roughness=.78,metalness=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
 const mesh=(group,geometry,mat,name,pos=[0,0,0],scale=[1,1,1],rotation=null)=>{
@@ -17,22 +17,21 @@ export function renderCharacterCostume(root,refs,costumeId){
   if(refs.headGroup)refs.headGroup.visible=!costume.hideBaseParts?.includes('headwear');
   if(costume.id===CHARACTER_COSTUME_NONE){root.userData.characterCostumeVisualProfile=null;return costume.id}
   if(costume.id!=='costume.jaguar-warrior.v1')return CHARACTER_COSTUME_NONE;
-  renderJaguar(refs);root.userData.characterCostumeVisualProfile={version:JAGUAR_VISUAL_STYLE.version,language:JAGUAR_VISUAL_STYLE.language,spots:JAGUAR_VISUAL_STYLE.spots.budget,feathers:JAGUAR_VISUAL_STYLE.feathers.budget};return costume.id;
+  renderJaguar(refs);root.userData.characterCostumeVisualProfile={version:JAGUAR_VISUAL_STYLE.version,language:JAGUAR_VISUAL_STYLE.language,faceFrame:{...JAGUAR_VISUAL_STYLE.faceFrame},spots:JAGUAR_VISUAL_STYLE.spots.budget,feathers:JAGUAR_VISUAL_STYLE.feathers.budget};return costume.id;
 }
 
 function renderJaguar(refs){
   const style=JAGUAR_VISUAL_STYLE;
   const jaguar=material(0xd99635,.68),dark=material(0x3b281d,.76),cream=material(0xf3e3c2,.68),red=material(0xa94936,.74),green=material(0x45633e,.76),gold=material(0xcda04b,.60,.04);
-  const head=refs.costumeHeadGroup,torso=refs.costumeTorsoGroup,h=style.hood,frame=style.faceFrame,muzzle=style.muzzle;
+  const head=refs.costumeHeadGroup,torso=refs.costumeTorsoGroup,h=style.hood,cheek=style.cheek,muzzle=style.muzzle;
   sphere(head,h.radius,h.position,jaguar,h.scale,'costume-jaguar-hood');
-  const spots=[[-.110,.235,.120,.023],[.105,.238,.118,.021],[-.070,.318,.055,.022],[.062,.322,.058,.018],[-.146,.178,.056,.019]];
+  const spots=[[-.110,.235,.118,.023],[.105,.238,.116,.021],[-.070,.318,.055,.022],[.062,.322,.058,.018],[-.146,.178,.056,.019],[.144,.180,.054,.018]];
   for(const spec of spots)spot(head,spec[3],spec.slice(0,3),dark,[1,.86,.13]);
   for(const sign of [-1,1]){
     sphere(head,.060,[sign*.132,.318,-.006],jaguar,[.74,1,.58],'costume-jaguar-ear');
     sphere(head,.034,[sign*.132,.320,.018],dark,[.66,.86,.30],'costume-jaguar-inner-ear');
   }
-  const faceFrame=mesh(head,new THREE.TorusGeometry(frame.radius,frame.tube,10,38),cream,'costume-jaguar-face-frame',frame.position,frame.scale);
-  faceFrame.rotation.x=0;
+  for(const sign of [-1,1])sphere(head,cheek.radius,[sign*cheek.x,cheek.y,cheek.z],cream,cheek.scale,'costume-jaguar-face-cheek');
   sphere(head,muzzle.radius,[-.044,muzzle.y,muzzle.z],cream,[1.04,.70,muzzle.zScale],'costume-jaguar-muzzle');
   sphere(head,muzzle.radius,[.044,muzzle.y,muzzle.z],cream,[1.04,.70,muzzle.zScale],'costume-jaguar-muzzle');
   sphere(head,.022,[0,.303,.150],dark,[1,.70,.50],'costume-jaguar-nose');
@@ -43,20 +42,20 @@ function renderJaguar(refs){
   const medallion=mesh(torso,new THREE.CylinderGeometry(.029,.029,.012,20),gold,'costume-jaguar-medallion',[0,.086,.153]);medallion.rotation.x=Math.PI/2;
   for(const sign of [-2,-1,0,1,2])cone(torso,.009,.033,[sign*.033,.093-Math.abs(sign)*.005,.148],cream,[0,0,Math.PI],'costume-jaguar-collar-tooth');
   for(const [group,sign] of [[refs.costumeHandLeftGroup,-1],[refs.costumeHandRightGroup,1]]){
-    sphere(group,.060,[0,-.012,.004],jaguar,[.96,.92,.90],'costume-jaguar-claw-glove');
+    sphere(group,.060,[0,-.012,.004],jaguar,[.96*style.silhouette.pawScale,.92*style.silhouette.pawScale,.90*style.silhouette.pawScale],'costume-jaguar-claw-glove');
     spot(group,.015,[sign*.020,.006,.047],dark,[.88,.78,.12]);
     for(const x of [-.022,0,.022])cone(group,.006,.021,[x,-.052,.036],cream,[Math.PI/2,0,0],'costume-jaguar-hand-claw');
   }
   for(const [group,sign] of [[refs.costumeLegLeftGroup,-1],[refs.costumeLegRightGroup,1]]){
-    sphere(group,.075,[0,-.135,.030],jaguar,[.94,.58,1.20],'costume-jaguar-paw-boot');
+    sphere(group,.075,[0,-.135,.030],jaguar,[.94*style.silhouette.pawScale,.58*style.silhouette.pawScale,1.20*style.silhouette.pawScale],'costume-jaguar-paw-boot');
     spot(group,.017,[sign*.020,-.128,.094],dark,[.88,.68,.12]);
     for(const x of [-.026,0,.026])cone(group,.007,.023,[x,-.150,.097],cream,[Math.PI/2,0,0],'costume-jaguar-foot-claw');
   }
   const tail=[[.08,-.02,-.12],[.14,-.05,-.15],[.18,-.10,-.16],[.20,-.16,-.14],[.19,-.21,-.10]];
   tail.forEach((pos,index)=>{sphere(torso,index===tail.length-1?.030:.035,pos,index===tail.length-1?dark:jaguar,[.75,1.15,.75],'costume-jaguar-tail');if(index===1||index===3)spot(torso,.014,[pos[0]+.006,pos[1],pos[2]+.023],dark,[.8,.8,.14])});
   const shield=refs.costumePropLeftGroup;
-  const disc=mesh(shield,new THREE.CylinderGeometry(.093,.093,.016,32),cream,'costume-jaguar-shield',[0,-.005,.072]);disc.rotation.x=Math.PI/2;
-  mesh(shield,new THREE.TorusGeometry(.094,.009,8,32),gold,'costume-jaguar-shield-rim',[0,-.005,.083]);
+  const shieldR=.093*style.silhouette.shieldScale,disc=mesh(shield,new THREE.CylinderGeometry(shieldR,shieldR,.016,32),cream,'costume-jaguar-shield',[0,-.005,.074]);disc.rotation.x=Math.PI/2;
+  mesh(shield,new THREE.TorusGeometry(shieldR+.001,.009,8,32),gold,'costume-jaguar-shield-rim',[0,-.005,.085]);
   box(shield,[.071,.060,.010],[-.033,.018,.087],red,null,'costume-jaguar-shield-red');
   box(shield,[.071,.060,.010],[.033,-.020,.087],green,null,'costume-jaguar-shield-green');
 }

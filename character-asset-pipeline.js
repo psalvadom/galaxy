@@ -7,9 +7,9 @@ import {CHARACTER_VISUAL_ADAPTER_VERSION,validateCharacterVisualMount} from './c
 import {resolveCharacterPresentationPreset} from './character-presentation-presets.js?v=7';
 import {characterEmotionPose,normalizeCharacterEmotion} from './character-emotion.js?v=1';
 import {CHARACTER_BASE_AVATAR_ID,CHARACTER_CANONICAL_BODY_OVERRIDES,CHARACTER_HAIR_MODULES,CHARACTER_HEADWEAR_MODULES,CHARACTER_APRON_MODULES,CHARACTER_ACCESSORY_MODULES,CHARACTER_GLOVE_MODULES,characterLookFingerprint,characterLookPalette,resolveCharacterLook} from './character-look.js?v=1';
-import {GALAXY_ROBOT_VISUAL_STYLE} from './character-visual-style.js?v=1';
+import {GALAXY_ROBOT_VISUAL_STYLE} from './character-visual-style.js?v=2';
 import {CHARACTER_COSTUME_NONE,characterCostumeDefinition} from './character-costume-registry.js?v=1';
-import {renderCharacterCostume} from './character-costume-renderer.js?v=2';
+import {renderCharacterCostume} from './character-costume-renderer.js?v=3';
 
 export const HUMANOID_ASSET_ID='kenney-mini-character-male-a-v1';
 export const HUMANOID_MODEL_URL=new URL('./character-assets/third-party/kenney-mini/character-male-a.glb',import.meta.url).href;
@@ -155,16 +155,16 @@ function faceVariantForKey(key){
 function rebuildFaceFeatures(root,refs,skinColor,hairColor,emotion='NEUTRAL',emotionLevel=null,variant=root.userData.characterFaceVariant){
   if(!refs?.features)return;
   disposeOwnedGroup(refs.features);
-  const state=normalizeCharacterEmotion(emotion,emotionLevel),mood=state.id,intensity=state.intensity,rpm=isRPMBase(root),rpm2=isRPMV2(root),galaxy=isRPMCandidateV33(root),robot=isGalaxyRobot(root),mouthVisible=!galaxy,eyeScale=galaxy?1.36:1,eyeSpacingScale=galaxy?1.08:1,happyArc=galaxy&&mood==='FELIZ',eyeShape=happyArc?'happy-arc':robot&&mood==='MOLESTO'?'robot-angry':'vertical';
+  const state=normalizeCharacterEmotion(emotion,emotionLevel),mood=state.id,intensity=state.intensity,rpm=isRPMBase(root),rpm2=isRPMV2(root),galaxy=isRPMCandidateV33(root),robot=isGalaxyRobot(root),mouthVisible=robot?GALAXY_ROBOT_VISUAL_STYLE.face.mouthVisible:!galaxy,eyeScale=robot?GALAXY_ROBOT_VISUAL_STYLE.face.eyeScale:(galaxy?1.36:1),eyeSpacingScale=robot?GALAXY_ROBOT_VISUAL_STYLE.face.eyeSpacingScale:(galaxy?1.08:1),happyArc=galaxy&&mood==='FELIZ',eyeShape=happyArc?'happy-arc':robot&&mood==='MOLESTO'?'robot-angry':'vertical';
   const eyeMat=robot?new THREE.MeshStandardMaterial({color:0x74efff,emissive:0x16859c,emissiveIntensity:1.45,roughness:.32,metalness:.08}):new THREE.MeshStandardMaterial({color:0x172126,roughness:.82});
   const browMat=new THREE.MeshStandardMaterial({color:new THREE.Color(hairColor||0x3a281d).lerp(new THREE.Color(0x241a18),.45),roughness:.88});
   const mouthMat=new THREE.MeshStandardMaterial({color:0x5f3633,roughness:.9});
   const v=variant||faceVariantForKey('character');
   if(rpm2&&refs.metrics){
-    const m=refs.metrics,face=m.bp?.face||{},panelY=m.headCenterY,frontZ=robot?GALAXY_ROBOT_VISUAL_STYLE.visor.eyeFrontZ:m.headHalfD+m.panelD*.70,spacing=(robot?.056:m.H*Number(face.eye_spacing_h??(m.panelW/m.H*.20)))*eyeSpacingScale;
-    const eyeRadius=m.H*Number(face.eye_radius_h??.050),eyeY=robot?.184:panelY+m.H*Number(face.eye_y_offset_h??.08),eyeLift=happyArc?m.H*.010*intensity:0;
-    for(const x of [-spacing,spacing]){if(happyArc){const eye=new THREE.Mesh(new THREE.TorusGeometry(eyeRadius*.78*eyeScale,eyeRadius*.14*eyeScale,6,16,Math.PI),eyeMat.clone());eye.name='character-face-eye';eye.position.set(x,eyeY+eyeLift,frontZ+m.H*(robot?.004:.004));refs.features.add(eye)}else{const eye=new THREE.Mesh(new THREE.SphereGeometry(eyeRadius,14,9),eyeMat.clone());eye.name='character-face-eye';eye.position.set(x,eyeY,frontZ);eye.scale.set(.58*eyeScale,1.45*eyeScale,.18);if(robot&&mood==='MOLESTO')eye.rotation.z=x<0?-.28:.28;refs.features.add(eye)}}
-    if(mood==='MOLESTO'&&!robot)for(const [x,sign] of [[-spacing,1],[spacing,-1]]){const brow=new THREE.Mesh(new THREE.BoxGeometry(m.H*.11,m.H*.018,m.H*.018),browMat.clone());brow.position.set(x,eyeY+m.H*.11,frontZ+m.H*.004);brow.rotation.z=-.20*intensity*sign;refs.features.add(brow)}
+    const m=refs.metrics,face=m.bp?.face||{},panelY=m.headCenterY,spacing=(robot?GALAXY_ROBOT_VISUAL_STYLE.facePlate.eyeSpacing:m.H*Number(face.eye_spacing_h??(m.panelW/m.H*.20)))*eyeSpacingScale;
+    const eyeRadius=m.H*Number(face.eye_radius_h??.050),eyeY=robot?GALAXY_ROBOT_VISUAL_STYLE.facePlate.eyeY:panelY+m.H*Number(face.eye_y_offset_h??.08),eyeLift=happyArc?m.H*.010*intensity:0;
+    for(const x of [-spacing,spacing]){const z=robot?galaxyHeadSurfaceZ(x,eyeY,GALAXY_ROBOT_VISUAL_STYLE,GALAXY_ROBOT_VISUAL_STYLE.facePlate.eyeSurfaceOffset):m.headHalfD+m.panelD*.70;if(happyArc){const eye=new THREE.Mesh(new THREE.TorusGeometry(eyeRadius*.78*eyeScale,eyeRadius*.14*eyeScale,6,16,Math.PI),eyeMat.clone());eye.name='character-face-eye';eye.position.set(x,eyeY+eyeLift,z);if(robot)eye.rotation.y=x<0?-.12:.12;refs.features.add(eye)}else{const eye=new THREE.Mesh(new THREE.SphereGeometry(eyeRadius,14,9),eyeMat.clone());eye.name='character-face-eye';eye.position.set(x,eyeY,z);eye.scale.set(.58*eyeScale,1.45*eyeScale,robot?.055:.18);if(robot)eye.rotation.y=x<0?-.12:.12;if(robot&&mood==='MOLESTO')eye.rotation.z=x<0?-.28:.28;refs.features.add(eye)}}
+    const frontZ=m.headHalfD+m.panelD*.70;if(mood==='MOLESTO'&&!robot)for(const [x,sign] of [[-spacing,1],[spacing,-1]]){const brow=new THREE.Mesh(new THREE.BoxGeometry(m.H*.11,m.H*.018,m.H*.018),browMat.clone());brow.position.set(x,eyeY+m.H*.11,frontZ+m.H*.004);brow.rotation.z=-.20*intensity*sign;refs.features.add(brow)}
     const mouthY=panelY+m.H*Number(face.mouth_y_offset_h??-.20),tilt=mood==='FELIZ'?-0.20*intensity:mood==='MOLESTO'?0.18*intensity:0;
     if(mouthVisible)for(const [x,sign] of [[-m.H*.055,1],[m.H*.055,-1]]){const lip=new THREE.Mesh(new THREE.BoxGeometry(m.H*.11,m.H*.018,m.H*.018),mouthMat.clone());lip.name='character-face-mouth';lip.position.set(x,mouthY,frontZ+m.H*.004);lip.rotation.z=tilt*sign;refs.features.add(lip)}
   }else{
@@ -427,6 +427,17 @@ function buildRPMModularLook(root,refs,preset,look,p){
   if(CHARACTER_GLOVE_MODULES[look.glovesId]?.kind==='dishwasher')for(const armGroup of [refs.armLeftGroup,refs.armRightGroup])addCylinder(armGroup,H*.18,H*.18,H*.06,[0,-H*.48,0],presentationMaterial(p.glove,.86),12);
 }
 function galaxyRobotMaterial(color,roughness=.42,metalness=.12,emissive=0){return new THREE.MeshStandardMaterial({color,roughness,metalness,emissive,emissiveIntensity:emissive?1.15:0})}
+function galaxyHeadSurfaceZ(x,y,style=GALAXY_ROBOT_VISUAL_STYLE,offset=0){
+  const h=style.head,xr=h.radius*h.scale[0],yr=h.radius*h.scale[1],zr=h.radius*h.scale[2],dy=y-h.positionY;
+  const q=1-(x*x)/(xr*xr)-(dy*dy)/(yr*yr);return zr*Math.sqrt(Math.max(0,q))+offset;
+}
+function galaxyFacePlateGeometry(style=GALAXY_ROBOT_VISUAL_STYLE){
+  const f=style.facePlate,segments=48,rings=10,vertices=[0,f.centerY,galaxyHeadSurfaceZ(0,f.centerY,style,f.surfaceOffset)],indices=[];
+  for(let r=1;r<=rings;r++){const u=r/rings;for(let i=0;i<segments;i++){const a=2*Math.PI*i/segments,x=Math.cos(a)*f.halfWidth*u,y=f.centerY+Math.sin(a)*f.halfHeight*u;vertices.push(x,y,galaxyHeadSurfaceZ(x,y,style,f.surfaceOffset))}}
+  for(let i=0;i<segments;i++)indices.push(0,1+i,1+(i+1)%segments);
+  for(let r=2;r<=rings;r++){const inner=1+(r-2)*segments,outer=1+(r-1)*segments;for(let i=0;i<segments;i++){const n=(i+1)%segments,a=inner+i,b=inner+n,c=outer+i,d=outer+n;indices.push(a,c,d,a,d,b)}}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));g.setIndex(indices);g.computeVertexNormals();return g;
+}
 function addBoneLink(parent,child,radius,material,name){
   if(!parent||!child)return null;const v=child.position.clone(),len=v.length();if(len<.001)return null;
   const mesh=new THREE.Mesh(new THREE.CylinderGeometry(radius,radius*.94,len,12),material.clone());mesh.name=name;mesh.position.copy(v).multiplyScalar(.5);mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),v.clone().normalize());parent.add(mesh);return mesh;
@@ -435,19 +446,18 @@ function ensureGalaxyRobotShell(root){
   if(!isGalaxyRobot(root))return null;if(root.userData.characterRobotShell)return root.userData.characterRobotShell;
   const body=root.getObjectByName('body-mesh'),headMesh=root.getObjectByName('head-mesh');if(body)body.visible=false;if(headMesh)headMesh.visible=false;
   const dna=root.userData.characterDNAAppearance;if(dna){if(dna.face)dna.face.visible=false;if(dna.panel)dna.panel.visible=false;if(dna.hair)dna.hair.visible=false}
-  const style=GALAXY_ROBOT_VISUAL_STYLE,h=style.head,v=style.visor,t=style.torso,l=style.limbs;
+  const style=GALAXY_ROBOT_VISUAL_STYLE,h=style.head,v=style.facePlate,t=style.torso,l=style.limbs;
   const white=galaxyRobotMaterial(0xf2f5f2,.30,.14),dark=galaxyRobotMaterial(0x07161d,.20,.30),accent=galaxyRobotMaterial(0x2aa89b,.34,.14),joint=galaxyRobotMaterial(0xc6d1cf,.38,.16);
   const refs={groups:[],meshes:[]},bind=(boneName,name)=>{const g=new THREE.Group();g.name=name;boneByName(root,boneName)?.add(g);refs.groups.push(g);return g},mesh=(g,geometry,material,name,pos=[0,0,0],scale=[1,1,1])=>{const m=new THREE.Mesh(geometry,material.clone());m.name=name;m.position.set(...pos);m.scale.set(...scale);g.add(m);refs.meshes.push(m);return m};
   const head=bind('head','galaxy-robot-head');
   mesh(head,new THREE.SphereGeometry(h.radius,28,18),white,'robot-head-shell',[0,h.positionY,0],h.scale);
-  mesh(head,new THREE.TorusGeometry(v.bezelRadius,v.bezelTube,10,36),white,'robot-visor-bezel',[0,v.positionY,v.bezelZ],v.bezelScale);
-  mesh(head,new THREE.SphereGeometry(v.radius,28,16),dark,'robot-visor',[0,v.positionY,v.positionZ],v.scale);
+  const facePlate=mesh(head,galaxyFacePlateGeometry(style),dark,'robot-face-plate');facePlate.material.side=THREE.DoubleSide;
   const torso=bind('torso','galaxy-robot-torso');mesh(torso,new THREE.SphereGeometry(t.radius,22,16),white,'robot-torso-shell',[0,t.positionY,0],t.scale);mesh(torso,new THREE.TorusGeometry(.034,.007,8,24),accent,'robot-chest-ring',[0,.050,.137],[1,1,.38]);
   const al=boneByName(root,'arm-left'),ar=boneByName(root,'arm-right'),fl=boneByName(root,'forearm-left'),fr=boneByName(root,'forearm-right'),hl=boneByName(root,'hand-left'),hr=boneByName(root,'hand-right');
   addBoneLink(al,fl,l.upperArmRadius,white,'robot-upper-arm-left');addBoneLink(ar,fr,l.upperArmRadius,white,'robot-upper-arm-right');addBoneLink(fl,hl,l.forearmRadius,white,'robot-forearm-left');addBoneLink(fr,hr,l.forearmRadius,white,'robot-forearm-right');
   for(const [b,n] of [[hl,'left'],[hr,'right']])if(b)mesh(b,new THREE.SphereGeometry(l.handRadius,14,10),joint,`robot-hand-${n}`,[0,-.010,0],[.82,.88,.76]);
   for(const [boneName,label] of [['leg-left','left'],['leg-right','right']]){const g=bind(boneName,`galaxy-robot-leg-${label}`);mesh(g,new THREE.CylinderGeometry(.056,.061,l.legHeight,14),white,`robot-leg-shell-${label}`,[0,-.060,0]);mesh(g,new THREE.SphereGeometry(l.footRadius,16,10),white,`robot-foot-shell-${label}`,[0,-.132,.028],[.92,.54,1.16]);mesh(g,new THREE.SphereGeometry(.048,14,9),dark,`robot-sole-${label}`,[0,-.150,.042],[.92,.24,1.0])}
-  root.userData.characterRobotVisualProfile={version:style.version,language:style.language,visor:{...style.visor},torso:{...style.torso},detail:{...style.detail}};
+  root.userData.characterRobotVisualProfile={version:style.version,language:style.language,facePlate:{...style.facePlate},face:{...style.face},visor:{...style.facePlate},torso:{...style.torso},detail:{...style.detail}};root.userData.characterFacePlateIntegrated=true;
   root.userData.characterRobotShell=refs;root.userData.characterRobotSkeletonPreserved=true;return refs;
 }
 function applyGalaxyRobotRolePalette(root,palette,presetId){

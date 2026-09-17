@@ -1,0 +1,21 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {GALAXY_ROBOT_VISUAL_STYLE,JAGUAR_VISUAL_STYLE} from './character-visual-style.js';
+
+const face=GALAXY_ROBOT_VISUAL_STYLE.facePlate,jaguar=JAGUAR_VISUAL_STYLE;
+assert.equal(face.integrated,true);
+assert.equal(face.geometry,'curved-shell-patch');
+assert.equal(face.eyeContainer,'inside-face-plate');
+assert.equal(face.border,'shell-reveal');
+assert(face.surfaceOffset<=.0005,'face plate must stay on shell surface');
+assert.equal(jaguar.faceFrame.shape,'partial-cheeks');
+assert.equal(jaguar.faceFrame.notSeparateFace,true);
+assert.equal(jaguar.faceFrame.borderWeight,'light');
+assert(jaguar.muzzle.y-face.centerY>.09,'jaguar muzzle must sit above robot face');
+const pipeline=fs.readFileSync(new URL('./character-asset-pipeline.js',import.meta.url),'utf8');
+const renderer=fs.readFileSync(new URL('./character-costume-renderer.js',import.meta.url),'utf8');
+assert(pipeline.includes('galaxyFacePlateGeometry'),'robot face plate must follow head shell curvature');
+assert(!pipeline.includes("'robot-face-frame'"),'robot must not use a separate donut face frame');
+assert(renderer.includes('costume-jaguar-face-cheek'),'Jaguar must use partial cheek framing');
+assert(!renderer.includes('costume-jaguar-face-frame'),'Jaguar must not recreate a full face ring');
+console.log('character-jaguar-face-plate-smoke PASS',JSON.stringify({integrated:true,geometry:face.geometry,jaguarFrame:jaguar.faceFrame.shape}));
