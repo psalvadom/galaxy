@@ -11,7 +11,7 @@ import {
   loadActiveCharacterVisualProvider,
   normalizeCharacterVisualProvider
 } from './character-system.js?v=4';
-import {humanoidCharacterVisualAdapter,rpmCandidateCharacterVisualAdapter,galaxyRobotCharacterVisualAdapter} from './character-asset-pipeline.js?v=34';
+import {humanoidCharacterVisualAdapter,rpmCandidateCharacterVisualAdapter,galaxyRobotCharacterVisualAdapter} from './character-asset-pipeline.js?v=35';
 import {characterIsTargeted} from './character-targeting.js?v=1';
 import {quaterniusCookCharacterVisualAdapter} from './character-outfit-quaternius.js';
 
@@ -164,6 +164,8 @@ export function characterRuntimeDiagnostics(){
     premiumJaguarMeshCount:state.handle?.instance?.root?.userData?.characterPremiumJaguarMeshCount??0,
     premiumJaguarVisibleMeshes:state.handle?.instance?.root?.userData?.characterPremiumJaguarVisibleMeshes??0,
     premiumJaguarBaseOwnedHidden:state.handle?.instance?.root?.userData?.characterPremiumJaguarBaseOwnedHidden??false,
+    jaguarBaseOwnedHidden:state.handle?.instance?.root?.userData?.characterJaguarBaseOwnedHidden??false,
+    robotHeadVisible:state.handle?.instance?.root?.getObjectByName?.('robot-head-shell')?.visible??null,
     premiumJaguarSource:state.handle?.instance?.root?.userData?.characterPremiumJaguarSource??null,
     premiumJaguarError:state.handle?.instance?.root?.userData?.characterPremiumJaguarError??null,
     premiumHeadColor:state.handle?.instance?.root?.getObjectByName?.('PREMIUM_HEAD')?.material?.color?.getHexString?.()??null,

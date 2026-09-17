@@ -37,7 +37,7 @@ import {PARTY_PRESENTATION_VERSION,partyBadge,tablePartySuffix,kdsPartyPresentat
 import {FURNITURE_CATALOG_VERSION,furnitureCatalog} from './furniture-catalog.js?v=4';
 import {FURNITURE_TABLE_FAMILY_VERSION,isDiningTableDefinition,isDiningBarDefinition,isDiningSeatingSurfaceDefinition} from './furniture-table-family.js?v=2';
 import {FURNITURE_SEAT_ENGINE_VERSION,normalizeStorySeatAssets,chairInventory,stoolInventory,assignedChairsForTable,assignedStoolsForBar,markTableForIndependentSeats,purchaseBasicChair,purchaseHighStool,chairResaleQuote,stoolResaleQuote,sellStoredChairAsset,sellStoredHighStoolAsset,assignStoredChair,assignStoredHighStool,storeChairAsset,storeHighStoolAsset,detachSeatsForSurface} from './furniture-seat-engine.js?v=4';
-import {characterRuntimeDiagnostics,mountExperimentalCharacter,tickCharacterVisualRuntime,updateExperimentalCharacter} from './character-runtime.js?v=22';
+import {characterRuntimeDiagnostics,mountExperimentalCharacter,tickCharacterVisualRuntime,updateExperimentalCharacter} from './character-runtime.js?v=23';
 import {characterRenderDiagnostics,configureCharacterKeyLight,configureCharacterRenderer,configureCharacterShadowReceiver} from './character-render-standard.js?v=1';
 import {customizeCharacterDNA,generateCharacterDNA} from './character-contracts.js';
 import {CHARACTER_CAST_BASE_OVERRIDES,CHARACTER_CAST_BASE_SEED} from './character-cast.js?v=3';

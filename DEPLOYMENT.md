@@ -729,3 +729,11 @@ Checkpoint: `backups/20260908-192732-p0242-restaurant-identity`
 - Blender 3.6.23 audit verifies base/Jaguar Principled materials and KEY/FILL/RIM soft/contact shadows, with fresh three-quarter approval renders.
 - QA adds a static material-lighting smoke and a browser gate covering actual renderer state, PBR values, shadows, Jaguar 50-piece activation and all four restaurant roles.
 - Cache graph advances to `app.js?v=195`, `character-runtime.js?v=22`, `character-asset-pipeline.js?v=34`, `character-costume-renderer.js?v=5`, Character Lab `v=38`; Release Authority adds `character-render-standard.js`.
+
+## P0.36.18F — Jaguar Rear Closure (2026-09-17)
+- Fixes the white rear-head bleed visible in default Character Lab Galaxy Robot + Jaguar views.
+- Root cause was incomplete costume ownership in the non-premium procedural path, not the premium Jaguar GLB.
+- Jaguar now owns robot head shell, hands, feet and soles in both procedural and premium paths while preserving the black robot face plate.
+- Base visibility is snapshotted/restored on unequip; re-equip reacquires ownership deterministically.
+- Adds non-premium front/3-4/profile/back browser coverage and explicit ownership/restoration smoke.
+- Cache graph advances to costume renderer `v=6`, shared pipeline `v=35`, runtime `v=23`, Character Lab `v=39`, and app `v=196`.

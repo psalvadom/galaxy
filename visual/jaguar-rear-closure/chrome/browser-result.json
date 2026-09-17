@@ -1,0 +1,13 @@
+{
+  "origin": "http://127.0.0.1:57999",
+  "angles": {
+    "front": true,
+    "threeQuarter": true,
+    "side": true,
+    "back": true
+  },
+  "errors": [],
+  "restore": true,
+  "reequip": true,
+  "ok": true
+}
