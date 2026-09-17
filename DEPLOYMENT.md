@@ -612,3 +612,11 @@ Checkpoint: `backups/20260908-192732-p0242-restaurant-identity`
 - `window.__rpmxStaffAssignments()` exposes assignment invariants and active role jobs; `window.__rpmxStaffRoster()` is the canonical roster diagnostic alias while `__rpmxStaffRosterShadow` remains compatible.
 - Browser release QA verifies waiter cleaning ownership and waiter→busser takeover against the same assignment authority.
 - App cache revision advances to `app.js?v=183`; Release Authority Gate now includes `staff-assignment-engine.js` and `staff-roster-engine.js`.
+
+## P0.36.12 — Staff Home Semantics (2026-09-16)
+- `home/spawn` is a preferred idle anchor, not a furniture/navigation blocker.
+- Furniture may cover a preferred HOME; staff resolve the nearest reachable idle point and relocate out of the footprint during preopen/build.
+- Preferred HOME remains persisted, while reload, next-day recovery, hiring, dishwasher completion and navigation recovery use resolved idle semantics.
+- Browser release QA covers a table placed directly over the waiter HOME and requires allowed placement, a clear resolved idle point, and staff displacement.
+- `staff-home-semantics-smoke.mjs` guards the non-blocking HOME contract and the new QA probe.
+- App cache revision advances to `app.js?v=185`.

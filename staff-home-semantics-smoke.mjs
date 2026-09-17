@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+const app=fs.readFileSync(new URL('./app.js',import.meta.url),'utf8');
+assert(app.includes('STAFF_HOME_SEMANTICS_VERSION=1'));
+assert(app.includes('function resolvedStaffIdlePoint('));
+assert(app.includes('function reconcileStaffHomeSemantics('));
+assert(app.includes('function updateStaffHomeRelocations('));
+assert(app.includes('updateStaffHomeRelocations(dt);const paused='));
+assert(app.includes('relocatedHomes=[]'));
+assert(app.includes('probeStaffHomeSemantics:browserQaProbeStaffHomeSemantics'));
+assert(!app.includes("routes={waiter:!!navGridPath(navP(waiterHome),navP(service),-1)"));
+assert(!app.includes("if(h&&!buildStaffAnchorValid(key,h.x,h.z,{navigation:true}).ok)"));
+console.log('staff-home-semantics-smoke PASS');

@@ -62,5 +62,6 @@ function scenario({waiterPhase='toTable',second='dirty',orphan=false}={}){
   assert.equal(result.assigned,null);
 }
 assert(app.includes('dayStaffCost+=cost;reconcileStaffActivation(roleId,cfg)'), 'hire path dispatches capabilities immediately');
-assert(app.includes('const home=staffHomeForKey(roleId);if(w.mesh&&home){w.mesh.position.copy(home);w.mesh.visible=true}'), 'new worker spawns at configured home');
+assert(app.includes("const idle=resolvedStaffIdlePoint(roleId,{avoidActors:false})??staffHomeForKey(roleId)"), 'new worker resolves preferred home to a valid idle point');
+assert(app.includes('reconcileStaffHomeSemantics({instant:true});deriveWorkerEmotion(w)'), 'new worker is evicted immediately if its preferred home is blocked');
 console.log('staff-activation-dispatch-smoke PASS');
