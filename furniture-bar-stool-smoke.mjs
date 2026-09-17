@@ -27,5 +27,5 @@ const tableReq=deriveOpeningReadiness(openingStory,config).requirements.find(r=>
 
 const catalog=furnitureCatalog();assert(catalog.find(x=>x.definitionId==='dining.bar.basic')?.available);assert.equal(catalog.find(x=>x.definitionId==='dining.bar.basic')?.price,8000);assert(catalog.find(x=>x.definitionId==='dining.stool.high')?.available);assert.equal(catalog.find(x=>x.definitionId==='dining.stool.high')?.price,700);
 const app=fs.readFileSync(new URL('./app.js',import.meta.url),'utf8'),html=fs.readFileSync(new URL('./index.html',import.meta.url),'utf8');
-assert(app.includes("seatType=bar?'bar':'table'")||app.includes("table.seatType=bar?'bar':'table'"));assert(app.includes("shape:t.tableShape==='bar'?'line'"));assert(app.includes('purchaseStoryHighStoolInPreopen'));assert(app.includes('storyBarInstalledLimit()'));assert(html.includes('app.js?v=183')&&html.includes('id="opUnitsLabel"'));
+assert(app.includes("seatType=bar?'bar':'table'")||app.includes("table.seatType=bar?'bar':'table'"));assert(app.includes("shape:t.tableShape==='bar'?'line'"));assert(app.includes('purchaseStoryHighStoolInPreopen'));assert(app.includes('storyBarInstalledLimit()'));assert(html.includes('app.js?v=184')&&html.includes('id="opUnitsLabel"'));
 console.log('furniture-bar-stool-smoke PASS');
