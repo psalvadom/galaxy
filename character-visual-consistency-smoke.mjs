@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {GALAXY_ROBOT_VISUAL_STYLE,JAGUAR_VISUAL_STYLE} from './character-visual-style.js';
 
 assert.equal(GALAXY_ROBOT_VISUAL_STYLE.version,4);
-assert.equal(JAGUAR_VISUAL_STYLE.version,4);
+assert.equal(JAGUAR_VISUAL_STYLE.version,5);
 const face=GALAXY_ROBOT_VISUAL_STYLE.facePlate;
 assert.equal(face.integrated,true);
 assert.equal(face.role,'face');
@@ -15,6 +15,10 @@ assert(face.halfWidth>face.halfHeight*1.9,'face plate must read as horizontal ov
 assert.equal(JAGUAR_VISUAL_STYLE.faceFrame.notSeparateFace,true);
 assert.equal(JAGUAR_VISUAL_STYLE.faceFrame.shape,'partial-cheeks');
 assert.equal(JAGUAR_VISUAL_STYLE.faceFrame.muzzleAbovePlate,true);
-assert.equal(JAGUAR_VISUAL_STYLE.spots.budget,6);
+assert.equal(JAGUAR_VISUAL_STYLE.spots.budget,10);
+assert.equal(JAGUAR_VISUAL_STYLE.spots.frontBudget,6);
+assert.equal(JAGUAR_VISUAL_STYLE.spots.rearBudget,4);
+assert(JAGUAR_VISUAL_STYLE.hood.rearDepthScale<1);
+assert(JAGUAR_VISUAL_STYLE.hood.napeDepthScale<JAGUAR_VISUAL_STYLE.hood.rearDepthScale);
 assert.equal(JAGUAR_VISUAL_STYLE.feathers.budget,5);
 console.log('character-visual-consistency-smoke PASS',JSON.stringify({geometry:face.geometry,surfaceOffset:face.surfaceOffset,spots:JAGUAR_VISUAL_STYLE.spots.budget,integrated:face.integrated}));

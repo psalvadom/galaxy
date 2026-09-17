@@ -11,7 +11,7 @@ import {
   loadActiveCharacterVisualProvider,
   normalizeCharacterVisualProvider
 } from './character-system.js?v=4';
-import {humanoidCharacterVisualAdapter,rpmCandidateCharacterVisualAdapter,galaxyRobotCharacterVisualAdapter} from './character-asset-pipeline.js?v=35';
+import {humanoidCharacterVisualAdapter,rpmCandidateCharacterVisualAdapter,galaxyRobotCharacterVisualAdapter} from './character-asset-pipeline.js?v=36';
 import {characterIsTargeted} from './character-targeting.js?v=1';
 import {quaterniusCookCharacterVisualAdapter} from './character-outfit-quaternius.js';
 
@@ -168,6 +168,7 @@ export function characterRuntimeDiagnostics(){
     robotHeadVisible:state.handle?.instance?.root?.getObjectByName?.('robot-head-shell')?.visible??null,
     premiumJaguarSource:state.handle?.instance?.root?.userData?.characterPremiumJaguarSource??null,
     premiumJaguarError:state.handle?.instance?.root?.userData?.characterPremiumJaguarError??null,
+    jaguarHoodMetrics:state.handle?.instance?.root?.userData?.characterJaguarHoodMetrics??null,
     premiumHeadColor:state.handle?.instance?.root?.getObjectByName?.('PREMIUM_HEAD')?.material?.color?.getHexString?.()??null,
     premiumTorsoColor:state.handle?.instance?.root?.getObjectByName?.('PREMIUM_TORSO')?.material?.color?.getHexString?.()??null,
     lookFingerprint:state.handle?.instance?.root?.userData?.characterLookFingerprint??null,

@@ -19,15 +19,15 @@ export const GALAXY_ROBOT_VISUAL_STYLE=Object.freeze({
   detail:Object.freeze({runtime:'simple-readable',hero:'same-silhouette-more-material-detail'})
 });
 
-export const JAGUAR_VISUAL_STYLE_VERSION=4;
+export const JAGUAR_VISUAL_STYLE_VERSION=5;
 export const JAGUAR_VISUAL_STYLE=Object.freeze({
   version:JAGUAR_VISUAL_STYLE_VERSION,
-  language:'costume-integrated-face-v4',
-  hood:Object.freeze({radius:.205,position:Object.freeze([0,.17,-.006]),scale:Object.freeze([1.08,.96,.88])}),
+  language:'costume-360-sculpt-v5',
+  hood:Object.freeze({radius:.205,position:Object.freeze([0,.17,-.002]),scale:Object.freeze([1.08,.96,.88]),frontDepthScale:1.02,rearDepthScale:.86,napeDepthScale:.82,templeFlare:.035,crownFlatten:.025}),
   faceFrame:Object.freeze({role:'frame',notSeparateFace:true,shape:'partial-cheeks',borderWeight:'light',muzzleAbovePlate:true}),
   cheek:Object.freeze({radius:.066,x:.139,y:.183,z:.105,scale:Object.freeze([.42,.92,.20])}),
   muzzle:Object.freeze({radius:.044,y:.286,z:.112,zScale:.30}),
-  spots:Object.freeze({budget:6}),
+  spots:Object.freeze({budget:10,frontBudget:6,rearBudget:4}),
   feathers:Object.freeze({budget:5,shape:'rounded-leaf'}),
   collar:Object.freeze({toothBudget:5}),
   silhouette:Object.freeze({shieldScale:1.08,tailSegments:5,pawScale:1.08})

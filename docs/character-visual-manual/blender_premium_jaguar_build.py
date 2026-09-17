@@ -43,6 +43,24 @@ SPOT_DARK=pbr('MAT_PREMIUM_JAGUAR_SPOT','#160A05',.72)
 RED=pbr('MAT_PREMIUM_JAGUAR_RED','#A94936',.56)
 GREEN=pbr('MAT_PREMIUM_JAGUAR_GREEN','#45633E',.58)
 GOLD=pbr('MAT_PREMIUM_JAGUAR_GOLD','#CDA04B',.40,.15,.08)
+SCULPT={'frontDepthScale':1.02,'rearFrontDepthRatio':.8431,'templeFlare':.035,'crownFlatten':.025,'napeScale':.95}
+def smoothstep01(v):
+    v=max(0.0,min(1.0,v)); return v*v*(3-2*v)
+def sculpt_hood_mesh(obj):
+    h=SPEC['jaguar']['hood']; b=h['outerDepth']/2; c=h['outerHeight']/2
+    raw_front=max(v.co.y for v in obj.data.vertices); raw_rear=abs(min(v.co.y for v in obj.data.vertices))
+    rear_scale=(raw_front*SCULPT['frontDepthScale']*SCULPT['rearFrontDepthRatio'])/raw_rear
+    for v in obj.data.vertices:
+        x,y,z=v.co.x,v.co.y,v.co.z; vn=max(-1,min(1,z/c)); dn=max(-1,min(1,y/b)); blend=smoothstep01(abs(dn))
+        middle=(1-min(1,abs(vn)))*(1-min(1,abs(dn))); x*=1+SCULPT['templeFlare']*middle
+        if z>0: z*=1-SCULPT['crownFlatten']*vn*vn
+        if y>=0: depth_scale=1+(SCULPT['frontDepthScale']-1)*blend
+        else:
+            depth_scale=1+(rear_scale-1)*blend
+            if vn<-.08:
+                nape_blend=min(1,(-vn-.08)/.92); depth_scale+=(rear_scale*SCULPT['napeScale']-rear_scale)*blend*nape_blend
+        v.co.x=x; v.co.y=y*depth_scale; v.co.z=z
+    obj.data.update(); return {'rearScale':rear_scale,'rawFront':raw_front,'rawRear':raw_rear}
 def smooth(obj):
     if obj.type=='MESH':
         for poly in obj.data.polygons: poly.use_smooth=True
@@ -69,6 +87,7 @@ def binding_for(name,x):
     if 'SHIELD' in n: return 'hand-right'
     raise RuntimeError('no binding for '+name)
 parts={}
+sculpt_meta=None
 def bind(obj,bone):
     assert bone in arm.data.bones, 'missing bone '+bone
     mw=obj.matrix_world.copy(); obj.parent=arm; obj.parent_type='BONE'; obj.parent_bone=bone; obj.matrix_world=mw
@@ -79,6 +98,7 @@ for src in list(jag_src.objects):
     dup=src.copy(); dup.data=src.data.copy(); dup.name='PREMIUM_'+src.name.replace('.','_'); dup.matrix_world=src.matrix_world.copy()
     coll.objects.link(dup); dup.hide_render=False; dup.hide_set(False); smooth(dup)
     dup.data.materials.clear(); dup.data.materials.append(material_for(src.name))
+    if src.name=='JAGUAR_HOOD': sculpt_meta=sculpt_hood_mesh(dup)
     bind(dup,binding_for(src.name,dup.matrix_world.translation.x))
 
 def ellipsoid(name,loc,dims,material,bone,segments=28,rings=18):
@@ -99,13 +119,27 @@ def box(name,loc,dims,material,bone):
     for c in list(o.users_collection): c.objects.unlink(o)
     coll.objects.link(o); bind(o,bone); return o
 
-def hood_front_y(x,z,offset=.002):
+def hood_surface_y(x,z,front=True,offset=.002):
     h=SPEC['jaguar']['hood']; a=h['outerWidth']/2; b=h['outerDepth']/2; c=h['outerHeight']/2; dz=z-.513
-    q=1-(x*x)/(a*a)-(dz*dz)/(c*c); return b*math.sqrt(max(0,q))+offset
+    q=1-(x*x)/(a*a)-(dz*dz)/(c*c); raw=b*math.sqrt(max(0,q)); blend=smoothstep01(raw/b if b else 0)
+    vn=max(-1,min(1,dz/c if c else 0))
+    if front: scale=1+(SCULPT['frontDepthScale']-1)*blend; return raw*scale+offset
+    scale=1+(sculpt_meta['rearScale']-1)*blend
+    if vn<-.08:
+        nape_blend=min(1,(-vn-.08)/.92); scale+=(sculpt_meta['rearScale']*SCULPT['napeScale']-sculpt_meta['rearScale'])*blend*nape_blend
+    return -raw*scale-offset
+
+def hood_front_y(x,z,offset=.002): return hood_surface_y(x,z,True,offset)
+def hood_back_y(x,z,offset=.002): return hood_surface_y(x,z,False,offset)
 
 spot_specs=[(-.118,.611,.040,.026),(.118,.611,.040,.026),(-.158,.548,.036,.024),(.158,.548,.036,.024),(-.078,.680,.034,.023),(.078,.680,.034,.023)]
 for i,(x,z,w,h) in enumerate(spot_specs):
     ellipsoid(f'PREMIUM_JAGUAR_SPOT_{i}',(x,hood_front_y(x,z),z),(w,.009,h),SPOT_DARK,'head',24,14)
+rear_spots=[(-.090,.598,.036,.024),(.105,.521,.034,.022)]
+for i,(x,z,w,h) in enumerate(rear_spots,6):
+    ellipsoid(f'PREMIUM_JAGUAR_SPOT_{i}',(x,hood_back_y(x,z),z),(w,.009,h),SPOT_DARK,'head',24,14)
+for i,sx in enumerate((-1,1),8):
+    ellipsoid(f'PREMIUM_JAGUAR_SPOT_{i}',(sx*.218,-.045,.557),(.009,.036,.028),SPOT_DARK,'head',24,14)
 for sx,label in [(-1,'L'),(1,'R')]:
     x=sx*.158; z=.525
     ellipsoid(f'PREMIUM_JAGUAR_CHEEK_{label}',(x,hood_front_y(x,z,.006),z),(.046,.018,.072),CREAM,'head',24,14)
@@ -158,17 +192,17 @@ scene.frame_set(0); cam.location=(0,cam_radius,base_z); point_at(cam); bpy.conte
 j=SPEC['jaguar']; hood=next(o for o in parts.values() if o.name.startswith('PREMIUM_JAGUAR_HOOD'))
 def near(actual,target,tol,label):
     if abs(actual-target)>tol: raise RuntimeError(f'{label}: {actual:.6f} outside {target:.6f} ± {tol:.6f}')
-near(hood.dimensions.x,j['hood']['outerWidth'],.005,'hood width')
-near(hood.dimensions.z,j['hood']['outerHeight'],.005,'hood height')
-rear_y=min((hood.matrix_world @ v.co).y for v in hood.data.vertices)
-rear_clearance=abs(rear_y)-SPEC['baseRobot']['head']['depth']/2
-near(abs(rear_y),j['hood']['outerDepth']/2,.005,'hood rear extent')
-if rear_clearance < j['hood']['minimumRearClearance']: raise RuntimeError(f'rear clearance {rear_clearance:.6f}')
-if len([n for n in parts if 'SPOT_' in n])!=6: raise RuntimeError('spot budget mismatch')
+near(hood.dimensions.x,j['hood']['outerWidth']*(1+SCULPT['templeFlare']),.012,'hood sculpt width')
+near(hood.dimensions.z,j['hood']['outerHeight']*(1-SCULPT['crownFlatten']/2),.012,'hood sculpt height')
+rear_y=min((hood.matrix_world @ v.co).y for v in hood.data.vertices); front_y=max((hood.matrix_world @ v.co).y for v in hood.data.vertices)
+rear_clearance=abs(rear_y)-SPEC['baseRobot']['head']['depth']/2; rear_front_ratio=abs(rear_y)/front_y
+near(rear_front_ratio,SCULPT['rearFrontDepthRatio'],.03,'hood rear/front depth ratio')
+if rear_front_ratio>.90: raise RuntimeError(f'rear/front ratio {rear_front_ratio:.6f}')
+if len([n for n in parts if 'SPOT_' in n])!=10: raise RuntimeError('spot budget mismatch')
 if len([n for n in parts if 'FEATHER_' in n])!=5: raise RuntimeError('feather budget mismatch')
 unbound=[name for name,obj in parts.items() if not obj.get('rpmxBoneBinding')]
 if unbound: raise RuntimeError('unbound costume parts: '+','.join(unbound))
-scene['rpmx_premium_jaguar_version']=1; scene['rpmx_premium_jaguar_profile']='structural-shell-v1'
+scene['rpmx_premium_jaguar_version']=2; scene['rpmx_premium_jaguar_profile']='structural-shell-v2-360-sculpt'
 blend_path=os.path.join(SOURCE,'galaxy-jaguar-premium-costume-v1.blend')
 bpy.ops.wm.save_as_mainfile(filepath=blend_path)
 
@@ -182,15 +216,15 @@ bpy.ops.export_scene.gltf(filepath=glb_path,export_format='GLB',use_selection=Tr
 
 manifest={
  'ok':True,'schema':'rpmx.galaxy.premium-jaguar.v1','blenderVersion':bpy.app.version_string,
- 'authoritySchema':SPEC['schema'],'costumeId':'costume.jaguar-warrior.v1','profile':'structural-shell-v1',
+ 'authoritySchema':SPEC['schema'],'costumeId':'costume.jaguar-warrior.v1','profile':'structural-shell-v2-360-sculpt',
  'parts':len(parts),'boneBindings':{n:o.get('rpmxBoneBinding') for n,o in parts.items()},
- 'hood':{'widthM':hood.dimensions.x,'depthM':hood.dimensions.y,'heightM':hood.dimensions.z,'rearClearanceM':rear_clearance,'trueShell':True},
+ 'hood':{'widthM':hood.dimensions.x,'depthM':hood.dimensions.y,'heightM':hood.dimensions.z,'frontDepthM':front_y,'rearDepthM':abs(rear_y),'rearFrontDepthRatio':rear_front_ratio,'rearClearanceLegacyM':rear_clearance,'trueShell':True,'replacementShell':True,'sculptProfile':'asymmetric-forward-volume-v1'},
  'spotCount':len([n for n in parts if 'SPOT_' in n]),'featherCount':len([n for n in parts if 'FEATHER_' in n]),
  'basePartsOwned':['head-shell','hands','feet'],'facePlateOwned':False,
  'blend':os.path.relpath(blend_path,ROOT),'glb':os.path.relpath(glb_path,ROOT),
  'approvals':[os.path.join('visual','premium-jaguar','approvals',f'jaguar-premium-{a}.png') for a in angles]+[os.path.join('visual','premium-jaguar','approvals','jaguar-premium-walk-threeQuarter.png')],
- 'gates':{'dimensions':True,'rearClearance':True,'allPartsBoneBound':True,'trueHoodShell':True}
+ 'gates':{'dimensions':True,'rearDepthRatio':True,'baseOwnership':True,'allPartsBoneBound':True,'trueHoodShell':True}
 }
 with open(os.path.join(OUT_ROOT,'premium-jaguar-manifest-v1.json'),'w',encoding='utf-8') as f: json.dump(manifest,f,indent=2)
-print('P0.36.18D premium Jaguar build PASS')
-print(json.dumps({'glb':glb_path,'parts':len(parts),'rearClearanceM':rear_clearance,'spots':manifest['spotCount'],'feathers':manifest['featherCount']},indent=2))
+print('P0.36.18G premium Jaguar sculpt build PASS')
+print(json.dumps({'glb':glb_path,'parts':len(parts),'rearFrontDepthRatio':rear_front_ratio,'spots':manifest['spotCount'],'feathers':manifest['featherCount']},indent=2))

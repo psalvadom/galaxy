@@ -737,3 +737,13 @@ Checkpoint: `backups/20260908-192732-p0242-restaurant-identity`
 - Base visibility is snapshotted/restored on unequip; re-equip reacquires ownership deterministically.
 - Adds non-premium front/3-4/profile/back browser coverage and explicit ownership/restoration smoke.
 - Cache graph advances to costume renderer `v=6`, shared pipeline `v=35`, runtime `v=23`, Character Lab `v=39`, and app `v=196`.
+
+### P0.36.18G — Jaguar Hood Sculpt / 360° Readability
+
+- Replaces spherical Jaguar rear silhouette with `asymmetric-forward-volume-v1`.
+- Procedural hood: 0.4583 m wide, 0.3887 m high, 0.1840 m front depth, 0.1551 m rear depth, ratio 0.8431.
+- Premium Blender hood: rear/front ratio 0.8435; 54 pieces; 10 spots; 5 feathers.
+- Keeps P0.36.18F head ownership: underlying robot head remains hidden while Jaguar is equipped.
+- Adds dedicated Chrome hood-sculpt gate and measurable debug metrics.
+- Cache chain: visual style v3, costume renderer v7, asset pipeline v36, runtime v24, Character Lab v40, app v197.
+- No gameplay, economy, navigation, DNA, rig or animation semantics changed.

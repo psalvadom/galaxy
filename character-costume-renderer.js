@@ -1,6 +1,6 @@
 import * as THREE from './vendor/three.module.js';
 import {CHARACTER_COSTUME_NONE,characterCostumeDefinition} from './character-costume-registry.js?v=1';
-import {JAGUAR_VISUAL_STYLE} from './character-visual-style.js?v=2';
+import {JAGUAR_VISUAL_STYLE} from './character-visual-style.js?v=3';
 
 const material=(color,roughness=.78,metalness=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
 const mesh=(group,geometry,mat,name,pos=[0,0,0],scale=[1,1,1],rotation=null)=>{
@@ -39,21 +39,45 @@ export function renderCharacterCostume(root,refs,costumeId){
   if(costume.id!=='costume.jaguar-warrior.v1')return CHARACTER_COSTUME_NONE;
   setJaguarBaseOwnership(root,true);
   if(root.userData.characterPremiumJaguarAvailable&&setPremiumJaguarMode(root,true)>=40){
-    root.userData.characterCostumeVisualProfile={version:5,language:'premium-structural-jaguar-v1',premiumStructural:true,trueHoodShell:true,rearLeakPrevented:true,baseOwnership:'head-hands-feet',faceFrame:{...JAGUAR_VISUAL_STYLE.faceFrame},spots:6,feathers:5};return costume.id;
+    root.userData.characterCostumeVisualProfile={version:6,language:'premium-structural-jaguar-v2-360-sculpt',premiumStructural:true,trueHoodShell:true,replacementShell:true,rearLeakPrevented:true,baseOwnership:'head-hands-feet',hoodSculpt:'asymmetric-forward-volume-v1',faceFrame:{...JAGUAR_VISUAL_STYLE.faceFrame},spots:10,frontSpots:6,rearSpots:4,feathers:5};return costume.id;
   }
-  renderJaguar(refs);root.userData.characterCostumeVisualProfile={version:JAGUAR_VISUAL_STYLE.version,language:JAGUAR_VISUAL_STYLE.language,faceFrame:{...JAGUAR_VISUAL_STYLE.faceFrame},spots:JAGUAR_VISUAL_STYLE.spots.budget,feathers:JAGUAR_VISUAL_STYLE.feathers.budget,premiumStructural:false,rearLeakPrevented:true,baseOwnership:'head-hands-feet'};return costume.id;
+  renderJaguar(root,refs);root.userData.characterCostumeVisualProfile={version:JAGUAR_VISUAL_STYLE.version,language:JAGUAR_VISUAL_STYLE.language,faceFrame:{...JAGUAR_VISUAL_STYLE.faceFrame},spots:JAGUAR_VISUAL_STYLE.spots.budget,frontSpots:JAGUAR_VISUAL_STYLE.spots.frontBudget,rearSpots:JAGUAR_VISUAL_STYLE.spots.rearBudget,hoodSculpt:'asymmetric-forward-volume-v1',feathers:JAGUAR_VISUAL_STYLE.feathers.budget,premiumStructural:false,rearLeakPrevented:true,baseOwnership:'head-hands-feet'};return costume.id;
 }
 
-function renderJaguar(refs){
+function sculptedJaguarHoodGeometry(h){
+  const geometry=new THREE.SphereGeometry(h.radius,36,24),position=geometry.attributes.position;
+  for(let i=0;i<position.count;i++){
+    let x=position.getX(i),y=position.getY(i),z=position.getZ(i);
+    const ny=Math.max(-1,Math.min(1,y/h.radius)),nz=Math.max(-1,Math.min(1,z/h.radius));
+    const absNz=Math.min(1,Math.abs(nz)),depthBlend=absNz*absNz*(3-2*absNz);
+    const middle=(1-Math.min(1,Math.abs(ny)))*(1-absNz);
+    x*=h.scale[0]*(1+h.templeFlare*middle);
+    if(y>0)y*=h.scale[1]*(1-h.crownFlatten*ny*ny);else y*=h.scale[1];
+    let depthScale=1+(z<0?h.rearDepthScale-1:h.frontDepthScale-1)*depthBlend;
+    if(z<0&&ny<-.08){const napeBlend=Math.min(1,(-ny-.08)/.92);depthScale+=(h.napeDepthScale-h.rearDepthScale)*depthBlend*napeBlend;}
+    z*=h.scale[2]*depthScale;
+    position.setXYZ(i,x,y,z);
+  }
+  position.needsUpdate=true;geometry.computeVertexNormals();geometry.computeBoundingBox();geometry.computeBoundingSphere();return geometry;
+}
+function hoodSpot(group,radius,pos,mat,scale,rotationY=0){
+  const node=sphere(group,radius,pos,mat,scale,'costume-jaguar-spot');node.rotation.y=rotationY;return node;
+}
+
+function renderJaguar(root,refs){
   const style=JAGUAR_VISUAL_STYLE;
   const jaguar=material(0xd99635,.59,0),dark=material(0x3b281d,.66,0),cream=material(0xf3e3c2,.62,0),red=material(0xa94936,.56,0),green=material(0x45633e,.58,0),gold=material(0xcda04b,.40,.15);
   const head=refs.costumeHeadGroup,torso=refs.costumeTorsoGroup,h=style.hood,cheek=style.cheek,muzzle=style.muzzle;
-  sphere(head,h.radius,h.position,jaguar,h.scale,'costume-jaguar-hood');
+  const hoodMesh=mesh(head,sculptedJaguarHoodGeometry(h),jaguar,'costume-jaguar-hood',h.position);
+  const hoodBounds=hoodMesh.geometry.boundingBox;root.userData.characterJaguarHoodMetrics={profile:'asymmetric-forward-volume-v1',width:+(hoodBounds.max.x-hoodBounds.min.x).toFixed(4),height:+(hoodBounds.max.y-hoodBounds.min.y).toFixed(4),frontDepth:+hoodBounds.max.z.toFixed(4),rearDepth:+Math.abs(hoodBounds.min.z).toFixed(4),rearFrontDepthRatio:+(Math.abs(hoodBounds.min.z)/hoodBounds.max.z).toFixed(4),spotCount:JAGUAR_VISUAL_STYLE.spots.budget,rearSpotCount:JAGUAR_VISUAL_STYLE.spots.rearBudget};
   const spots=[[-.110,.235,.118,.023],[.105,.238,.116,.021],[-.070,.318,.055,.022],[.062,.322,.058,.018],[-.146,.178,.056,.019],[.144,.180,.054,.018]];
-  for(const spec of spots)spot(head,spec[3],spec.slice(0,3),dark,[1,.86,.13]);
+  for(const spec of spots)hoodSpot(head,spec[3],spec.slice(0,3),dark,[1,.86,.13]);
+  const rearSpots=[[-.090,.255,-.145,.018],[.105,.178,-.136,.017]];
+  for(const spec of rearSpots)hoodSpot(head,spec[3],spec.slice(0,3),dark,[1,.82,.13]);
+  for(const sign of [-1,1])hoodSpot(head,.020,[sign*.183,.214,-.046],dark,[1,.82,.14],Math.PI/2);
   for(const sign of [-1,1]){
-    sphere(head,.060,[sign*.132,.318,-.006],jaguar,[.74,1,.58],'costume-jaguar-ear');
-    sphere(head,.034,[sign*.132,.320,.018],dark,[.66,.86,.30],'costume-jaguar-inner-ear');
+    sphere(head,.062,[sign*.132,.306,.006],jaguar,[.78,1,.62],'costume-jaguar-ear');
+    sphere(head,.034,[sign*.132,.309,.028],dark,[.67,.86,.30],'costume-jaguar-inner-ear');
   }
   for(const sign of [-1,1])sphere(head,cheek.radius,[sign*cheek.x,cheek.y,cheek.z],cream,cheek.scale,'costume-jaguar-face-cheek');
   sphere(head,muzzle.radius,[-.044,muzzle.y,muzzle.z],cream,[1.04,.70,muzzle.zScale],'costume-jaguar-muzzle');

@@ -8,9 +8,9 @@ import {CHARACTER_VISUAL_ADAPTER_VERSION,validateCharacterVisualMount} from './c
 import {resolveCharacterPresentationPreset} from './character-presentation-presets.js?v=7';
 import {characterEmotionPose,normalizeCharacterEmotion} from './character-emotion.js?v=1';
 import {CHARACTER_BASE_AVATAR_ID,CHARACTER_CANONICAL_BODY_OVERRIDES,CHARACTER_HAIR_MODULES,CHARACTER_HEADWEAR_MODULES,CHARACTER_APRON_MODULES,CHARACTER_ACCESSORY_MODULES,CHARACTER_GLOVE_MODULES,characterLookFingerprint,characterLookPalette,resolveCharacterLook} from './character-look.js?v=1';
-import {GALAXY_ROBOT_VISUAL_STYLE} from './character-visual-style.js?v=2';
+import {GALAXY_ROBOT_VISUAL_STYLE} from './character-visual-style.js?v=3';
 import {CHARACTER_COSTUME_NONE,characterCostumeDefinition} from './character-costume-registry.js?v=1';
-import {renderCharacterCostume} from './character-costume-renderer.js?v=6';
+import {renderCharacterCostume} from './character-costume-renderer.js?v=7';
 
 export const HUMANOID_ASSET_ID='kenney-mini-character-male-a-v1';
 export const HUMANOID_MODEL_URL=new URL('./character-assets/third-party/kenney-mini/character-male-a.glb',import.meta.url).href;

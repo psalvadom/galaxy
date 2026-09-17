@@ -4,8 +4,8 @@
   "blenderVersion": "3.6.23",
   "authoritySchema": "rpmx.galaxy.visual-target.v1",
   "costumeId": "costume.jaguar-warrior.v1",
-  "profile": "structural-shell-v1",
-  "parts": 50,
+  "profile": "structural-shell-v2-360-sculpt",
+  "parts": 54,
   "boneBindings": {
     "PREMIUM_JAGUAR_HOOD": "head",
     "PREMIUM_JAGUAR_MUZZLE_001": "head",
@@ -39,6 +39,10 @@
     "PREMIUM_JAGUAR_SPOT_3": "head",
     "PREMIUM_JAGUAR_SPOT_4": "head",
     "PREMIUM_JAGUAR_SPOT_5": "head",
+    "PREMIUM_JAGUAR_SPOT_6": "head",
+    "PREMIUM_JAGUAR_SPOT_7": "head",
+    "PREMIUM_JAGUAR_SPOT_8": "head",
+    "PREMIUM_JAGUAR_SPOT_9": "head",
     "PREMIUM_JAGUAR_CHEEK_L": "head",
     "PREMIUM_JAGUAR_CHEEK_R": "head",
     "PREMIUM_JAGUAR_HAND_CLAW_L_0": "hand-right",
@@ -59,13 +63,18 @@
     "PREMIUM_JAGUAR_SHIELD_GREEN": "hand-right"
   },
   "hood": {
-    "widthM": 0.44300031661987305,
-    "depthM": 0.3768234848976135,
-    "heightM": 0.39399999380111694,
-    "rearClearanceM": 0.01340016081333159,
-    "trueShell": true
+    "widthM": 0.4585053324699402,
+    "depthM": 0.33798372745513916,
+    "heightM": 0.38907498121261597,
+    "frontDepthM": 0.18334251642227173,
+    "rearDepthM": 0.15464121103286743,
+    "rearFrontDepthRatio": 0.8434552664080388,
+    "rearClearanceLegacyM": -0.02895878896713258,
+    "trueShell": true,
+    "replacementShell": true,
+    "sculptProfile": "asymmetric-forward-volume-v1"
   },
-  "spotCount": 6,
+  "spotCount": 10,
   "featherCount": 5,
   "basePartsOwned": [
     "head-shell",
@@ -84,7 +93,8 @@
   ],
   "gates": {
     "dimensions": true,
-    "rearClearance": true,
+    "rearDepthRatio": true,
+    "baseOwnership": true,
     "allPartsBoneBound": true,
     "trueHoodShell": true
   }

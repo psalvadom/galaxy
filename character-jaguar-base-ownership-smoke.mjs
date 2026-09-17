@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import * as THREE from './vendor/three.module.js';
-import {renderCharacterCostume} from './character-costume-renderer.js?v=6';
+import {renderCharacterCostume} from './character-costume-renderer.js?v=7';
 const root=new THREE.Group();root.userData.characterPremiumBase=false;
 for(const name of ['robot-head-shell','robot-hand-left','robot-hand-right','robot-foot-shell-left','robot-foot-shell-right','robot-sole-left','robot-sole-right']){
   const node=new THREE.Object3D();node.name=name;node.visible=true;root.add(node);

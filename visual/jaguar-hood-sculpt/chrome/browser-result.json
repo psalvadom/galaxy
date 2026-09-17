@@ -1,0 +1,23 @@
+{
+  "origin": "http://127.0.0.1:58000",
+  "angles": {
+    "front": true,
+    "threeQuarter": true,
+    "side": true,
+    "back": true
+  },
+  "metrics": {
+    "profile": "asymmetric-forward-volume-v1",
+    "width": 0.4583,
+    "height": 0.3887,
+    "frontDepth": 0.184,
+    "rearDepth": 0.1551,
+    "rearFrontDepthRatio": 0.8431,
+    "spotCount": 10,
+    "rearSpotCount": 4
+  },
+  "errors": [],
+  "restore": true,
+  "reequip": true,
+  "ok": true
+}
