@@ -3,7 +3,7 @@ import fs from 'node:fs';
 
 const app=fs.readFileSync('./app.js','utf8');
 const required=[
-  "from './character-runtime.js?v=15'",
+  "from './character-runtime.js?v=16'",
   "g.userData.primitiveVisualNodes=[body,head]",
   "person.userData.primitiveVisualNodes.push(m)",
   'const sharedCharacterDNA=customizeCharacterDNA',

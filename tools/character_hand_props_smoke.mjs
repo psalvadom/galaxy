@@ -2,7 +2,7 @@ export async function runCharacterHandPropsSmoke(origin,rpmVariant='rpm'){
   const url=name=>new URL(name,origin).href;
   const [P,C,R,T]=await Promise.all([import(url('character-asset-pipeline.js?v=21')),import(url('character-contracts.js')),import(url('character-presentation-presets.js')),import(url('vendor/three.module.js'))]);
   const require=(ok,data)=>{if(!ok)throw new Error(JSON.stringify(data))};
-  const roles=['cook-v4','waiter-v1','busser-v1','dishwasher-v1'],aliases=Object.keys(P.HUMANOID_ANIMATION_ALIASES),rpmFactory=rpmVariant==='rpm33'?'createRPMCandidateInstance':'createRPMBaseInstance';
+  const roles=['cook-v4','waiter-v1','busser-v1','dishwasher-v1'],aliases=Object.keys(P.HUMANOID_ANIMATION_ALIASES),rpmFactory=rpmVariant==='rpm34'?'createGalaxyRobotInstance':rpmVariant==='rpm33'?'createRPMCandidateInstance':'createRPMBaseInstance';
   const base=C.generateCharacterDNA('42'),dnas=[base,C.customizeCharacterDNA(base,{height:.90,shoulders:.90,torso:.90,legs:.90,head:1.1}),C.customizeCharacterDNA(base,{height:1.1,shoulders:1.1,torso:1.1,legs:1.1,head:.92})];
   const stats={ok:false,rpmVariant,cases:0,frames:0,maxSupportGap:0,maxGripCenterError:0,maxLevelError:0,maxFrozenDelta:0,props:[],providers:['rpm','kenney']};
   const worldVerts=mesh=>{const a=[];for(let i=0;i<mesh.geometry.attributes.position.count;i++)a.push(mesh.getVertexPosition(i,new T.Vector3()).applyMatrix4(mesh.matrixWorld));return a};

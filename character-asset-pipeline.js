@@ -16,6 +16,7 @@ export const RPM_BLUEPRINT_URL=new URL('./character-assets/rpm/rpm-canonical-blu
 export const RPM_CANDIDATE_ASSET_ID='rpm-base-v3-3';
 export const RPM_CANDIDATE_MODEL_URL=new URL('./character-assets/rpm/rpm-base-v3-3.glb',import.meta.url).href;
 export const RPM_CANDIDATE_BLUEPRINT_URL=new URL('./character-assets/rpm/rpm-canonical-blueprint-v3-3.json',import.meta.url).href;
+export const GALAXY_ROBOT_VARIANT_ID='galaxy-robot-v1';
 export const HUMANOID_BASE_SCALE=1.05;
 export const HUMANOID_SUPPORTED_TRAITS=Object.freeze(['height','shoulders','torso','legs','head','skin','hairStyle','hairColor']);
 export const HUMANOID_ANIMATION_ALIASES=Object.freeze({
@@ -70,14 +71,14 @@ function disposeOwnedGroup(group){
 function ensureDNAAppearance(root){
   const cached=root.userData.characterDNAAppearance;if(cached)return cached;
   const headBone=boneByName(root,'head');if(!headBone)return null;
-  const sourceHead=root.getObjectByName('head-mesh'),rpm=String(root.userData.characterAssetId||'').startsWith('rpm-base'),rpm2=isRPMV2(root),metrics=rpm2?rpmBlueprintMetrics(root):null;
+  const sourceHead=root.getObjectByName('head-mesh'),rpm=String(root.userData.characterAssetId||'').startsWith('rpm-base'),rpm2=isRPMV2(root),robot=isGalaxyRobot(root),metrics=rpm2?rpmBlueprintMetrics(root):null;
   const group=new THREE.Group();group.name='character-dna-head';
   const skinMaterials=[],faceMaterials=[];let face=null,skinMaterial=null;
-  if(rpm2&&sourceHead){
+  if(rpm2&&sourceHead&&!robot){
     sourceHead.visible=true;sourceHead.traverse(node=>{if(!(node.isMesh||node.isSkinnedMesh)||!node.material)return;const cloneMat=m=>{const c=m.clone();(String(c.name||'').includes('rpm_face')?faceMaterials:skinMaterials).push(c);return c};if(Array.isArray(node.material))node.material=node.material.map(cloneMat);else node.material=cloneMat(node.material)});
   }else{
-    if(sourceHead)sourceHead.visible=false;if(rpm)group.scale.set(.88,.82,.88);
-    skinMaterial=new THREE.MeshStandardMaterial({color:0xf0c6a4,roughness:.92});face=new THREE.Mesh(new THREE.SphereGeometry(rpm?.164:.158,18,12),skinMaterial);face.position.set(0,.16,0);face.scale.set(rpm?1.02:.92,rpm?.91:1,rpm?.96:.92);group.add(face);
+    if(sourceHead)sourceHead.visible=false;if(rpm&&!robot)group.scale.set(.88,.82,.88);
+    if(!robot){skinMaterial=new THREE.MeshStandardMaterial({color:0xf0c6a4,roughness:.92});face=new THREE.Mesh(new THREE.SphereGeometry(rpm?.164:.158,18,12),skinMaterial);face.position.set(0,.16,0);face.scale.set(rpm?1.02:.92,rpm?.91:1,rpm?.96:.92);group.add(face)}
   }
   let panel=null,panelMaterial=null;
   if(rpm&&!isRPMV3(root)){
@@ -151,16 +152,16 @@ function faceVariantForKey(key){
 function rebuildFaceFeatures(root,refs,skinColor,hairColor,emotion='NEUTRAL',emotionLevel=null,variant=root.userData.characterFaceVariant){
   if(!refs?.features)return;
   disposeOwnedGroup(refs.features);
-  const state=normalizeCharacterEmotion(emotion,emotionLevel),mood=state.id,intensity=state.intensity,rpm=isRPMBase(root),rpm2=isRPMV2(root),galaxy=isRPMCandidateV33(root),mouthVisible=!galaxy,eyeScale=galaxy?1.36:1,eyeSpacingScale=galaxy?1.08:1,happyArc=galaxy&&mood==='FELIZ',eyeShape=happyArc?'happy-arc':'vertical';
-  const eyeMat=new THREE.MeshStandardMaterial({color:0x172126,roughness:.82});
+  const state=normalizeCharacterEmotion(emotion,emotionLevel),mood=state.id,intensity=state.intensity,rpm=isRPMBase(root),rpm2=isRPMV2(root),galaxy=isRPMCandidateV33(root),robot=isGalaxyRobot(root),mouthVisible=!galaxy,eyeScale=galaxy?1.36:1,eyeSpacingScale=galaxy?1.08:1,happyArc=galaxy&&mood==='FELIZ',eyeShape=happyArc?'happy-arc':robot&&mood==='MOLESTO'?'robot-angry':'vertical';
+  const eyeMat=robot?new THREE.MeshStandardMaterial({color:0x74efff,emissive:0x16859c,emissiveIntensity:1.45,roughness:.32,metalness:.08}):new THREE.MeshStandardMaterial({color:0x172126,roughness:.82});
   const browMat=new THREE.MeshStandardMaterial({color:new THREE.Color(hairColor||0x3a281d).lerp(new THREE.Color(0x241a18),.45),roughness:.88});
   const mouthMat=new THREE.MeshStandardMaterial({color:0x5f3633,roughness:.9});
   const v=variant||faceVariantForKey('character');
   if(rpm2&&refs.metrics){
-    const m=refs.metrics,face=m.bp?.face||{},panelY=m.headCenterY,frontZ=m.headHalfD+m.panelD*.70,spacing=m.H*Number(face.eye_spacing_h??(m.panelW/m.H*.20))*eyeSpacingScale;
-    const eyeRadius=m.H*Number(face.eye_radius_h??.050),eyeY=panelY+m.H*Number(face.eye_y_offset_h??.08),eyeLift=happyArc?m.H*.010*intensity:0;
-    for(const x of [-spacing,spacing]){if(happyArc){const eye=new THREE.Mesh(new THREE.TorusGeometry(eyeRadius*.78*eyeScale,eyeRadius*.14*eyeScale,6,16,Math.PI),eyeMat.clone());eye.name='character-face-eye';eye.position.set(x,eyeY+eyeLift,frontZ+m.H*.004);refs.features.add(eye)}else{const eye=new THREE.Mesh(new THREE.SphereGeometry(eyeRadius,14,9),eyeMat.clone());eye.name='character-face-eye';eye.position.set(x,eyeY,frontZ);eye.scale.set(.58*eyeScale,1.45*eyeScale,.18);refs.features.add(eye)}}
-    if(mood==='MOLESTO')for(const [x,sign] of [[-spacing,1],[spacing,-1]]){const brow=new THREE.Mesh(new THREE.BoxGeometry(m.H*.11,m.H*.018,m.H*.018),browMat.clone());brow.position.set(x,eyeY+m.H*.11,frontZ+m.H*.004);brow.rotation.z=-.20*intensity*sign;refs.features.add(brow)}
+    const m=refs.metrics,face=m.bp?.face||{},panelY=m.headCenterY,frontZ=robot?.204:m.headHalfD+m.panelD*.70,spacing=(robot?.056:m.H*Number(face.eye_spacing_h??(m.panelW/m.H*.20)))*eyeSpacingScale;
+    const eyeRadius=m.H*Number(face.eye_radius_h??.050),eyeY=robot?.184:panelY+m.H*Number(face.eye_y_offset_h??.08),eyeLift=happyArc?m.H*.010*intensity:0;
+    for(const x of [-spacing,spacing]){if(happyArc){const eye=new THREE.Mesh(new THREE.TorusGeometry(eyeRadius*.78*eyeScale,eyeRadius*.14*eyeScale,6,16,Math.PI),eyeMat.clone());eye.name='character-face-eye';eye.position.set(x,eyeY+eyeLift,frontZ+m.H*(robot?.004:.004));refs.features.add(eye)}else{const eye=new THREE.Mesh(new THREE.SphereGeometry(eyeRadius,14,9),eyeMat.clone());eye.name='character-face-eye';eye.position.set(x,eyeY,frontZ);eye.scale.set(.58*eyeScale,1.45*eyeScale,.18);if(robot&&mood==='MOLESTO')eye.rotation.z=x<0?-.28:.28;refs.features.add(eye)}}
+    if(mood==='MOLESTO'&&!robot)for(const [x,sign] of [[-spacing,1],[spacing,-1]]){const brow=new THREE.Mesh(new THREE.BoxGeometry(m.H*.11,m.H*.018,m.H*.018),browMat.clone());brow.position.set(x,eyeY+m.H*.11,frontZ+m.H*.004);brow.rotation.z=-.20*intensity*sign;refs.features.add(brow)}
     const mouthY=panelY+m.H*Number(face.mouth_y_offset_h??-.20),tilt=mood==='FELIZ'?-0.20*intensity:mood==='MOLESTO'?0.18*intensity:0;
     if(mouthVisible)for(const [x,sign] of [[-m.H*.055,1],[m.H*.055,-1]]){const lip=new THREE.Mesh(new THREE.BoxGeometry(m.H*.11,m.H*.018,m.H*.018),mouthMat.clone());lip.name='character-face-mouth';lip.position.set(x,mouthY,frontZ+m.H*.004);lip.rotation.z=tilt*sign;refs.features.add(lip)}
   }else{
@@ -181,7 +182,7 @@ function applyDNAAppearance(root,traits,fingerprint){
   for(const material of refs.faceMaterials||[])material.color.copy(integratedFaceColor);
   if(refs.panelMaterial){const panelColor=new THREE.Color(traits.skin).lerp(new THREE.Color(0xffffff),refs.rpm2?.03:.10);refs.panelMaterial.color.copy(panelColor)}
   const look=isRPMCandidateV33(root)?resolveCharacterLook(root.userData.characterPresentationPresetId||'base',root.userData.characterPresentation?.look||{}):null;
-  const hairStyle=look?(CHARACTER_HAIR_MODULES[look.hairId]?.style||'none'):traits.hairStyle;rebuildHair(refs,hairStyle,traits.hairColor);
+  const hairStyle=isGalaxyRobot(root)?'none':look?(CHARACTER_HAIR_MODULES[look.hairId]?.style||'none'):traits.hairStyle;rebuildHair(refs,hairStyle,traits.hairColor);
   root.userData.characterLastHairColor=traits.hairColor;
   root.userData.characterFaceVariant=faceVariantForKey(isRPMCandidateV33(root)?CHARACTER_BASE_AVATAR_ID:fingerprint);
   rebuildFaceFeatures(root,refs,traits.skin,traits.hairColor,root.userData.characterPresentationEmotion||'NEUTRAL',root.userData.characterPresentationEmotionLevel,root.userData.characterFaceVariant);
@@ -290,6 +291,7 @@ function paletteColor(preset,key,skinColor){
 }
 function isRPMBase(root){return String(root?.userData?.characterAssetId||'').startsWith('rpm-base-')}
 function isRPMCandidateV33(root){return String(root?.userData?.characterAssetId||'')===RPM_CANDIDATE_ASSET_ID}
+function isGalaxyRobot(root){return root?.userData?.characterVisualVariant===GALAXY_ROBOT_VARIANT_ID}
 function canonicalCandidateDNA(dna){return customizeCharacterDNA(dna,CHARACTER_CANONICAL_BODY_OVERRIDES)}
 function rpmRolePalette(preset){
   const base=preset?.palette;if(!base)return base;
@@ -411,6 +413,31 @@ function buildRPMModularLook(root,refs,preset,look,p){
   else if(accessory?.kind==='busser-towel'){const m=all['busser-v1'];collar(m.collar_piece,m.collar_z);const tw=m.towel;addBox(refs.torsoGroup,[H*tw.width,H*tw.height,H*.025],[H*tw.x,yTorso(m.towel_z),front+H*.025],presentationMaterial(0xe6e1d7,.94),[0,0,.10]);}
   if(CHARACTER_GLOVE_MODULES[look.glovesId]?.kind==='dishwasher')for(const armGroup of [refs.armLeftGroup,refs.armRightGroup])addCylinder(armGroup,H*.18,H*.18,H*.06,[0,-H*.48,0],presentationMaterial(p.glove,.86),12);
 }
+function galaxyRobotMaterial(color,roughness=.42,metalness=.12,emissive=0){return new THREE.MeshStandardMaterial({color,roughness,metalness,emissive,emissiveIntensity:emissive?1.15:0})}
+function addBoneLink(parent,child,radius,material,name){
+  if(!parent||!child)return null;const v=child.position.clone(),len=v.length();if(len<.001)return null;
+  const mesh=new THREE.Mesh(new THREE.CylinderGeometry(radius,radius*.94,len,12),material.clone());mesh.name=name;mesh.position.copy(v).multiplyScalar(.5);mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),v.clone().normalize());parent.add(mesh);return mesh;
+}
+function ensureGalaxyRobotShell(root){
+  if(!isGalaxyRobot(root))return null;if(root.userData.characterRobotShell)return root.userData.characterRobotShell;
+  const body=root.getObjectByName('body-mesh'),headMesh=root.getObjectByName('head-mesh');if(body)body.visible=false;if(headMesh)headMesh.visible=false;
+  const dna=root.userData.characterDNAAppearance;if(dna){if(dna.face)dna.face.visible=false;if(dna.panel)dna.panel.visible=false;if(dna.hair)dna.hair.visible=false}
+  const white=galaxyRobotMaterial(0xf2f5f2,.34,.16),dark=galaxyRobotMaterial(0x0d1c24,.24,.28),accent=galaxyRobotMaterial(0x2aa89b,.36,.16),joint=galaxyRobotMaterial(0xb8c7c5,.42,.20);
+  const refs={groups:[],meshes:[]},bind=(boneName,name)=>{const g=new THREE.Group();g.name=name;boneByName(root,boneName)?.add(g);refs.groups.push(g);return g},mesh=(g,geometry,material,name,pos=[0,0,0],scale=[1,1,1])=>{const m=new THREE.Mesh(geometry,material.clone());m.name=name;m.position.set(...pos);m.scale.set(...scale);g.add(m);refs.meshes.push(m);return m};
+  const head=bind('head','galaxy-robot-head');mesh(head,new THREE.SphereGeometry(.18,24,16),white,'robot-head-shell',[0,.17,0],[1.05,.82,1.02]);mesh(head,new THREE.SphereGeometry(.15,24,14),dark,'robot-visor',[0,.176,.179],[1.03,.52,.17]);
+  const torso=bind('torso','galaxy-robot-torso');mesh(torso,new THREE.SphereGeometry(.165,20,14),white,'robot-torso-shell',[0,.035,0],[.98,1.16,.72]);mesh(torso,new THREE.TorusGeometry(.035,.008,8,20),accent,'robot-chest-ring',[0,.055,.122],[1,1,.45]);
+  const al=boneByName(root,'arm-left'),ar=boneByName(root,'arm-right'),fl=boneByName(root,'forearm-left'),fr=boneByName(root,'forearm-right'),hl=boneByName(root,'hand-left'),hr=boneByName(root,'hand-right');
+  addBoneLink(al,fl,.043,white,'robot-upper-arm-left');addBoneLink(ar,fr,.043,white,'robot-upper-arm-right');addBoneLink(fl,hl,.038,white,'robot-forearm-left');addBoneLink(fr,hr,.038,white,'robot-forearm-right');
+  for(const [b,n] of [[hl,'left'],[hr,'right']])if(b)mesh(b,new THREE.SphereGeometry(.046,12,8),joint,`robot-hand-${n}`,[0,-.012,0],[.78,.86,.72]);
+  for(const [boneName,label] of [['leg-left','left'],['leg-right','right']]){const g=bind(boneName,`galaxy-robot-leg-${label}`);mesh(g,new THREE.CylinderGeometry(.053,.060,.14,12),white,`robot-leg-shell-${label}`,[0,-.07,0]);mesh(g,new THREE.SphereGeometry(.064,14,9),white,`robot-foot-shell-${label}`,[0,-.145,.026],[.88,.52,1.18]);mesh(g,new THREE.SphereGeometry(.047,12,8),dark,`robot-sole-${label}`,[0,-.163,.04],[.9,.26,1.0])}
+  root.userData.characterRobotShell=refs;root.userData.characterRobotSkeletonPreserved=true;return refs;
+}
+function applyGalaxyRobotRolePalette(root,palette,presetId){
+  if(!isGalaxyRobot(root))return;
+  const top=new THREE.Color(presetId==='base'?0xf2f5f2:(palette?.top??0xf2f5f2)),accent=new THREE.Color(palette?.accent??0x2aa89b);
+  for(const name of ['robot-torso-shell','robot-upper-arm-left','robot-upper-arm-right']){const mesh=root.getObjectByName(name);if(mesh?.material?.color)mesh.material.color.copy(top)}
+  const ring=root.getObjectByName('robot-chest-ring');if(ring?.material?.color)ring.material.color.copy(accent);
+}
 function buildRoleAttachments(root,refs,preset){
   if(!preset?.palette)return;
   const p=isRPMBase(root)?rpmRolePalette(preset):preset.palette;
@@ -484,7 +511,7 @@ function buildActivityProp(root,refs,preset,activity){
 }
 function applyCharacterPresentation(root,presentation={}){
   const refs=ensurePresentationOverlay(root),preset=resolveCharacterPresentationPreset(presentation),activity=String(presentation?.activity||'idle').toLowerCase(),propActivity=String(presentation?.propActivity||activity).toLowerCase();
-  const emotion=String(presentation?.emotion||'NEUTRAL').toUpperCase(),modular=isRPMCandidateV33(root),look=modular?resolveCharacterLook(preset.id,presentation?.look||{}):null,lookKey=look?characterLookFingerprint(look):null;
+  const emotion=String(presentation?.emotion||'NEUTRAL').toUpperCase(),modular=isRPMCandidateV33(root);let look=modular?resolveCharacterLook(preset.id,presentation?.look||{}):null;if(look&&isGalaxyRobot(root))look={...look,hairId:'hair-none'};const lookKey=look?characterLookFingerprint(look):null;
   const presetChanged=root.userData.characterPresentationPresetId!==preset.id||root.userData.characterLookFingerprint!==lookKey;
   if(presetChanged){
     for(const [key,group] of Object.entries(refs))if(key.endsWith('Group'))disposeOwnedGroup(group);
@@ -492,9 +519,9 @@ function applyCharacterPresentation(root,presentation={}){
     const dnaHair=root.getObjectByName('character-dna-hair'),dnaRefs=root.userData.characterDNAAppearance;
     if(modular){
       const hair=CHARACTER_HAIR_MODULES[look.hairId],headwear=CHARACTER_HEADWEAR_MODULES[look.headwearId],palette={...(preset.palette||{}),...characterLookPalette(look)},modularPreset={...preset,id:'modular-look',palette};
-      if(dnaRefs)rebuildHair(dnaRefs,hair?.style||'none',root.userData.characterLastHairColor||'#3a281d');
-      if(dnaHair)dnaHair.visible=headwear?.hairPolicy!=='hide_hair';
-      buildRPMModularLook(root,refs,preset,look,palette);updatePresentationBodyPalette(root,modularPreset,root.userData.characterLastSkin||'#f0c6a4');
+      if(dnaRefs)rebuildHair(dnaRefs,isGalaxyRobot(root)?'none':(hair?.style||'none'),root.userData.characterLastHairColor||'#3a281d');
+      if(dnaHair)dnaHair.visible=!isGalaxyRobot(root)&&headwear?.hairPolicy!=='hide_hair';
+      buildRPMModularLook(root,refs,preset,look,palette);updatePresentationBodyPalette(root,modularPreset,root.userData.characterLastSkin||'#f0c6a4');applyGalaxyRobotRolePalette(root,palette,preset.id);
       root.userData.characterPresentationRole=preset.roleId;root.userData.characterPresentationUniform=preset.uniformId;root.userData.characterOutfitId=`galaxy:${look.topId}:${look.apronId}`;
       root.userData.characterLook=look;root.userData.characterLookFingerprint=lookKey;root.userData.characterBaseAvatarId=look.baseAvatarId;
     }else{
@@ -573,9 +600,9 @@ function retargetRPMArmClips(clips,contract,poses){
     return clip;
   });
 }
-async function createInstanceFromTemplate(template,assetId,{dna,presentation=null}={}){
+async function createInstanceFromTemplate(template,assetId,{dna,presentation=null,visualVariant=null}={}){
   const root=cloneSkeleton(template.scene);
-  root.name='character-humanoid-visual';root.userData.characterAssetId=assetId;
+  root.name='character-humanoid-visual';root.userData.characterAssetId=assetId;if(visualVariant)root.userData.characterVisualVariant=visualVariant;
   root.userData.characterPresentation=presentation;
   if(template.rpmBlueprint)root.userData.rpmBlueprint=template.rpmBlueprint;
   captureCharacterHandRig(root);
@@ -594,7 +621,7 @@ async function createInstanceFromTemplate(template,assetId,{dna,presentation=nul
       armPivots.set(bone,{local:bone.worldToLocal(world.clone()),parent:bone.parent.worldToLocal(world.clone())});
     }
   }
-  applyDNAProportions(root,dna);captureDNA();applyCharacterPresentation(root,presentation);restorePose('animated');
+  applyDNAProportions(root,dna);captureDNA();if(isGalaxyRobot(root))ensureGalaxyRobotShell(root);applyCharacterPresentation(root,presentation);restorePose('animated');
   const clips=retargetRPMArmClips(template.animations||[],armMotion,poses),mixer=new THREE.AnimationMixer(root);
   const armBlendQ=new THREE.Quaternion(),pivotOffset=new THREE.Vector3();
   const applyRPMArmChainContract=alias=>{
@@ -643,6 +670,7 @@ async function createInstanceFromTemplate(template,assetId,{dna,presentation=nul
 export async function createHumanoidInstance(options={}){return createInstanceFromTemplate(await loadTemplate(),HUMANOID_ASSET_ID,options)}
 export async function createRPMBaseInstance(options={}){return createInstanceFromTemplate(await loadRPMTemplate(),RPM_BASE_ASSET_ID,options)}
 export async function createRPMCandidateInstance(options={}){const dna=canonicalCandidateDNA(options.dna);return createInstanceFromTemplate(await loadRPMCandidateTemplate(),RPM_CANDIDATE_ASSET_ID,{...options,dna})}
+export async function createGalaxyRobotInstance(options={}){const dna=canonicalCandidateDNA(options.dna);return createInstanceFromTemplate(await loadRPMCandidateTemplate(),RPM_CANDIDATE_ASSET_ID,{...options,dna,visualVariant:GALAXY_ROBOT_VARIANT_ID})}
 
 export function applyHumanoidDNA(instance,dna){
   if(!instance?.root)throw new Error('humanoid instance required');
@@ -709,4 +737,12 @@ export const rpmCandidateCharacterVisualAdapter=Object.freeze({
     if(!handle?.instance)return;const root=handle.instance.root,refs=root.userData.characterPresentationOverlay;handle.instance.mixer.stopAllAction();handle.instance.mixer.uncacheRoot(root);
     if(refs)for(const [key,group] of Object.entries(refs))if(key.endsWith('Group'))disposeOwnedGroup(group);root.removeFromParent();
   }
+});
+
+export const galaxyRobotCharacterVisualAdapter=Object.freeze({
+  contractVersion:CHARACTER_VISUAL_ADAPTER_VERSION,mode:'humanoid',providerId:'rpm34',
+  async mount(input){const check=validateCharacterVisualMount(input);if(!check.ok)throw new Error(check.errors.join('; '));const instance=await createGalaxyRobotInstance({dna:input.dna,presentation:input.presentation});input.actorRoot.add(instance.root);return {actorRoot:input.actorRoot,characterId:String(input.characterId),instance,dna:canonicalCandidateDNA(input.dna),presentation:input.presentation}},
+  update(handle,{dna=null,presentation=null}={}){if(!handle?.instance)throw new Error('rpm34 handle required');if(dna){const next=canonicalCandidateDNA(dna);applyHumanoidDNA(handle.instance,next);handle.dna=next}if(presentation){handle.presentation=presentation;applyHumanoidPresentation(handle.instance,presentation);const activity=String(presentation.activity||'idle').toLowerCase();handle.instance.play(HUMANOID_ANIMATION_ALIASES[activity]?activity:'idle')}},
+  tick(handle,dt){handle?.instance?.tick?.(dt)},
+  dispose(handle){if(!handle?.instance)return;const root=handle.instance.root,refs=root.userData.characterPresentationOverlay;handle.instance.mixer.stopAllAction();handle.instance.mixer.uncacheRoot(root);if(refs)for(const [key,group] of Object.entries(refs))if(key.endsWith('Group'))disposeOwnedGroup(group);for(const group of root.userData.characterRobotShell?.groups||[])disposeOwnedGroup(group);root.removeFromParent()}
 });

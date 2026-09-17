@@ -5,7 +5,7 @@ export async function runCharacterAnimationSmoke(origin,rpmVariant='rpm'){
   const require=(ok,detail)=>{if(!ok)throw new Error(JSON.stringify(detail))};
   const snapshot=root=>{const values=[];root.traverse(n=>{if(n.isBone)values.push(...n.position.toArray(),...n.quaternion.toArray(),...n.scale.toArray())});require(values.every(Number.isFinite),'nonfinite bone pose');return values};
   const difference=(a,b)=>Math.max(...a.map((x,i)=>Math.abs(x-b[i])));
-  const rpmFactory=rpmVariant==='rpm33'?'createRPMCandidateInstance':'createRPMBaseInstance';
+  const rpmFactory=rpmVariant==='rpm34'?'createGalaxyRobotInstance':rpmVariant==='rpm33'?'createRPMCandidateInstance':'createRPMBaseInstance';
   const make=(provider,role,alias,emotion)=>P[provider==='rpm'?rpmFactory:'createHumanoidInstance']({dna:C.generateCharacterDNA('42'),presentation:R.presentationForPresetId(role,alias,emotion)});
   const advance=(i,seconds,fps)=>{for(let n=0;n<Math.round(seconds*fps);n++)i.tick(1/fps)};
   const roles=['base','cook-v4','waiter-v1','busser-v1','dishwasher-v1'],aliases=Object.keys(P.HUMANOID_ANIMATION_ALIASES),cases=[];
@@ -73,7 +73,7 @@ export async function runCharacterAnimationSmoke(origin,rpmVariant='rpm'){
   require(difference(seated,snapshot(sit.root))<1e-6,'Sit drifts over 30 seconds');
   const dna=C.customizeCharacterDNA(C.generateCharacterDNA('42'),{head:1.02,shoulders:1.03,torso:1.02,legs:.98,height:1.04});P.applyHumanoidDNA(sit,dna);advance(sit,1,60);
   const proportions=sit.root.userData.characterRenderedProportions||{};
-  if(rpmVariant==='rpm33'){
+  if(['rpm33','rpm34'].includes(rpmVariant)){
     for(const key of ['height','shoulders','torso','legs','head'])require(Math.abs(Number(proportions[key])-1)<1e-6,{error:'Galaxy base avatar accepted body customization',key,value:proportions[key]});
   }else{
     require(Math.abs(sit.root.getObjectByName('head').scale.x-1.02)<1e-6,'animation erased edited head proportion');
@@ -82,5 +82,5 @@ export async function runCharacterAnimationSmoke(origin,rpmVariant='rpm'){
   P.applyHumanoidPresentation(sit,R.presentationForPresetId('cook-v4','idle','NEUTRAL'));sit.play('idle');sit.tick(0);
   const fresh=await P[rpmFactory]({dna,presentation:R.presentationForPresetId('cook-v4','idle','NEUTRAL')});fresh.tick(0);
   require(difference(snapshot(sit.root),snapshot(fresh.root))<1e-6,'return to idle restored stale DNA or pose');
-  return {ok:true,rpmVariant,cases:cases.length,providers:['rpm','kenney'],roles,aliases,emotions:['NEUTRAL','FELIZ','MOLESTO'],maxFrozenPoseDelta,seams,timing,quaternius,neutralSitArmsAligned:true,seated30SecondsStable:true,dnaEditsPreserved:rpmVariant!=='rpm33',bodyCustomizationLocked:rpmVariant==='rpm33',idleRestored:true};
+  return {ok:true,rpmVariant,cases:cases.length,providers:['rpm','kenney'],roles,aliases,emotions:['NEUTRAL','FELIZ','MOLESTO'],maxFrozenPoseDelta,seams,timing,quaternius,neutralSitArmsAligned:true,seated30SecondsStable:true,dnaEditsPreserved:!['rpm33','rpm34'].includes(rpmVariant),bodyCustomizationLocked:['rpm33','rpm34'].includes(rpmVariant),idleRestored:true};
 }

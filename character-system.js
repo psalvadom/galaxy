@@ -32,7 +32,7 @@ export const CHARACTER_STORAGE_KEY='rpmx.characterLab.v1';
 export const CHARACTER_ACTIVE_DNA_KEY='rpmx.character.activeDNA.v1';
 export const CHARACTER_ACTIVE_PROVIDER_KEY='rpmx.character.activeProvider.v1';
 export const CHARACTER_DEFAULT_PROVIDER='kenney';
-export const CHARACTER_VISUAL_PROVIDERS=Object.freeze(['kenney','quaternius','rpm33']);
+export const CHARACTER_VISUAL_PROVIDERS=Object.freeze(['kenney','quaternius','rpm33','rpm34']);
 export function normalizeCharacterVisualProvider(value){return CHARACTER_VISUAL_PROVIDERS.includes(String(value||'').toLowerCase())?String(value).toLowerCase():CHARACTER_DEFAULT_PROVIDER}
 function normalizeLocks(locks=[]){
   const source=Array.isArray(locks)?locks:Object.entries(locks||{}).filter(([,value])=>!!value).map(([key])=>key);
