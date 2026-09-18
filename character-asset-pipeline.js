@@ -25,9 +25,9 @@ export const GALAXY_PREMIUM_BASE_ASSET_ID='galaxy-robot-premium-base-v1';
 export const GALAXY_PREMIUM_BASE_MODEL_URL=new URL('./character-assets/rpm/galaxy-robot-v1-premium-base.glb',import.meta.url).href;
 export const GALAXY_PREMIUM_JAGUAR_MODEL_URL=new URL('./character-assets/rpm/galaxy-jaguar-v1-premium-costume.glb',import.meta.url).href;
 export const GALAXY_PREMIUM_BASE_FEATURE_KEY='rpmx.character.galaxyPremiumBase.v1';
-export const NIM_BASE_ASSET_ID='nim-base-v3';
-export const NIM_BASE_MODEL_URL=new URL('./character-assets/rpm/nim-base-v3.glb',import.meta.url).href;
-export const NIM_VISUAL_VARIANT_ID='nim-canon-match-v3';
+export const NIM_BASE_ASSET_ID='nim-base-v4';
+export const NIM_BASE_MODEL_URL=new URL('./character-assets/rpm/nim-base-v4.glb',import.meta.url).href;
+export const NIM_VISUAL_VARIANT_ID='nim-organic-unified-v4';
 export const HUMANOID_BASE_SCALE=1.05;
 export const HUMANOID_SUPPORTED_TRAITS=Object.freeze(['height','shoulders','torso','legs','head','skin','hairStyle','hairColor']);
 export const HUMANOID_ANIMATION_ALIASES=Object.freeze({
@@ -660,7 +660,7 @@ function applyDNAProportions(root,dna){
   if(!check.ok)throw new Error(`invalid CharacterDNA: ${check.errors.join('; ')}`);
   if(isNimBase(root)){
     root.scale.setScalar(1);
-    root.userData.characterRenderedProportions={height:1,shoulders:1,torso:1,legs:1,head:1,canon:'nim-base-v3'};
+    root.userData.characterRenderedProportions={height:1,shoulders:1,torso:1,legs:1,head:1,canon:'nim-base-v4'};
     root.userData.characterDNAFingerprint=characterDNAFingerprint(dna);root.userData.characterDNATraitsApplied=[];root.userData.characterLastSkin='#F4EFE6';
     return;
   }
@@ -780,7 +780,7 @@ export async function createRPMBaseInstance(options={}){return createInstanceFro
 export async function createRPMCandidateInstance(options={}){const dna=canonicalCandidateDNA(options.dna);return createInstanceFromTemplate(await loadRPMCandidateTemplate(),RPM_CANDIDATE_ASSET_ID,{...options,dna})}
 export async function createNimInstance(options={}){
   const instance=await createInstanceFromTemplate(await loadNimTemplate(),NIM_BASE_ASSET_ID,{...options,visualVariant:NIM_VISUAL_VARIANT_ID});
-  instance.root.rotation.y=Math.PI;instance.root.userData.characterNimCanon=true;instance.root.userData.characterNimVersion=3;instance.root.userData.characterSkeletonPreserved=true;
+  instance.root.rotation.y=Math.PI;instance.root.userData.characterNimCanon=true;instance.root.userData.characterNimVersion=4;instance.root.userData.characterSkeletonPreserved=true;
   return instance;
 }
 export async function createGalaxyRobotInstance(options={}){

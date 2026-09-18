@@ -1,0 +1,104 @@
+{
+  "origin": "http://127.0.0.1:58021",
+  "angles": {
+    "front": true,
+    "threeQuarter": true,
+    "side": true,
+    "back": true
+  },
+  "animations": [
+    "idle",
+    "walk",
+    "interact",
+    "sit"
+  ],
+  "emotions": {
+    "NEUTRAL": "vertical",
+    "FELIZ": "happy-squint",
+    "MOLESTO": "focused-tilt"
+  },
+  "materials": {
+    "MAT_NIM_SKIN": "f4efe6",
+    "MAT_NIM_EYE": "2b2b2b"
+  },
+  "errors": [],
+  "httpErrors": [],
+  "debug": {
+    "assetId": "nim",
+    "presentationId": "base",
+    "visual": {
+      "presetId": "base",
+      "outfitId": null,
+      "costumeId": "costume.none",
+      "costumeSlots": {},
+      "costumeRenderable": false,
+      "baseAvatarId": null,
+      "visualVariant": "nim-organic-unified-v4",
+      "nimCanon": true,
+      "nimVersion": 4,
+      "skeletonPreserved": true,
+      "premiumBase": false,
+      "premiumBaseRequested": false,
+      "premiumBaseFallback": false,
+      "premiumBaseSource": null,
+      "premiumBaseError": null,
+      "premiumJaguarAvailable": false,
+      "premiumJaguarActive": false,
+      "premiumJaguarMeshCount": 0,
+      "premiumJaguarVisibleMeshes": 0,
+      "premiumJaguarBaseOwnedHidden": false,
+      "jaguarBaseOwnedHidden": false,
+      "robotHeadVisible": null,
+      "premiumJaguarSource": null,
+      "premiumJaguarError": null,
+      "premiumFaceVisible": null,
+      "premiumFaceColor": null,
+      "premiumHeadColor": null,
+      "premiumTorsoColor": null,
+      "premiumMeshCount": 0,
+      "facePlateIntegrated": null,
+      "robotVisualProfile": null,
+      "costumeVisualProfile": null,
+      "jaguarHoodMetrics": null,
+      "look": null,
+      "lookFingerprint": null,
+      "renderedProportions": {
+        "height": 1,
+        "shoulders": 1,
+        "torso": 1,
+        "legs": 1,
+        "head": 1,
+        "canon": "nim-base-v4"
+      },
+      "propId": null,
+      "carryPose": null,
+      "faceExpression": "MOLESTO",
+      "mouthVisible": false,
+      "eyeScale": 1,
+      "eyeSpacingScale": 1,
+      "eyeShape": "focused-tilt",
+      "emotionLevel": 1,
+      "emotionIntensity": 1,
+      "emotionPose": {
+        "emotion": "MOLESTO",
+        "level": 1,
+        "intensity": 1,
+        "torsoX": 0.05,
+        "headX": 0.04,
+        "armOpen": -0.05,
+        "motionWeight": 1
+      },
+      "animation": "idle"
+    },
+    "camera": {
+      "fov": 36,
+      "position": [
+        0,
+        0.74,
+        1.3
+      ],
+      "castYaw": 0
+    }
+  },
+  "ok": true
+}

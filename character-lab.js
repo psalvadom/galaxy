@@ -1,6 +1,6 @@
 import * as THREE from './vendor/three.module.js';
 import {CHARACTER_FEATURE_KEY,CHARACTER_TARGET_KEY,CHARACTER_TRAITS,customizeCharacterDNA,generateCharacterDNA} from './character-contracts.js';
-import {GALAXY_PREMIUM_BASE_FEATURE_KEY,galaxyPremiumBaseEnabled,applyHumanoidDNA as applyKenneyDNA,applyHumanoidPresentation as applyKenneyPresentation,createHumanoidInstance as createKenneyInstance,createRPMBaseInstance,createRPMCandidateInstance,createGalaxyRobotInstance,createNimInstance} from './character-asset-pipeline.js?v=38';
+import {GALAXY_PREMIUM_BASE_FEATURE_KEY,galaxyPremiumBaseEnabled,applyHumanoidDNA as applyKenneyDNA,applyHumanoidPresentation as applyKenneyPresentation,createHumanoidInstance as createKenneyInstance,createRPMBaseInstance,createRPMCandidateInstance,createGalaxyRobotInstance,createNimInstance} from './character-asset-pipeline.js?v=39';
 import {characterRenderDiagnostics,configureCharacterKeyLight,configureCharacterRenderer,configureCharacterShadowReceiver} from './character-render-standard.js?v=1';
 import {applyQuaterniusCookDNA,applyQuaterniusCookPresentation,createQuaterniusCookCapableInstance} from './character-outfit-quaternius.js';
 import {presentationForPresetId} from './character-presentation-presets.js?v=7';
@@ -42,7 +42,7 @@ const assetProviders=Object.freeze({
   rpm:{label:'RPM BASE v3.2',badge:'RPM · ORIGINAL',create:createRPMBaseInstance,apply:applyKenneyDNA,present:applyKenneyPresentation,runtimeReady:false},
   rpm33:{label:'RPM BASE v3.3 · CANDIDATO',badge:'RPM · FIELD TEST',create:createRPMCandidateInstance,apply:applyKenneyDNA,present:applyKenneyPresentation,runtimeReady:true},
   rpm34:{label:'GALAXY ROBOT v1 · PROTOTIPO',badge:'ROBOT · FIELD TEST',create:options=>createGalaxyRobotInstance({...options,premiumBase:premiumBaseRequested,storage:localStorage}),apply:applyKenneyDNA,present:applyKenneyPresentation,runtimeReady:true},
-  nim:{label:'NIM Base v3 · CANON MATCH',badge:'NIM · 11-BONE CANON',create:createNimInstance,apply:applyKenneyDNA,present:applyKenneyPresentation,runtimeReady:false}
+  nim:{label:'NIM Organic v4 · VISUAL CANDIDATE',badge:'NIM · ORGANIC V4',create:createNimInstance,apply:applyKenneyDNA,present:applyKenneyPresentation,runtimeReady:false}
 });
 const isRPMAsset=id=>id==='rpm'||id==='rpm33'||id==='rpm34'||id==='nim';
 const requestedAsset=new URLSearchParams(location.search).get('asset');

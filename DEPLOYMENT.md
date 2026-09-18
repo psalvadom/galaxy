@@ -761,3 +761,12 @@ Checkpoint: `backups/20260908-192732-p0242-restaurant-identity`
 - NIM remains `runtimeReady=false` and presentation `Base` only.
 - Blender roundtrip, four-angle Chrome, idle/walk/interact/sit, eye expressions, and Galaxy/Jaguar regressions pass.
 - Cache chain advances Character Lab to `v=42` and its asset-pipeline import to `v=38`.
+
+## P0.36.19G — NIM Organic v4 (2026-09-17)
+- Replaces NIM v3's assembled visual regions in the Character Lab with a single continuous `BODY_SKIN` candidate.
+- Preserves the exact existing 11-bone carrier and all 32 inherited actions.
+- Head and two eye meshes remain separate; body includes neck, torso, arms, pelvis, legs and feet.
+- Fixes arm/leg weight ownership ordering for the unified mesh.
+- NIM remains Lab-only (`runtimeReady=false`); restaurant gameplay provider is unchanged.
+- Cache graph: Character Lab module v43; asset pipeline import v39.
+- Runtime GLB: `character-assets/rpm/nim-base-v4.glb`.

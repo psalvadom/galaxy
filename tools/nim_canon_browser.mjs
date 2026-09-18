@@ -15,7 +15,7 @@ try{
   await page.waitForFunction(()=>document.querySelector('#loadingState')?.hidden===true&&window.__rpmxCharacterLabDebug?.().visual?.nimCanon===true,{timeout:60000});
   let d=await page.evaluate(()=>window.__rpmxCharacterLabDebug());
   assert.equal(d.assetId,'nim');assert.equal(d.presentationId,'base');assert.equal(d.visual.nimCanon,true);
-  assert.equal(d.visual.nimVersion,3);assert.equal(d.visual.skeletonPreserved,true);assert.equal(d.visual.visualVariant,'nim-canon-match-v3');
+  assert.equal(d.visual.nimVersion,4);assert.equal(d.visual.skeletonPreserved,true);assert.equal(d.visual.visualVariant,'nim-organic-unified-v4');
   const canvas=await page.$('#characterCanvas');assert(canvas,'character canvas required');
   for(const angle of ['front','threeQuarter','side','back']){
     await page.select('#angleSelect',angle);await new Promise(r=>setTimeout(r,240));

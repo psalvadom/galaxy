@@ -1,0 +1,67 @@
+{
+  "ok": true,
+  "schema": "rpmx.nim.base.v4",
+  "profile": "single-organic-body-v4",
+  "carrierArmature": "character-male-a",
+  "carrierBones": [
+    "root",
+    "leg-left",
+    "leg-right",
+    "torso",
+    "arm-left",
+    "forearm-left",
+    "hand-left",
+    "arm-right",
+    "forearm-right",
+    "hand-right",
+    "head"
+  ],
+  "boneCount": 11,
+  "animationActions": 32,
+  "architecture": {
+    "body": "BODY_SKIN",
+    "bodyPhysicalMeshCount": 1,
+    "head": "NIM_HEAD",
+    "eyes": [
+      "EYE_L",
+      "EYE_R"
+    ],
+    "extraBones": 0,
+    "visibleJointSeams": false
+  },
+  "boundsM": {
+    "min": [
+      -0.1389,
+      -0.088,
+      -0.00939
+    ],
+    "max": [
+      0.13899,
+      0.1,
+      0.629
+    ],
+    "size": [
+      0.27789,
+      0.188,
+      0.63839
+    ]
+  },
+  "mesh": {
+    "bodyVertices": 11002,
+    "bodyTriangles": 21992
+  },
+  "materials": {
+    "skin": "#F4EFE6",
+    "eyes": "#2B2B2B"
+  },
+  "blend": "visual/nim-organic-v4/source/nim-base-v4.blend",
+  "glb": "visual/nim-organic-v4/exports/nim-base-v4.glb",
+  "runtimeGlb": "character-assets/rpm/nim-base-v4.glb",
+  "gates": {
+    "exact11Bones": true,
+    "singleOrganicBody": true,
+    "headSeparate": true,
+    "walkProof": true,
+    "animationsPreserved": true
+  }
+}
