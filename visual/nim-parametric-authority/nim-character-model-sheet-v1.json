@@ -1,0 +1,58 @@
+{
+  "schema": "seis89.nim.character-model-sheet.v1",
+  "units": "normalized",
+  "totalHeight": 1.0,
+  "renderScale": 0.64,
+  "landmarks": {
+    "topOfHead": 1.0,
+    "eyeCenter": 0.82,
+    "baseOfHead": 0.64,
+    "neckCenter": 0.56,
+    "shoulderCenter": 0.50,
+    "upperChest": 0.43,
+    "waist": 0.30,
+    "pelvisCenter": 0.20,
+    "legRoot": 0.15,
+    "kneeLevel": 0.07,
+    "ankleLevel": 0.02,
+    "footSole": 0.0
+  },
+  "halfExtents": {
+    "topOfHead": {"x": 0.230, "z": 0.230},
+    "eyeCenter": {"x": 0.220, "z": 0.225},
+    "baseOfHead": {"x": 0.205, "z": 0.215},
+    "neckCenter": {"x": 0.095, "z": 0.105},
+    "shoulderCenter": {"x": 0.180, "z": 0.165},
+    "upperChest": {"x": 0.170, "z": 0.160},
+    "waist": {"x": 0.145, "z": 0.140},
+    "pelvisCenter": {"x": 0.160, "z": 0.160},
+    "legRoot": {"x": 0.160, "z": 0.160},
+    "kneeLevel": {"x": 0.125, "z": 0.125},
+    "ankleLevel": {"x": 0.115, "z": 0.125},
+    "footSole": {"x": 0.130, "z": 0.280}
+  },
+  "crossSections": {
+    "head": {"width": 0.440, "depth": 0.450},
+    "neck": {"width": 0.190, "depth": 0.210},
+    "upperChest": {"width": 0.340, "depth": 0.320},
+    "waist": {"width": 0.290, "depth": 0.280},
+    "pelvis": {"width": 0.320, "depth": 0.320},
+    "upperArm": {"width": 0.200, "depth": 0.240},
+    "forearm": {"width": 0.180, "depth": 0.220},
+    "thigh": {"width": 0.250, "depth": 0.280},
+    "calf": {"width": 0.230, "depth": 0.250},
+    "foot": {"width": 0.260, "depth": 0.560}
+  },
+  "materials": {
+    "skin": "#F4EFE6",
+    "eyes": "#2B2B2B",
+    "finish": "matte"
+  },
+  "notes": [
+    "Width values are half-widths in the landmark table.",
+    "Depth values are center-to-back half-depths in the landmark table.",
+    "Cross-section width/depth values are full extents.",
+    "All cross-sections are rounded organic ellipses or softened superellipses.",
+    "No mouth, nose, ears, hair, clothing or accessories."
+  ]
+}

@@ -49,8 +49,8 @@ function chainDistance(x,y,z,points,k){
 }
 function torsoDistance(x,y,z,sections){
   const minY=sections[0].y,maxY=sections[sections.length-1].y;
-  if(y<minY)return sdEllipsoid(x,y,z,[0,minY,0],[sections[0].rx,.035,sections[0].rz]);
-  if(y>maxY)return sdEllipsoid(x,y,z,[0,maxY,0],[sections.at(-1).rx,.030,sections.at(-1).rz]);
+  if(y<minY)return sdEllipsoid(x,y,z,[0,minY,0],[sections[0].rx,.055,sections[0].rz]);
+  if(y>maxY)return sdEllipsoid(x,y,z,[0,maxY,0],[sections.at(-1).rx,.080,sections.at(-1).rz]);
   let a=sections[0],b=sections[1];
   for(let i=0;i<sections.length-1;i++){
     if(y>=sections[i].y&&y<=sections[i+1].y){a=sections[i];b=sections[i+1];break}
@@ -66,11 +66,11 @@ function bodyField(x,y,z,spec){
     const arm=spec.arms[side],hand=arm.at(-1);
     d=smoothMin(d,sdEllipsoid(x,y,z,[hand.p[0],hand.p[1]+spec.arms.hand.yOffset,hand.p[2]],spec.arms.hand.r),spec.smooth.limbs);
     d=smoothMin(d,chainDistance(x,y,z,spec.legs[side],spec.smooth.limbs),spec.smooth.pelvis);
-    const leg=spec.legs[side],sgn=side==='left'?-1:1;
-    d=smoothMin(d,sdEllipsoid(x,y,z,[sgn*.058,spec.legs.foot.centerY,spec.legs.foot.centerZ],spec.legs.foot.r),spec.smooth.limbs);
+    const leg=spec.legs[side],footX=leg.at(-1).p[0];
+    d=smoothMin(d,sdEllipsoid(x,y,z,[footX,spec.legs.foot.centerY,spec.legs.foot.centerZ],spec.legs.foot.r),spec.smooth.limbs);
   }
-  d=smoothMin(d,sdEllipsoid(x,y,z,[0,.205,0],[.072,.038,.058]),spec.smooth.pelvis);
-  return d;
+  d=smoothMin(d,sdEllipsoid(x,y,z,[0,.185,0],[.160,.055,.160]),spec.smooth.pelvis);
+  return Math.max(d,-y);
 }
 function gradient(field,x,y,z,h=.0008){
   return new THREE.Vector3(
@@ -196,19 +196,25 @@ function scaledSphereGeometry(scale,segments=48,rings=32){
   const g=new THREE.SphereGeometry(1,segments,rings);
   g.scale(scale[0],scale[1],scale[2]);g.computeVertexNormals();return g;
 }
-function nimHeadGeometry(scale){
+function nimHeadGeometry(scale,shape={verticalExponent:.56,horizontalExponent:.78}){
   const g=new THREE.SphereGeometry(1,64,40),p=g.getAttribute('position');
+  const ev=shape.verticalExponent??.56,eh=shape.horizontalExponent??.78;
   for(let i=0;i<p.count;i++){
-    let x=p.getX(i),y=p.getY(i),z=p.getZ(i);
-    x*=.96+.04*(1-Math.abs(y)**2);
-    if(y<0){const jaw=1+.065*(-y);x*=jaw;z*=jaw}
-    if(z>0)z*=.94;
-    p.setXYZ(i,x*scale[0],y*scale[1],z*scale[2]);
+    const x=p.getX(i),y=p.getY(i),z=p.getZ(i);
+    const ring=Math.hypot(x,z);
+    const sy=Math.sign(y)*Math.pow(Math.abs(y),ev);
+    let sx=0,sz=0;
+    if(ring>1e-8){
+      const radial=Math.pow(ring,ev),ux=x/ring,uz=z/ring;
+      sx=radial*Math.sign(ux)*Math.pow(Math.abs(ux),eh);
+      sz=radial*Math.sign(uz)*Math.pow(Math.abs(uz),eh);
+    }
+    p.setXYZ(i,sx*scale[0],sy*scale[1],sz*scale[2]);
   }
   p.needsUpdate=true;g.computeVertexNormals();g.computeBoundingBox();return g;
 }
 export function createNimParametricInstance({spec=NIM_PARAMETRIC_SPEC}={}){
-  const root=new THREE.Group();root.name='NIM_PARAMETRIC_V1';
+  const root=new THREE.Group();root.name='NIM_PARAMETRIC_V2';root.scale.setScalar(spec.renderScale??1);
   const skin=new THREE.MeshStandardMaterial({
     name:'NIM_SKIN_PARAMETRIC',color:spec.material.skin,
     roughness:spec.material.roughness,metalness:spec.material.metalness
@@ -219,7 +225,7 @@ export function createNimParametricInstance({spec=NIM_PARAMETRIC_SPEC}={}){
   });
   const bodyGeometry=buildNimBodyGeometry(spec);
   const body=new THREE.Mesh(bodyGeometry,skin);body.name='BODY_SKIN';root.add(body);
-  const hg=nimHeadGeometry(spec.head.scale);
+  const hg=nimHeadGeometry(spec.head.scale,spec.head.superellipsoid);
   const head=new THREE.Mesh(hg,skin);head.name='NIM_HEAD';head.position.fromArray(spec.head.center);root.add(head);
   for(let i=0;i<spec.head.eyes.length;i++){
     const e=spec.head.eyes[i],eye=new THREE.Mesh(scaledSphereGeometry(e.scale,32,24),eyeMat);
@@ -234,7 +240,7 @@ export function createNimParametricInstance({spec=NIM_PARAMETRIC_SPEC}={}){
     bodyTriangles:bodyGeometry.index?bodyGeometry.index.count/3:pos.count/3,
     indexed:!!bodyGeometry.index,
     material:spec.material.skin,
-    source:'direct-threejs-sdf-marching-tetrahedra'
+    source:'direct-threejs-sdf-marching-tetrahedra',sheetVersion:spec.sheetVersion??null,renderScale:spec.renderScale??1
   };
   return {root,body,head,eyes:root.children.filter(x=>x.name.startsWith('EYE_')),diagnostics:root.userData.nimParametric};
 }
