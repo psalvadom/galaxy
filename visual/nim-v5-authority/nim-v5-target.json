@@ -1,0 +1,143 @@
+{
+  "schema": "rpmx.nim.visual-authority.v5",
+  "authority": "conversation-generated orthographic NIM references",
+  "normalized": {
+    "totalHeight": 1,
+    "head": {
+      "top": 1,
+      "base": 0.665,
+      "width": 0.38,
+      "depth": 0.3
+    },
+    "neck": {
+      "center": 0.64,
+      "width": 0.11,
+      "depth": 0.1
+    },
+    "shoulder": {
+      "height": 0.59,
+      "bodyWidth": 0.25
+    },
+    "torso": {
+      "chestWidth": 0.24,
+      "waistWidth": 0.21,
+      "pelvisWidth": 0.22
+    },
+    "legRoot": {
+      "height": 0.31
+    },
+    "feet": {
+      "widthEach": 0.15,
+      "depth": 0.19
+    },
+    "maxArmSpan": 0.52
+  },
+  "constraints": [
+    "single continuous organic BODY_SKIN from neck through feet",
+    "separate head and two eye meshes",
+    "no visible joints or bead anatomy",
+    "front/profile/back silhouettes govern; 3/4 validates volume",
+    "same existing 11-bone carrier later; no rig edits in shape phase"
+  ],
+  "silhouetteProfilesPx": {
+    "sourceSize": [
+      576,
+      720
+    ],
+    "maskThreshold": "distance-from-white > 18; largest connected component",
+    "front": {
+      "bbox": [
+        133,
+        53,
+        437,
+        663
+      ],
+      "widthByTopFraction": {
+        "0.05": 164,
+        "0.10": 204,
+        "0.15": 217,
+        "0.20": 216,
+        "0.25": 203,
+        "0.30": 161,
+        "0.35": 73,
+        "0.40": 139,
+        "0.45": 184,
+        "0.50": 217,
+        "0.55": 245,
+        "0.60": 273,
+        "0.65": 294,
+        "0.70": 305,
+        "0.75": 289,
+        "0.80": 177,
+        "0.85": 188,
+        "0.90": 202,
+        "0.95": 236
+      }
+    },
+    "side": {
+      "bbox": [
+        185,
+        45,
+        390,
+        647
+      ],
+      "widthByTopFraction": {
+        "0.05": 157,
+        "0.10": 194,
+        "0.15": 205,
+        "0.20": 206,
+        "0.25": 196,
+        "0.30": 166,
+        "0.35": 63,
+        "0.40": 84,
+        "0.45": 102,
+        "0.50": 109,
+        "0.55": 115,
+        "0.60": 125,
+        "0.65": 122,
+        "0.70": 92,
+        "0.75": 77,
+        "0.80": 75,
+        "0.85": 78,
+        "0.90": 88,
+        "0.95": 130
+      }
+    },
+    "back": {
+      "bbox": [
+        133,
+        49,
+        438,
+        655
+      ],
+      "widthByTopFraction": {
+        "0.05": 158,
+        "0.10": 204,
+        "0.15": 217,
+        "0.20": 217,
+        "0.25": 204,
+        "0.30": 161,
+        "0.35": 75,
+        "0.40": 143,
+        "0.45": 183,
+        "0.50": 216,
+        "0.55": 245,
+        "0.60": 274,
+        "0.65": 295,
+        "0.70": 306,
+        "0.75": 287,
+        "0.80": 177,
+        "0.85": 189,
+        "0.90": 202,
+        "0.95": 238
+      }
+    }
+  },
+  "acceptance": {
+    "frontShoulderWidthErrorPxMax": 12,
+    "frontMidArmWidthErrorPxMax": 15,
+    "sideHeadDepthErrorPxMax": 15,
+    "sideTorsoDepthErrorPxMax": 15,
+    "rule": "front/side/back govern; threeQuarter is validation only"
+  }
+}
