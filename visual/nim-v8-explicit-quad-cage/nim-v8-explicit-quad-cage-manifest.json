@@ -1,0 +1,37 @@
+{
+  "ok": true,
+  "schema": "rpmx.nim.shape.v8",
+  "phase": "explicit-quad-cage-shape-only",
+  "noRigBinding": true,
+  "noLabDeploy": true,
+  "noRemeshFinal": true,
+  "noVoxelFinal": true,
+  "bodyMesh": "BODY_SKIN_V8",
+  "headPreservedFromV6": true,
+  "eyesPreservedFromV6": true,
+  "cageCells": 6228,
+  "cageBoundaryQuads": 4000,
+  "topology": {
+    "verts": 63996,
+    "faces": 64000,
+    "components": 1,
+    "componentSizes": [
+      63996
+    ],
+    "nonmanifoldEdges": 0,
+    "boundaryEdges": 0,
+    "faceArity": [
+      4
+    ],
+    "normalEdgesGt60": 0,
+    "normalEdgesGt90": 0,
+    "maxNormalAngle": 40.9157
+  },
+  "gridStepM": 0.01,
+  "renders": [
+    "visual/nim-v8-explicit-quad-cage/renders/nim-v8-front.png",
+    "visual/nim-v8-explicit-quad-cage/renders/nim-v8-threeQuarter.png",
+    "visual/nim-v8-explicit-quad-cage/renders/nim-v8-side.png",
+    "visual/nim-v8-explicit-quad-cage/renders/nim-v8-back.png"
+  ]
+}
