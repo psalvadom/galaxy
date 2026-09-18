@@ -1,0 +1,42 @@
+{
+  "ok": true,
+  "schema": "rpmx.nim.shape.v6",
+  "phase": "shape-approval-only",
+  "noRigBinding": true,
+  "noLabDeploy": true,
+  "bodyMesh": "BODY_SCULPT_TARGET",
+  "retopoCandidate": "BODY_SKIN",
+  "bodyContinuous": true,
+  "headSeparate": true,
+  "eyesSeparate": true,
+  "metaballsUsed": false,
+  "cageMethod": "voxel-decimate-fallback",
+  "bodyVertices": 21542,
+  "bodyPolygons": 21790,
+  "retopoVertices": 82992,
+  "retopoPolygons": 83240,
+  "boundsM": {
+    "min": [
+      -0.14548,
+      -0.11117,
+      -0.00213
+    ],
+    "max": [
+      0.14541,
+      0.1224,
+      0.641
+    ],
+    "size": [
+      0.29088,
+      0.23357,
+      0.64313
+    ]
+  },
+  "renders": [
+    "visual/nim-v6-organic-surface/renders/nim-v6-front.png",
+    "visual/nim-v6-organic-surface/renders/nim-v6-threeQuarter.png",
+    "visual/nim-v6-organic-surface/renders/nim-v6-side.png",
+    "visual/nim-v6-organic-surface/renders/nim-v6-back.png"
+  ],
+  "authority": "visual/nim-v6-authority/nim-v6-target.json"
+}
