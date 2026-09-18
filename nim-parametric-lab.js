@@ -17,19 +17,36 @@ const rim=new THREE.DirectionalLight(0xffffff,1.1);rim.position.set(0,2.5,-3);sc
 const floor=new THREE.Mesh(new THREE.PlaneGeometry(2.5,2.5),new THREE.MeshStandardMaterial({color:0xf5f5f3,roughness:.92}));
 floor.rotation.x=-Math.PI/2;floor.position.y=-.002;floor.receiveShadow=true;scene.add(floor);
 
-const target=new THREE.Vector3(0,.320,0),ortho=.72;
+const target=new THREE.Vector3(0,.5,0);
+let viewHeight=1.12,orbitRadius=2.2;
 function cameraAt(x,y,z){
-  const c=new THREE.OrthographicCamera(-ortho/2,ortho/2,ortho/2,-ortho/2,.01,10);
+  const c=new THREE.OrthographicCamera(-.6,.6,.6,-.6,.01,20);
   c.position.set(x,y,z);c.lookAt(target);return c;
 }
-const cameras=[cameraAt(0,.32,1.6),cameraAt(1.1,.38,1.1),cameraAt(1.6,.32,0),cameraAt(0,.32,-1.6)];
+const cameras=[cameraAt(0,.5,2.2),cameraAt(1.55,.58,1.55),cameraAt(2.2,.5,0),cameraAt(0,.5,-2.2)];
 let active=null,renderQueued=false;
 let orbitAngle=Math.PI/4,orbitDragging=false,orbitLastX=0;
-const orbitRadius=1.56;
 function updateOrbitCamera(){
   const cam=cameras[1];
-  cam.position.set(Math.sin(orbitAngle)*orbitRadius,.38,Math.cos(orbitAngle)*orbitRadius);
+  cam.position.set(
+    target.x+Math.sin(orbitAngle)*orbitRadius,
+    target.y+orbitRadius*.035,
+    target.z+Math.cos(orbitAngle)*orbitRadius
+  );
   cam.lookAt(target);cam.updateMatrixWorld();
+}
+function fitCameras(root){
+  const box=new THREE.Box3().setFromObject(root);
+  const size=box.getSize(new THREE.Vector3()),center=box.getCenter(new THREE.Vector3());
+  target.copy(center);
+  viewHeight=Math.max(1.08,size.y*1.12);
+  orbitRadius=Math.max(2.0,Math.max(size.x,size.y,size.z)*2.25);
+  cameras[0].position.set(center.x,center.y,center.z+orbitRadius);
+  cameras[2].position.set(center.x+orbitRadius,center.y,center.z);
+  cameras[3].position.set(center.x,center.y,center.z-orbitRadius);
+  for(const i of [0,2,3]){cameras[i].lookAt(target);cameras[i].updateMatrixWorld()}
+  updateOrbitCamera();
+  return {min:box.min.toArray(),max:box.max.toArray(),size:size.toArray(),center:center.toArray()};
 }
 function cloneSpec(){return JSON.parse(JSON.stringify(NIM_PARAMETRIC_SPEC))}
 function currentSpec(){
@@ -46,7 +63,7 @@ function currentSpec(){
   return s;
 }
 function syncOutputs(){
-  for(const id of ['headWidth','headDepth','armSpan','handScale','footDepth','smooth']){
+  for(const id of CANON_CONTROLS){
     $(id+'Out').textContent=(+$(id).value).toFixed(2)+'×';
   }
 }
@@ -67,9 +84,10 @@ async function rebuild(){
   try{
     const next=createNimParametricInstance({spec:currentSpec()});
     disposeRoot(active?.root);active=next;scene.add(next.root);
+    const bounds=fitCameras(next.root);
     const ms=performance.now()-t,d=next.diagnostics;
-    status.textContent='READY · '+Math.round(ms)+' ms · '+d.bodyVertices.toLocaleString()+' verts · '+Math.round(d.bodyTriangles).toLocaleString()+' tris · sin rig';
-    window.__nimParametricQA={ok:true,ms:+ms.toFixed(1),diagnostics:d,spec:currentSpec()};
+    status.textContent='READY · DESIGN 1.000 · '+Math.round(ms)+' ms · '+d.bodyVertices.toLocaleString()+' verts · '+Math.round(d.bodyTriangles).toLocaleString()+' tris · sin rig';
+    window.__nimParametricQA={ok:true,ms:+ms.toFixed(1),diagnostics:d,spec:currentSpec(),bounds};
   }catch(error){
     console.error(error);status.textContent='ERROR · '+error.message;
     window.__nimParametricQA={ok:false,error:String(error?.stack||error)};
@@ -87,17 +105,16 @@ function render(){
   renderer.setScissorTest(true);
   for(let i=0;i<4;i++){
     const [x,y,cw,ch]=cells[i],cam=cameras[i],aspect=cw/ch;
-    cam.left=-ortho*aspect/2;cam.right=ortho*aspect/2;cam.top=ortho/2;cam.bottom=-ortho/2;cam.updateProjectionMatrix();
+    cam.left=-viewHeight*aspect/2;cam.right=viewHeight*aspect/2;cam.top=viewHeight/2;cam.bottom=-viewHeight/2;cam.updateProjectionMatrix();
     renderer.setViewport(x,y,cw,ch);renderer.setScissor(x,y,cw,ch);renderer.clear();renderer.render(scene,cam);
   }
 }
 function loop(){if(renderQueued){renderQueued=false;render()}requestAnimationFrame(loop)}
 $('rebuildBtn').addEventListener('click',rebuild);
-$('resetBtn').addEventListener('click',()=>{
-  for(const id of ['headWidth','headDepth','armSpan','handScale','footDepth','smooth'])$(id).value='1';
-  rebuild();
-});
-for(const id of ['headWidth','headDepth','armSpan','handScale','footDepth','smooth']){
+const CANON_CONTROLS=['headWidth','headDepth','armSpan','handScale','footDepth','smooth'];
+function resetCanonControls(){for(const id of CANON_CONTROLS)$(id).value='1'}
+$('resetBtn').addEventListener('click',()=>{resetCanonControls();rebuild()});
+for(const id of CANON_CONTROLS){
   $(id).addEventListener('input',syncOutputs);
   $(id).addEventListener('change',rebuild);
 }
@@ -117,4 +134,4 @@ const endOrbit=event=>{orbitDragging=false;try{canvas.releasePointerCapture?.(ev
 canvas.addEventListener('pointerup',endOrbit);
 canvas.addEventListener('pointercancel',endOrbit);
 
-updateOrbitCamera();syncOutputs();rebuild();loop();
+resetCanonControls();updateOrbitCamera();syncOutputs();rebuild();loop();

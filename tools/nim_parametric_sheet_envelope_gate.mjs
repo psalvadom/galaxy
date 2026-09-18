@@ -15,7 +15,8 @@ const checks=[
   {name:'headBase',ok:Math.abs(headBase-.640)<=1e-9,actual:headBase,expected:.640},
   {name:'headTop',ok:Math.abs(headTop-1.000)<=1e-9,actual:headTop,expected:1.000},
   {name:'totalHeight',ok:Math.abs((normalizedMax-normalizedMin)-1)<=0.001,actual:normalizedMax-normalizedMin,expected:1},
-  {name:'renderHeight',ok:Math.abs((normalizedMax-normalizedMin)*s.renderScale-.64)<=0.001,actual:(normalizedMax-normalizedMin)*s.renderScale,expected:.64}
+  {name:'designSpaceHeight',ok:Math.abs((normalizedMax-normalizedMin)-1)<=0.001,actual:normalizedMax-normalizedMin,expected:1},
+  {name:'renderScaleAbsent',ok:s.renderScale==null,actual:s.renderScale??null,expected:null}
 ];
 const failed=checks.filter(x=>!x.ok);
 console.log(JSON.stringify({

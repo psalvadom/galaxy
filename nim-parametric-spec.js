@@ -1,4 +1,4 @@
-export const NIM_PARAMETRIC_SPEC_VERSION=2;
+export const NIM_PARAMETRIC_SPEC_VERSION=3;
 
 const P=(p,r)=>Object.freeze({p:Object.freeze(p),r:Object.freeze(r)});
 const S=(y,rx,rz)=>Object.freeze({y,rx,rz});
@@ -7,7 +7,6 @@ export const NIM_PARAMETRIC_SPEC=Object.freeze({
   id:'nim-canon-sheet-v1',
   sheetVersion:'1.0',
   units:'normalized',
-  renderScale:0.64,
   material:Object.freeze({skin:'#F4EFE6',eyes:'#2B2B2B',roughness:.58,metalness:0}),
 
   head:Object.freeze({
@@ -80,6 +79,7 @@ export const NIM_PARAMETRIC_SPEC=Object.freeze({
     version:'1.0',
     file:'visual/nim-parametric-authority/nim-character-model-sheet-v1.json',
     runtimeReady:false,
+    designSpace:Object.freeze({sole:0,top:1,height:1}),
     phase:'static-parametric-no-rig-no-character-lab'
   })
 });

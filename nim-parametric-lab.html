@@ -1,10 +1,10 @@
 <!doctype html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>NIM Parametric Geometry Lab</title>
-<link rel="stylesheet" href="./nim-parametric-lab.css?v=4"><link rel="icon" href="data:,"></head>
+<link rel="stylesheet" href="./nim-parametric-lab.css?v=6"><link rel="icon" href="data:,"></head>
 <body>
 <header><div><div class="eyebrow">RESTAURANT GAME · EXPERIMENTAL</div><h1>NIM Geometry Lab</h1></div>
-<div class="badges"><span class="badge">CANON SHEET 1.0</span><span class="badge">DIRECT THREE.JS</span><span class="badge">NO BLENDER</span><span class="badge">NO RIG</span></div></header>
+<div class="badges"><span class="badge">CANON SHEET 1.0</span><span class="badge">DESIGN SPACE 1.000</span><span class="badge">DIRECT THREE.JS</span><span class="badge">NO BLENDER</span><span class="badge">NO RIG</span></div></header>
 <main>
 <section class="panel">
 <div class="row"><label>Anchura cabeza <output id="headWidthOut">1.00×</output></label><input id="headWidth" type="range" min=".90" max="1.10" value="1" step=".01"></div>
@@ -15,9 +15,9 @@
 <div class="row"><label>Unión orgánica <output id="smoothOut">1.00×</output></label><input id="smooth" type="range" min=".70" max="1.35" value="1" step=".01"></div>
 <div class="buttons"><button id="resetBtn">RESET</button><button id="rebuildBtn" class="primary">REGENERAR</button></div>
 <div id="status" class="status">Inicializando malla paramétrica…</div>
-<small style="margin-top:12px">Frente, perfil y espalda gobiernan la forma. 3/4 sólo valida volumen. Esta página no modifica Character Lab ni el juego.</small>
+<small style="margin-top:12px">Frente, perfil y espalda gobiernan la forma. 3/4 sólo valida volumen. Diseño puro 0→1.000. La escala física del juego se aplica después; esta página no modifica Character Lab ni el juego.</small>
 </section>
 <section class="stage"><canvas id="view"></canvas><div class="labels"><span>FRENTE</span><span>3/4 · ARRASTRA</span><span>PERFIL</span><span>ESPALDA</span></div></section>
 </main>
-<script type="module" src="./nim-parametric-lab.js?v=4"></script>
+<script type="module" src="./nim-parametric-lab.js?v=6"></script>
 </body></html>

@@ -214,7 +214,7 @@ function nimHeadGeometry(scale,shape={verticalExponent:.56,horizontalExponent:.7
   p.needsUpdate=true;g.computeVertexNormals();g.computeBoundingBox();return g;
 }
 export function createNimParametricInstance({spec=NIM_PARAMETRIC_SPEC}={}){
-  const root=new THREE.Group();root.name='NIM_PARAMETRIC_V2';root.scale.setScalar(spec.renderScale??1);
+  const root=new THREE.Group();root.name='NIM_PARAMETRIC_V3_DESIGN_SPACE';
   const skin=new THREE.MeshStandardMaterial({
     name:'NIM_SKIN_PARAMETRIC',color:spec.material.skin,
     roughness:spec.material.roughness,metalness:spec.material.metalness
@@ -240,7 +240,7 @@ export function createNimParametricInstance({spec=NIM_PARAMETRIC_SPEC}={}){
     bodyTriangles:bodyGeometry.index?bodyGeometry.index.count/3:pos.count/3,
     indexed:!!bodyGeometry.index,
     material:spec.material.skin,
-    source:'direct-threejs-sdf-marching-tetrahedra',sheetVersion:spec.sheetVersion??null,renderScale:spec.renderScale??1
+    source:'direct-threejs-sdf-marching-tetrahedra',sheetVersion:spec.sheetVersion??null,designSpaceHeight:1,worldScale:null
   };
   return {root,body,head,eyes:root.children.filter(x=>x.name.startsWith('EYE_')),diagnostics:root.userData.nimParametric};
 }
