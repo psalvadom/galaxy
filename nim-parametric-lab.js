@@ -17,13 +17,20 @@ const rim=new THREE.DirectionalLight(0xffffff,1.1);rim.position.set(0,2.5,-3);sc
 const floor=new THREE.Mesh(new THREE.PlaneGeometry(2.5,2.5),new THREE.MeshStandardMaterial({color:0xf5f5f3,roughness:.92}));
 floor.rotation.x=-Math.PI/2;floor.position.y=-.002;floor.receiveShadow=true;scene.add(floor);
 
-const target=new THREE.Vector3(0,.255,0),ortho=.72;
+const target=new THREE.Vector3(0,.320,0),ortho=.72;
 function cameraAt(x,y,z){
   const c=new THREE.OrthographicCamera(-ortho/2,ortho/2,ortho/2,-ortho/2,.01,10);
   c.position.set(x,y,z);c.lookAt(target);return c;
 }
-const cameras=[cameraAt(0,.28,1.6),cameraAt(1.1,.38,1.1),cameraAt(1.6,.28,0),cameraAt(0,.28,-1.6)];
+const cameras=[cameraAt(0,.32,1.6),cameraAt(1.1,.38,1.1),cameraAt(1.6,.32,0),cameraAt(0,.32,-1.6)];
 let active=null,renderQueued=false;
+let orbitAngle=Math.PI/4,orbitDragging=false,orbitLastX=0;
+const orbitRadius=1.56;
+function updateOrbitCamera(){
+  const cam=cameras[1];
+  cam.position.set(Math.sin(orbitAngle)*orbitRadius,.38,Math.cos(orbitAngle)*orbitRadius);
+  cam.lookAt(target);cam.updateMatrixWorld();
+}
 function cloneSpec(){return JSON.parse(JSON.stringify(NIM_PARAMETRIC_SPEC))}
 function currentSpec(){
   const s=cloneSpec();
@@ -95,4 +102,19 @@ for(const id of ['headWidth','headDepth','armSpan','handScale','footDepth','smoo
   $(id).addEventListener('change',rebuild);
 }
 addEventListener('resize',()=>{renderQueued=true});
-syncOutputs();rebuild();loop();
+
+canvas.addEventListener('pointerdown',event=>{
+  const r=canvas.getBoundingClientRect(),x=event.clientX-r.left,y=event.clientY-r.top;
+  if(x<r.width/2||y>r.height/2)return;
+  orbitDragging=true;orbitLastX=event.clientX;canvas.setPointerCapture?.(event.pointerId);
+});
+canvas.addEventListener('pointermove',event=>{
+  if(!orbitDragging)return;
+  const dx=event.clientX-orbitLastX;orbitLastX=event.clientX;
+  orbitAngle-=dx*.009;updateOrbitCamera();renderQueued=true;
+});
+const endOrbit=event=>{orbitDragging=false;try{canvas.releasePointerCapture?.(event.pointerId)}catch{}};
+canvas.addEventListener('pointerup',endOrbit);
+canvas.addEventListener('pointercancel',endOrbit);
+
+updateOrbitCamera();syncOutputs();rebuild();loop();
