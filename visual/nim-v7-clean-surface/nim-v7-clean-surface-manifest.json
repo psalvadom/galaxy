@@ -1,0 +1,54 @@
+{
+  "ok": true,
+  "schema": "rpmx.nim.shape.v7",
+  "phase": "clean-surface-shape-only",
+  "noRigBinding": true,
+  "noLabDeploy": true,
+  "bodyMesh": "BODY_SKIN_V7",
+  "headPreservedFromV6": true,
+  "eyesPreservedFromV6": true,
+  "cleanup": {
+    "componentsBefore": 21,
+    "removedVerts": 360
+  },
+  "topology": {
+    "verts": 20436,
+    "edges": 40944,
+    "faces": 20472,
+    "components": 1,
+    "componentSizes": [
+      20436
+    ],
+    "nonmanifoldEdges": 0,
+    "boundaryEdges": 0,
+    "faceArity": {
+      "4": 20472
+    }
+  },
+  "boundsM": {
+    "min": [
+      -0.14172,
+      -0.11117,
+      -0.00153
+    ],
+    "max": [
+      0.14172,
+      0.15073,
+      0.641
+    ],
+    "size": [
+      0.28344,
+      0.2619,
+      0.64253
+    ]
+  },
+  "voxelCleanupM": 0.01,
+  "subdivisionLevel": 1,
+  "renders": [
+    "visual/nim-v7-clean-surface/renders/nim-v7-front.png",
+    "visual/nim-v7-clean-surface/renders/nim-v7-threeQuarter.png",
+    "visual/nim-v7-clean-surface/renders/nim-v7-side.png",
+    "visual/nim-v7-clean-surface/renders/nim-v7-back.png"
+  ],
+  "sourceAuthority": "visual/nim-v6-organic-surface/source/nim-base-v6-shape.blend"
+}

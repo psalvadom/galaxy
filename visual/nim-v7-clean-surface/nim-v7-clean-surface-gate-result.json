@@ -1,0 +1,32 @@
+{
+  "ok": true,
+  "schema": "rpmx.nim.clean-surface-gate.v7",
+  "phase": "shape-only-no-rig-no-lab",
+  "topologyOk": true,
+  "results": {
+    "front": {
+      "ok": true,
+      "mae": 0.01477,
+      "maxError": 0.03102,
+      "roughnessV6": 0.0021799,
+      "roughnessV7": 0.0015774,
+      "roughnessReduction": 0.2764
+    },
+    "side": {
+      "ok": true,
+      "mae": 0.01106,
+      "maxError": 0.04189,
+      "roughnessV6": 0.0014794,
+      "roughnessV7": 0.001265,
+      "roughnessReduction": 0.1449
+    },
+    "back": {
+      "ok": true,
+      "mae": 0.01663,
+      "maxError": 0.0345,
+      "roughnessV6": 0.0024782,
+      "roughnessV7": 0.0019309,
+      "roughnessReduction": 0.2209
+    }
+  }
+}
