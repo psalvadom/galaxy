@@ -99,3 +99,10 @@ for pid,p in pieces.items():
         raise SystemExit(f"missing model for {pid}: {model}")
 
 print("NIM_MANIFEST_READY",list(presentations),list(pieces))
+
+# Default publication is the full Nim wardrobe when skinned-v1 assets exist.
+# Use this starter generator as the deterministic rigid base, then promote
+# the approved skinned layer onto the same manifest/catalog.
+if (OUT/"skinned").exists():
+    from promote_nim_skinned_v1 import main as promote_skinned_v1
+    promote_skinned_v1()

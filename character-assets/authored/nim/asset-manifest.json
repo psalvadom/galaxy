@@ -21,7 +21,9 @@
       "presetId": "nim_preset_cook",
       "pieces": {
         "head": "nim_chef_hat",
-        "outerwear": "nim_dark_apron"
+        "torso": "nim_chef_top",
+        "outerwear": "nim_dark_apron",
+        "feet": "nim_simple_shoes"
       }
     },
     "waiter": {
@@ -29,7 +31,9 @@
       "label": "Mesero",
       "presetId": "nim_preset_waiter",
       "pieces": {
+        "torso": "nim_waiter_shirt",
         "outerwear": "nim_dark_apron",
+        "feet": "nim_simple_shoes",
         "hand_right": "nim_service_tray"
       }
     },
@@ -39,7 +43,8 @@
       "presetId": "nim_preset_explorer",
       "pieces": {
         "head": "nim_explorer_hat",
-        "back": "nim_explorer_bag"
+        "back": "nim_explorer_bag",
+        "feet": "nim_simple_shoes"
       }
     },
     "player": {
@@ -47,7 +52,9 @@
       "label": "Playero",
       "presetId": "nim_preset_player",
       "pieces": {
-        "head": "nim_beach_cap"
+        "head": "nim_beach_cap",
+        "torso": "nim_tropical_torso",
+        "feet": "nim_sandals"
       }
     },
     "cleaner": {
@@ -56,6 +63,7 @@
       "presetId": "nim_preset_cleaner",
       "pieces": {
         "outerwear": "nim_dark_apron",
+        "feet": "nim_simple_shoes",
         "hand_left": "nim_bucket"
       }
     },
@@ -65,6 +73,8 @@
       "presetId": "nim_preset_tourist",
       "pieces": {
         "face": "nim_round_glasses",
+        "torso": "nim_tropical_torso",
+        "feet": "nim_sandals",
         "back": "nim_explorer_bag"
       }
     },
@@ -73,6 +83,8 @@
       "label": "Inspector",
       "presetId": "nim_preset_inspector",
       "pieces": {
+        "outerwear": "nim_utility_vest",
+        "feet": "nim_simple_shoes",
         "neck": "nim_lanyard_badge",
         "hand_left": "nim_notebook"
       }
@@ -83,16 +95,56 @@
       "presetId": "nim_preset_delivery",
       "pieces": {
         "head": "nim_beach_cap",
+        "feet": "nim_simple_shoes",
         "back": "nim_delivery_pack"
       }
     },
     "jaguar": {
       "type": "preset",
-      "label": "Jaguar v1",
-      "presetId": "nim_preset_jaguar_v1",
+      "label": "Jaguar",
+      "presetId": "nim_preset_jaguar",
       "pieces": {
+        "full_body": "nim_jaguar_body",
         "head": "nim_jaguar_hood",
         "back": "nim_jaguar_tail"
+      }
+    },
+    "hostess": {
+      "type": "preset",
+      "label": "Hostess",
+      "presetId": "nim_preset_hostess",
+      "pieces": {
+        "torso": "nim_waiter_shirt",
+        "feet": "nim_simple_shoes",
+        "neck": "nim_lanyard_badge"
+      }
+    },
+    "cashier": {
+      "type": "preset",
+      "label": "Caja",
+      "presetId": "nim_preset_cashier",
+      "pieces": {
+        "torso": "nim_waiter_shirt",
+        "feet": "nim_simple_shoes",
+        "neck": "nim_lanyard_badge"
+      }
+    },
+    "local": {
+      "type": "preset",
+      "label": "Local",
+      "presetId": "nim_preset_local",
+      "pieces": {
+        "torso": "nim_tropical_torso",
+        "feet": "nim_sandals"
+      }
+    },
+    "rain": {
+      "type": "preset",
+      "label": "Lluvia",
+      "presetId": "nim_preset_rain",
+      "pieces": {
+        "outerwear": "nim_raincoat",
+        "feet": "nim_simple_shoes"
       }
     }
   },
@@ -486,6 +538,262 @@
           1.0
         ]
       }
+    },
+    "nim_chef_top": {
+      "id": "nim_chef_top",
+      "label": "Filipina chef",
+      "type": "skinned_clothing",
+      "slot": "torso",
+      "status": "approved",
+      "runtimeReady": true,
+      "model": "skinned/nim_chef_top/model.glb",
+      "attach": {
+        "mode": "skinned",
+        "skeletonId": "nim_11bones_v1",
+        "bone": null
+      },
+      "transform": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "rotationDeg": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "version": "skinned_v1"
+    },
+    "nim_jaguar_body": {
+      "id": "nim_jaguar_body",
+      "label": "Traje jaguar",
+      "type": "full_body_costume",
+      "slot": "full_body",
+      "status": "approved",
+      "runtimeReady": true,
+      "model": "skinned/nim_jaguar_body/model.glb",
+      "attach": {
+        "mode": "skinned",
+        "skeletonId": "nim_11bones_v1",
+        "bone": null
+      },
+      "transform": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "rotationDeg": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "version": "skinned_v1"
+    },
+    "nim_raincoat": {
+      "id": "nim_raincoat",
+      "label": "Impermeable",
+      "type": "skinned_clothing",
+      "slot": "outerwear",
+      "status": "approved",
+      "runtimeReady": true,
+      "model": "skinned/nim_raincoat/model.glb",
+      "attach": {
+        "mode": "skinned",
+        "skeletonId": "nim_11bones_v1",
+        "bone": null
+      },
+      "transform": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "rotationDeg": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "version": "skinned_v1"
+    },
+    "nim_sandals": {
+      "id": "nim_sandals",
+      "label": "Sandalias",
+      "type": "skinned_clothing",
+      "slot": "feet",
+      "status": "approved",
+      "runtimeReady": true,
+      "model": "skinned/nim_sandals/model.glb",
+      "attach": {
+        "mode": "skinned",
+        "skeletonId": "nim_11bones_v1",
+        "bone": null
+      },
+      "transform": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "rotationDeg": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "version": "skinned_v1"
+    },
+    "nim_simple_shoes": {
+      "id": "nim_simple_shoes",
+      "label": "Zapatos simples",
+      "type": "skinned_clothing",
+      "slot": "feet",
+      "status": "approved",
+      "runtimeReady": true,
+      "model": "skinned/nim_simple_shoes/model.glb",
+      "attach": {
+        "mode": "skinned",
+        "skeletonId": "nim_11bones_v1",
+        "bone": null
+      },
+      "transform": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "rotationDeg": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "version": "skinned_v1"
+    },
+    "nim_tropical_torso": {
+      "id": "nim_tropical_torso",
+      "label": "Camisa tropical",
+      "type": "skinned_clothing",
+      "slot": "torso",
+      "status": "approved",
+      "runtimeReady": true,
+      "model": "skinned/nim_tropical_torso/model.glb",
+      "attach": {
+        "mode": "skinned",
+        "skeletonId": "nim_11bones_v1",
+        "bone": null
+      },
+      "transform": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "rotationDeg": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "version": "skinned_v1"
+    },
+    "nim_utility_vest": {
+      "id": "nim_utility_vest",
+      "label": "Chaleco utilitario",
+      "type": "skinned_clothing",
+      "slot": "outerwear",
+      "status": "approved",
+      "runtimeReady": true,
+      "model": "skinned/nim_utility_vest/model.glb",
+      "attach": {
+        "mode": "skinned",
+        "skeletonId": "nim_11bones_v1",
+        "bone": null
+      },
+      "transform": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "rotationDeg": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "version": "skinned_v1"
+    },
+    "nim_waiter_shirt": {
+      "id": "nim_waiter_shirt",
+      "label": "Camisa mesero",
+      "type": "skinned_clothing",
+      "slot": "torso",
+      "status": "approved",
+      "runtimeReady": true,
+      "model": "skinned/nim_waiter_shirt/model.glb",
+      "attach": {
+        "mode": "skinned",
+        "skeletonId": "nim_11bones_v1",
+        "bone": null
+      },
+      "transform": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "rotationDeg": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "version": "skinned_v1"
     }
   },
   "slots": [
@@ -503,5 +811,6 @@
     "full_body"
   ],
   "exportWarnings": [],
-  "exportedAt": "2026-09-19"
+  "exportedAt": "2026-09-19",
+  "runtimeRevision": "nim-skinned-v1"
 }

@@ -17,7 +17,7 @@ El runtime usa el GLB riggeado existente. Las bases generadas por Hunyuan no sus
 ## Attach
 - bone: nodo hijo del bone indicado.
 - root: nodo relativo a la raiz.
-- skinned: malla con skin/weights compatibles con nim_11bones_v1.
+- skinned: malla con skin/weights compatibles con nim_11bones_v1. En runtime se re-vincula por nombre a los 11 bones vivos de Nim, conservando las boneInverses del GLB de la prenda.
 
 ## Seguridad de publicacion
 El exportador y el viewer aplican doble gate: status=approved AND runtimeReady=true.
@@ -27,7 +27,15 @@ character-lab.html?asset=nim&presentation=<id>
 
 La presentacion base no monta piezas. Un preset authored se aplica encima de la presentacion interna base de Nim.
 
+## Gates skinned v1
+- QA estructural local: 8/8 piezas PASS.
+- Browser rebind: 8/8 piezas PASS sobre `nim_11bones_v1`.
+- Animacion: 32/32 estados PASS (`idle`, `walk`, `interact`, `sit`).
+- Geometria deformada: 8/8 PASS sin explosiones de pesos ni perdida de bones.
+- Presets reales: 13/13 PASS en Character Lab.
+- Juego: `cook`, `waiter`, `busser`, `dishwasher` PASS conservando rol y skeleton.
+
 ## Disfraces
 - Los uniformes de rol son el default de Nim.
 - Un disfraz reemplaza temporalmente el preset de rol solo cuando existe un inventario de disfraces persistido y equipado explicitamente.
-- Jaguar v1 monta `nim_jaguar_hood` + `nim_jaguar_tail`; `nim_jaguar_body` permanece fuera del runtime hasta completar skinning.
+- Jaguar v1 completo monta `nim_jaguar_body` + `nim_jaguar_hood` + `nim_jaguar_tail`; el rol del actor no cambia al equiparlo.

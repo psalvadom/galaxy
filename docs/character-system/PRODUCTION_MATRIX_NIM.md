@@ -28,18 +28,19 @@
 ## Presets
 | Fase | Presentation | Rol | Estado | Piezas |
 | --- | --- | --- | --- | --- |
-| 1 | cook | Cocinero | ready | nim_chef_hat, nim_dark_apron |
-| 1 | waiter | Mesero | ready | nim_dark_apron, nim_service_tray |
-| 1 | explorer | Explorador | ready | nim_explorer_hat, nim_explorer_bag |
-| 1 | player | Playero | partial | nim_beach_cap, nim_tropical_torso |
-| 2 | hostess | Hostess | planned | nim_lanyard_badge, nim_waiter_shirt, nim_simple_shoes |
-| 2 | cleaner | Garrotero / limpieza | ready_v1 | nim_dark_apron, nim_bucket, nim_simple_shoes |
-| 2 | cashier | Caja | planned | nim_lanyard_badge, nim_waiter_shirt |
-| 2 | tourist | Turista | ready_v1 | nim_round_glasses, nim_tropical_torso, nim_explorer_bag |
-| 2 | local | Local | planned | nim_tropical_torso, nim_sandals |
+| 1 | cook | Cocinero | ready | nim_chef_hat, nim_chef_top, nim_dark_apron, nim_simple_shoes |
+| 1 | waiter | Mesero | ready | nim_waiter_shirt, nim_dark_apron, nim_simple_shoes, nim_service_tray |
+| 1 | explorer | Explorador | ready | nim_explorer_hat, nim_explorer_bag, nim_simple_shoes |
+| 1 | player | Playero | ready | nim_beach_cap, nim_tropical_torso, nim_sandals |
+| 2 | hostess | Hostess | ready | nim_waiter_shirt, nim_simple_shoes, nim_lanyard_badge |
+| 2 | cleaner | Garrotero / limpieza | ready | nim_dark_apron, nim_simple_shoes, nim_bucket |
+| 2 | cashier | Caja | ready | nim_waiter_shirt, nim_simple_shoes, nim_lanyard_badge |
+| 2 | tourist | Turista | ready | nim_round_glasses, nim_tropical_torso, nim_sandals, nim_explorer_bag |
+| 2 | local | Local | ready | nim_tropical_torso, nim_sandals |
 | 3 | jaguar | Jaguar | ready_v1 | nim_jaguar_hood, nim_jaguar_tail (runtime v1); nim_jaguar_body (needs_skinning) |
-| 3 | inspector | Inspector | ready_v1 | nim_utility_vest, nim_lanyard_badge, nim_notebook |
-| 3 | delivery | Delivery | ready_v1 | nim_beach_cap, nim_delivery_pack |
+| 3 | inspector | Inspector | ready | nim_utility_vest, nim_simple_shoes, nim_lanyard_badge, nim_notebook |
+| 3 | delivery | Delivery | ready | nim_beach_cap, nim_simple_shoes, nim_delivery_pack |
+| 3 | rain | Lluvia | ready | nim_raincoat, nim_simple_shoes |
 
 ## Gates
 1. Diseno/referencia aprobada.

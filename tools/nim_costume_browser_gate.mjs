@@ -26,11 +26,11 @@ for(let i=0;i<160;i++){
  try{
    debug=await evaluate('window.__rpmxCharacterDebug?.()');
    const pieces=[...(debug?.cook?.authoredPieces||[])].sort();
-   if(debug?.cook?.providerResolved==='nim'&&debug?.cook?.nimAuthoredPresentation==='jaguar'&&pieces.includes('nim_jaguar_hood')&&pieces.includes('nim_jaguar_tail'))break;
+   if(debug?.cook?.providerResolved==='nim'&&debug?.cook?.nimAuthoredPresentation==='jaguar'&&pieces.includes('nim_jaguar_body')&&pieces.includes('nim_jaguar_hood')&&pieces.includes('nim_jaguar_tail'))break;
  }catch{}
 }
 if(!debug)throw new Error('game character debug unavailable');
-const actual=debug.cook||{},pieces=[...(actual.authoredPieces||[])].sort(),want=['nim_jaguar_hood','nim_jaguar_tail'].sort();
+const actual=debug.cook||{},pieces=[...(actual.authoredPieces||[])].sort(),want=['nim_jaguar_body','nim_jaguar_hood','nim_jaguar_tail'].sort();
 const result={mode:actual.mode,providerResolved:actual.providerResolved,workerKey:actual.workerKey,nimAuthoredPresentation:actual.nimAuthoredPresentation,pieces,skeletonPreserved:actual.skeletonPreserved};
 if(actual.mode!=='humanoid'||actual.providerResolved!=='nim')throw new Error('cook did not resolve Nim: '+JSON.stringify(result));
 if(actual.workerKey!=='cook')throw new Error('role changed while dressing: '+JSON.stringify(result));

@@ -29,10 +29,10 @@ for(let i=0;i<160;i++){
 }
 if(!debug)throw new Error('game character debug unavailable');
 const expected={
-  cook:['nim_chef_hat','nim_dark_apron'],
-  waiter:['nim_dark_apron','nim_service_tray'],
-  busser:['nim_bucket','nim_dark_apron'],
-  dishwasher:['nim_bucket','nim_dark_apron']
+  cook:['nim_chef_hat','nim_chef_top','nim_dark_apron','nim_simple_shoes'],
+  waiter:['nim_waiter_shirt','nim_dark_apron','nim_simple_shoes','nim_service_tray'],
+  busser:['nim_bucket','nim_dark_apron','nim_simple_shoes'],
+  dishwasher:['nim_bucket','nim_dark_apron','nim_simple_shoes']
 };
 const result={};
 for(const role of Object.keys(expected)){

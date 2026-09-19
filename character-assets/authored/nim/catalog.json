@@ -118,7 +118,16 @@
       "type": "skinned_clothing",
       "attachBone": "torso",
       "phase": 1,
-      "runtime": "needs_skinning"
+      "runtime": "ready",
+      "runtimeReady": true,
+      "skinTransfer": {
+        "schema": "seis89.character.skin-transfer.v1",
+        "version": "skinned_v1",
+        "localStructuralQA": "PASS",
+        "browserRebindQA": "PASS",
+        "animationQA": "PASS_4_POSES",
+        "deformedGeometryQA": "PASS"
+      }
     },
     {
       "id": "nim_waiter_shirt",
@@ -127,7 +136,16 @@
       "type": "skinned_clothing",
       "attachBone": "torso",
       "phase": 2,
-      "runtime": "needs_skinning"
+      "runtime": "ready",
+      "runtimeReady": true,
+      "skinTransfer": {
+        "schema": "seis89.character.skin-transfer.v1",
+        "version": "skinned_v1",
+        "localStructuralQA": "PASS",
+        "browserRebindQA": "PASS",
+        "animationQA": "PASS_4_POSES",
+        "deformedGeometryQA": "PASS"
+      }
     },
     {
       "id": "nim_chef_top",
@@ -136,7 +154,16 @@
       "type": "skinned_clothing",
       "attachBone": "torso",
       "phase": 2,
-      "runtime": "needs_skinning"
+      "runtime": "ready",
+      "runtimeReady": true,
+      "skinTransfer": {
+        "schema": "seis89.character.skin-transfer.v1",
+        "version": "skinned_v1",
+        "localStructuralQA": "PASS",
+        "browserRebindQA": "PASS",
+        "animationQA": "PASS_4_POSES",
+        "deformedGeometryQA": "PASS"
+      }
     },
     {
       "id": "nim_simple_shoes",
@@ -145,7 +172,16 @@
       "type": "skinned_clothing",
       "attachBone": null,
       "phase": 2,
-      "runtime": "needs_skinning"
+      "runtime": "ready",
+      "runtimeReady": true,
+      "skinTransfer": {
+        "schema": "seis89.character.skin-transfer.v1",
+        "version": "skinned_v1",
+        "localStructuralQA": "PASS",
+        "browserRebindQA": "PASS",
+        "animationQA": "PASS_4_POSES",
+        "deformedGeometryQA": "PASS"
+      }
     },
     {
       "id": "nim_sandals",
@@ -154,7 +190,16 @@
       "type": "skinned_clothing",
       "attachBone": null,
       "phase": 2,
-      "runtime": "needs_skinning"
+      "runtime": "ready",
+      "runtimeReady": true,
+      "skinTransfer": {
+        "schema": "seis89.character.skin-transfer.v1",
+        "version": "skinned_v1",
+        "localStructuralQA": "PASS",
+        "browserRebindQA": "PASS",
+        "animationQA": "PASS_4_POSES",
+        "deformedGeometryQA": "PASS"
+      }
     },
     {
       "id": "nim_lanyard_badge",
@@ -190,7 +235,16 @@
       "type": "skinned_clothing",
       "attachBone": "torso",
       "phase": 2,
-      "runtime": "needs_skinning"
+      "runtime": "ready",
+      "runtimeReady": true,
+      "skinTransfer": {
+        "schema": "seis89.character.skin-transfer.v1",
+        "version": "skinned_v1",
+        "localStructuralQA": "PASS",
+        "browserRebindQA": "PASS",
+        "animationQA": "PASS_4_POSES",
+        "deformedGeometryQA": "PASS"
+      }
     },
     {
       "id": "nim_round_glasses",
@@ -226,7 +280,16 @@
       "type": "full_body_costume",
       "attachBone": "root",
       "phase": 3,
-      "runtime": "needs_skinning"
+      "runtime": "ready",
+      "runtimeReady": true,
+      "skinTransfer": {
+        "schema": "seis89.character.skin-transfer.v1",
+        "version": "skinned_v1",
+        "localStructuralQA": "PASS",
+        "browserRebindQA": "PASS",
+        "animationQA": "PASS_4_POSES",
+        "deformedGeometryQA": "PASS"
+      }
     },
     {
       "id": "nim_raincoat",
@@ -235,7 +298,16 @@
       "type": "skinned_clothing",
       "attachBone": "torso",
       "phase": 3,
-      "runtime": "needs_skinning"
+      "runtime": "ready",
+      "runtimeReady": true,
+      "skinTransfer": {
+        "schema": "seis89.character.skin-transfer.v1",
+        "version": "skinned_v1",
+        "localStructuralQA": "PASS",
+        "browserRebindQA": "PASS",
+        "animationQA": "PASS_4_POSES",
+        "deformedGeometryQA": "PASS"
+      }
     },
     {
       "id": "nim_delivery_pack",
@@ -254,19 +326,35 @@
       "phase": 1,
       "pieces": [
         "nim_chef_hat",
-        "nim_dark_apron"
+        "nim_chef_top",
+        "nim_dark_apron",
+        "nim_simple_shoes"
       ],
-      "status": "ready"
+      "status": "ready",
+      "runtimeV1": [
+        "nim_chef_hat",
+        "nim_chef_top",
+        "nim_dark_apron",
+        "nim_simple_shoes"
+      ]
     },
     {
       "id": "waiter",
       "name": "Mesero",
       "phase": 1,
       "pieces": [
+        "nim_waiter_shirt",
         "nim_dark_apron",
+        "nim_simple_shoes",
         "nim_service_tray"
       ],
-      "status": "ready"
+      "status": "ready",
+      "runtimeV1": [
+        "nim_waiter_shirt",
+        "nim_dark_apron",
+        "nim_simple_shoes",
+        "nim_service_tray"
+      ]
     },
     {
       "id": "explorer",
@@ -274,9 +362,15 @@
       "phase": 1,
       "pieces": [
         "nim_explorer_hat",
-        "nim_explorer_bag"
+        "nim_explorer_bag",
+        "nim_simple_shoes"
       ],
-      "status": "ready"
+      "status": "ready",
+      "runtimeV1": [
+        "nim_explorer_hat",
+        "nim_explorer_bag",
+        "nim_simple_shoes"
+      ]
     },
     {
       "id": "player",
@@ -284,20 +378,31 @@
       "phase": 1,
       "pieces": [
         "nim_beach_cap",
-        "nim_tropical_torso"
+        "nim_tropical_torso",
+        "nim_sandals"
       ],
-      "status": "partial"
+      "status": "ready",
+      "runtimeV1": [
+        "nim_beach_cap",
+        "nim_tropical_torso",
+        "nim_sandals"
+      ]
     },
     {
       "id": "hostess",
       "name": "Hostess",
       "phase": 2,
       "pieces": [
-        "nim_lanyard_badge",
         "nim_waiter_shirt",
-        "nim_simple_shoes"
+        "nim_simple_shoes",
+        "nim_lanyard_badge"
       ],
-      "status": "planned"
+      "status": "ready",
+      "runtimeV1": [
+        "nim_waiter_shirt",
+        "nim_simple_shoes",
+        "nim_lanyard_badge"
+      ]
     },
     {
       "id": "cleaner",
@@ -305,12 +410,13 @@
       "phase": 2,
       "pieces": [
         "nim_dark_apron",
-        "nim_bucket",
-        "nim_simple_shoes"
+        "nim_simple_shoes",
+        "nim_bucket"
       ],
-      "status": "ready_v1",
+      "status": "ready",
       "runtimeV1": [
         "nim_dark_apron",
+        "nim_simple_shoes",
         "nim_bucket"
       ]
     },
@@ -319,10 +425,16 @@
       "name": "Caja",
       "phase": 2,
       "pieces": [
-        "nim_lanyard_badge",
-        "nim_waiter_shirt"
+        "nim_waiter_shirt",
+        "nim_simple_shoes",
+        "nim_lanyard_badge"
       ],
-      "status": "planned"
+      "status": "ready",
+      "runtimeV1": [
+        "nim_waiter_shirt",
+        "nim_simple_shoes",
+        "nim_lanyard_badge"
+      ]
     },
     {
       "id": "tourist",
@@ -331,11 +443,14 @@
       "pieces": [
         "nim_round_glasses",
         "nim_tropical_torso",
+        "nim_sandals",
         "nim_explorer_bag"
       ],
-      "status": "ready_v1",
+      "status": "ready",
       "runtimeV1": [
         "nim_round_glasses",
+        "nim_tropical_torso",
+        "nim_sandals",
         "nim_explorer_bag"
       ]
     },
@@ -347,19 +462,24 @@
         "nim_tropical_torso",
         "nim_sandals"
       ],
-      "status": "planned"
+      "status": "ready",
+      "runtimeV1": [
+        "nim_tropical_torso",
+        "nim_sandals"
+      ]
     },
     {
       "id": "jaguar",
       "name": "Jaguar",
       "phase": 3,
       "pieces": [
+        "nim_jaguar_body",
         "nim_jaguar_hood",
-        "nim_jaguar_tail",
-        "nim_jaguar_body"
+        "nim_jaguar_tail"
       ],
-      "status": "ready_v1",
+      "status": "ready",
       "runtimeV1": [
+        "nim_jaguar_body",
         "nim_jaguar_hood",
         "nim_jaguar_tail"
       ]
@@ -370,11 +490,14 @@
       "phase": 3,
       "pieces": [
         "nim_utility_vest",
+        "nim_simple_shoes",
         "nim_lanyard_badge",
         "nim_notebook"
       ],
-      "status": "ready_v1",
+      "status": "ready",
       "runtimeV1": [
+        "nim_utility_vest",
+        "nim_simple_shoes",
         "nim_lanyard_badge",
         "nim_notebook"
       ]
@@ -385,12 +508,28 @@
       "phase": 3,
       "pieces": [
         "nim_beach_cap",
+        "nim_simple_shoes",
         "nim_delivery_pack"
       ],
-      "status": "ready_v1",
+      "status": "ready",
       "runtimeV1": [
         "nim_beach_cap",
+        "nim_simple_shoes",
         "nim_delivery_pack"
+      ]
+    },
+    {
+      "id": "rain",
+      "name": "Lluvia",
+      "phase": 3,
+      "pieces": [
+        "nim_raincoat",
+        "nim_simple_shoes"
+      ],
+      "status": "ready",
+      "runtimeV1": [
+        "nim_raincoat",
+        "nim_simple_shoes"
       ]
     }
   ],

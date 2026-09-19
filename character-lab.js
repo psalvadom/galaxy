@@ -1,6 +1,6 @@
 import * as THREE from './vendor/three.module.js';
 import {CHARACTER_FEATURE_KEY,CHARACTER_TARGET_KEY,CHARACTER_TRAITS,customizeCharacterDNA,generateCharacterDNA} from './character-contracts.js';
-import {GALAXY_PREMIUM_BASE_FEATURE_KEY,galaxyPremiumBaseEnabled,applyHumanoidDNA as applyKenneyDNA,applyHumanoidPresentation as applyKenneyPresentation,createHumanoidInstance as createKenneyInstance,createRPMBaseInstance,createRPMCandidateInstance,createGalaxyRobotInstance,createNimInstance} from './character-asset-pipeline.js?v=42';
+import {GALAXY_PREMIUM_BASE_FEATURE_KEY,galaxyPremiumBaseEnabled,applyHumanoidDNA as applyKenneyDNA,applyHumanoidPresentation as applyKenneyPresentation,createHumanoidInstance as createKenneyInstance,createRPMBaseInstance,createRPMCandidateInstance,createGalaxyRobotInstance,createNimInstance} from './character-asset-pipeline.js?v=43';
 import {characterRenderDiagnostics,configureCharacterKeyLight,configureCharacterRenderer,configureCharacterShadowReceiver} from './character-render-standard.js?v=1';
 import {applyQuaterniusCookDNA,applyQuaterniusCookPresentation,createQuaterniusCookCapableInstance} from './character-outfit-quaternius.js';
 import {presentationForPresetId} from './character-presentation-presets.js?v=7';
@@ -338,6 +338,43 @@ window.__rpmxCharacterLabDebug=()=>({
   camera:{fov:+camera.fov.toFixed(2),position:camera.position.toArray().map(v=>+v.toFixed(3)),castYaw:+castPivot.rotation.y.toFixed(3)},
   render:characterRenderDiagnostics(renderer,sun,instance?.root??null)
 });
+
+window.__rpmxCharacterLabSkinnedGeometry=()=>{
+  const root=instance?.root;if(!root)return null;
+  const nodes=Array.isArray(root.userData?.characterAuthoredNodes)?root.userData.characterAuthoredNodes:[];
+  for(const node of nodes)node.visible=false;
+  root.updateMatrixWorld(true);
+  const bodyBox=new THREE.Box3().setFromObject(root),bodySize=bodyBox.getSize(new THREE.Vector3()),bodyCenter=bodyBox.getCenter(new THREE.Vector3()),height=bodySize.y||1;
+  for(const node of nodes)node.visible=true;
+  root.updateMatrixWorld(true);
+  const pieces=[];
+  for(const node of nodes){
+    const box=new THREE.Box3();let meshCount=0,boneCount=0;
+    node.traverse?.(child=>{
+      if(!child?.isSkinnedMesh)return;
+      child.computeBoundingBox?.();
+      if(child.boundingBox){
+        const world=child.boundingBox.clone().applyMatrix4(child.matrixWorld);
+        box.union(world);
+      }
+      meshCount+=1;
+      boneCount=Math.max(boneCount,child.skeleton?.bones?.length||0);
+    });
+    if(meshCount&&box.isEmpty()===false){
+      const size=box.getSize(new THREE.Vector3()),center=box.getCenter(new THREE.Vector3());
+      pieces.push({
+        id:String(node.name||'').replace(/^AUTHORED_/,''),
+        meshCount,boneCount,
+        center:center.toArray(),size:size.toArray(),
+        maxDim:Math.max(size.x,size.y,size.z)/height,
+        centerY:(center.y-bodyBox.min.y)/height,
+        centerX:(center.x-bodyCenter.x)/(bodySize.x||1),
+        centerZ:(center.z-bodyCenter.z)/(bodySize.z||1),
+      });
+    }
+  }
+  return {activity:$('animationSelect')?.value||'idle',body:{height,size:bodySize.toArray(),center:bodyCenter.toArray()},pieces};
+};
 
 window.__rpmxCharacterLabGeometry=()=>{
   const root=instance?.root;if(!root)return null;

@@ -810,7 +810,11 @@ export function applyHumanoidPresentation(instance,presentation={}){
 
 function nimAuthoredPresentationId(presentation={}){
   const costume=String(presentation.costumeId||'').toLowerCase();
-  if(presentation.costumeExplicit===true&&costume.includes('jaguar'))return 'jaguar';
+  if(presentation.costumeExplicit===true){
+    for(const id of ['jaguar','rain','explorer','player','tourist','inspector','delivery','local']){
+      if(costume.includes(id))return id;
+    }
+  }
   const role=String(presentation.roleId||'').toLowerCase();
   const uniform=String(presentation.uniformId||'').toLowerCase();
   const raw=role||uniform;
@@ -819,6 +823,10 @@ function nimAuthoredPresentationId(presentation={}){
   if(raw.startsWith('busser'))return 'cleaner';
   if(raw.startsWith('dishwasher'))return 'cleaner';
   if(raw.startsWith('cleaner'))return 'cleaner';
+  if(raw.startsWith('hostess'))return 'hostess';
+  if(raw.startsWith('cashier'))return 'cashier';
+  if(raw.startsWith('local'))return 'local';
+  if(raw.startsWith('rain'))return 'rain';
   if(raw.startsWith('explorer'))return 'explorer';
   if(raw.startsWith('player'))return 'player';
   if(raw.startsWith('tourist'))return 'tourist';
