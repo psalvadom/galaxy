@@ -1,0 +1,33 @@
+{
+  "schema": "seis89.character.asset.v1",
+  "assetId": "nim",
+  "displayName": "Nim",
+  "skeletonId": "nim_11bones_v1",
+  "base": {
+    "version": "base_v4",
+    "model": "../../rpm/nim-base-v4.glb",
+    "status": "canonical-runtime"
+  },
+  "presentations": {
+    "base": {
+      "type": "base",
+      "label": "Base",
+      "pieces": {}
+    }
+  },
+  "pieces": {},
+  "slots": [
+    "head",
+    "face",
+    "neck",
+    "torso",
+    "outerwear",
+    "waist",
+    "legs",
+    "feet",
+    "back",
+    "hand_left",
+    "hand_right",
+    "full_body"
+  ]
+}
