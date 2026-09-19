@@ -66,6 +66,34 @@ function clearAuthoredGroup(root){
   }
 }
 
+function runtimeBonesByName(root){
+  const map=new Map();
+  root?.traverse?.(node=>{if(node?.isBone&&node.name&&!map.has(node.name))map.set(node.name,node)});
+  return map;
+}
+function rebindSkinnedNode(node,root,piece){
+  const runtimeBones=runtimeBonesByName(root);
+  const rebound=[];
+  node.traverse?.(child=>{
+    if(!child?.isSkinnedMesh||!child.skeleton)return;
+    const sourceBones=child.skeleton.bones||[];
+    const names=sourceBones.map(bone=>String(bone?.name||''));
+    const missing=names.filter(name=>!runtimeBones.has(name));
+    if(missing.length)throw new Error(`piece ${piece.id||'?'} missing runtime bones: ${missing.join(', ')}`);
+    const bones=names.map(name=>runtimeBones.get(name));
+    const inverses=(child.skeleton.boneInverses||[]).map(matrix=>matrix.clone());
+    if(inverses.length!==bones.length)throw new Error(`piece ${piece.id||'?'} bone inverse count mismatch`);
+    const skeleton=new THREE.Skeleton(bones,inverses);
+    child.bind(skeleton,child.bindMatrix.clone());
+    child.normalizeSkinWeights?.();
+    child.frustumCulled=false;
+    rebound.push({mesh:child.name||'SkinnedMesh',bones:names});
+  });
+  if(!rebound.length)throw new Error(`piece ${piece.id||'?'} attach.mode=skinned requires a SkinnedMesh`);
+  node.userData.characterSkinnedRebind={skeletonId:piece.attach?.skeletonId||null,meshes:rebound.length};
+  return rebound;
+}
+
 function applyTransform(node,spec={}){
   const pos=Array.isArray(spec.position)?spec.position:[0,0,0];
   const rot=Array.isArray(spec.rotationDeg)?spec.rotationDeg:[0,0,0];
@@ -114,6 +142,11 @@ export async function applyAuthoredPresentation(root,assetId,presentationId){
     if(attach.mode==='bone'&&attach.bone){
       const bone=findBone(root,attach.bone);
       if(bone)bone.add(node);else group.add(node);
+    }else if(attach.mode==='skinned'){
+      const skeletonId=String(attach.skeletonId||manifest.skeletonId||'');
+      if(!skeletonId||skeletonId!==String(manifest.skeletonId||''))throw new Error(`piece ${pieceId} skeletonId mismatch`);
+      rebindSkinnedNode(node,root,piece);
+      group.add(node);
     }else{
       group.add(node);
     }
