@@ -39,7 +39,7 @@ function fitCameras(root){
   const box=new THREE.Box3().setFromObject(root);
   const size=box.getSize(new THREE.Vector3()),center=box.getCenter(new THREE.Vector3());
   target.copy(center);
-  viewHeight=Math.max(1.08,size.y*1.12);
+  viewHeight=Math.max(1.25,size.y*1.25);
   orbitRadius=Math.max(2.0,Math.max(size.x,size.y,size.z)*2.25);
   cameras[0].position.set(center.x,center.y,center.z+orbitRadius);
   cameras[2].position.set(center.x+orbitRadius,center.y,center.z);
@@ -59,7 +59,7 @@ function currentSpec(){
   for(const side of ['left','right'])for(const q of s.arms[side])q.p[0]*=armSpan;
   s.arms.hand.r=s.arms.hand.r.map(v=>v*handScale);
   s.legs.foot.r[2]*=footDepth;s.legs.foot.centerZ*=footDepth;
-  s.smooth.body*=smooth;s.smooth.limbs*=smooth;s.smooth.pelvis*=smooth;
+  for(const k of Object.keys(s.smooth))s.smooth[k]*=smooth;
   return s;
 }
 function syncOutputs(){

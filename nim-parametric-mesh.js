@@ -30,22 +30,36 @@ function sdEllipsoid(x,y,z,c,r){
   const k1=Math.hypot(px/(r[0]*r[0]),py/(r[1]*r[1]),pz/(r[2]*r[2]));
   return k1>EPS?k0*(k0-1)/k1:k0-1;
 }
-function nearestSegment(x,y,z,a,b){
-  const ax=a.p[0],ay=a.p[1],az=a.p[2],bx=b.p[0],by=b.p[1],bz=b.p[2];
-  const vx=bx-ax,vy=by-ay,vz=bz-az,wx=x-ax,wy=y-ay,wz=z-az;
-  const vv=vx*vx+vy*vy+vz*vz;
-  const t=vv>EPS?clamp((wx*vx+wy*vy+wz*vz)/vv,0,1):0;
-  return {t,c:[ax+vx*t,ay+vy*t,az+vz*t]};
-}
-function sdSegmentEllipsoid(x,y,z,a,b){
-  const {t,c}=nearestSegment(x,y,z,a,b);
-  const r=[mix(a.r[0],b.r[0],t),mix(a.r[1],b.r[1],t),mix(a.r[2],b.r[2],t)];
-  return sdEllipsoid(x,y,z,c,r);
-}
-function chainDistance(x,y,z,points,k){
-  let d=Infinity;
-  for(let i=0;i<points.length-1;i++)d=smoothMin(d,sdSegmentEllipsoid(x,y,z,points[i],points[i+1]),k);
-  return d;
+function chainLoftDistance(x,y,z,points){
+  const top=points[0],bottom=points.at(-1);
+  const descending=top.p[1]>=bottom.p[1];
+  const yTop=descending?top.p[1]:bottom.p[1],yBottom=descending?bottom.p[1]:top.p[1];
+
+  if(y>yTop){
+    const q=descending?top:bottom;
+    const next=descending?points[1]:points.at(-2);
+    const capY=Math.max(.012,Math.abs(q.p[1]-next.p[1])*.48);
+    return sdEllipsoid(x,y,z,q.p,[q.r[0],capY,q.r[2]]);
+  }
+  if(y<yBottom){
+    const q=descending?bottom:top;
+    const prev=descending?points.at(-2):points[1];
+    const capY=Math.max(.012,Math.abs(q.p[1]-prev.p[1])*.48);
+    return sdEllipsoid(x,y,z,q.p,[q.r[0],capY,q.r[2]]);
+  }
+
+  let a=points[0],b=points[1];
+  for(let i=0;i<points.length-1;i++){
+    const p0=points[i],p1=points[i+1];
+    const hi=Math.max(p0.p[1],p1.p[1]),lo=Math.min(p0.p[1],p1.p[1]);
+    if(y>=lo&&y<=hi){a=p0;b=p1;break}
+  }
+  const dy=b.p[1]-a.p[1];
+  const t=Math.abs(dy)>EPS?clamp((y-a.p[1])/dy,0,1):0;
+  const cx=mix(a.p[0],b.p[0],t),cz=mix(a.p[2],b.p[2],t);
+  const rx=mix(a.r[0],b.r[0],t),rz=mix(a.r[2],b.r[2],t);
+  const q=Math.sqrt(((x-cx)*(x-cx))/(rx*rx)+((z-cz)*(z-cz))/(rz*rz))-1;
+  return q*Math.min(rx,rz);
 }
 function torsoDistance(x,y,z,sections){
   const minY=sections[0].y,maxY=sections[sections.length-1].y;
@@ -61,15 +75,21 @@ function torsoDistance(x,y,z,sections){
 }
 function bodyField(x,y,z,spec){
   let d=torsoDistance(x,y,z,spec.torso);
-  for(const side of ['left','right'])d=smoothMin(d,chainDistance(x,y,z,spec.arms[side],spec.smooth.limbs),spec.smooth.body);
   for(const side of ['left','right']){
-    const arm=spec.arms[side],hand=arm.at(-1);
-    d=smoothMin(d,sdEllipsoid(x,y,z,[hand.p[0],hand.p[1]+spec.arms.hand.yOffset,hand.p[2]],spec.arms.hand.r),spec.smooth.limbs);
-    d=smoothMin(d,chainDistance(x,y,z,spec.legs[side],spec.smooth.limbs),spec.smooth.pelvis);
-    const leg=spec.legs[side],footX=leg.at(-1).p[0];
-    d=smoothMin(d,sdEllipsoid(x,y,z,[footX,spec.legs.foot.centerY,spec.legs.foot.centerZ],spec.legs.foot.r),spec.smooth.limbs);
+    const arm=spec.arms[side],last=arm.at(-1);
+    const handEnd={p:[last.p[0],last.p[1]+spec.arms.hand.endYOffset,last.p[2]],r:spec.arms.hand.r};
+    const armWithHand=[...arm,handEnd];
+    const armD=chainLoftDistance(x,y,z,armWithHand);
+    const sign=side==='left'?-1:1;
+    const shoulderBridgeD=sdEllipsoid(x,y,z,[sign*.175,.458,.0015],[.078,.072,.086]);
+    const shoulderArmD=smoothMin(shoulderBridgeD,armD,spec.smooth.shoulders);
+    d=smoothMin(d,shoulderArmD,spec.smooth.shoulders);
   }
-  d=smoothMin(d,sdEllipsoid(x,y,z,[0,.185,0],[.160,.055,.160]),spec.smooth.pelvis);
+  for(const side of ['left','right']){
+    d=smoothMin(d,chainLoftDistance(x,y,z,spec.legs[side]),spec.smooth.pelvis);
+    const leg=spec.legs[side],footX=leg.at(-1).p[0];
+    d=smoothMin(d,sdEllipsoid(x,y,z,[footX,spec.legs.foot.centerY,spec.legs.foot.centerZ],spec.legs.foot.r),spec.smooth.feet);
+  }
   return Math.max(d,-y);
 }
 function gradient(field,x,y,z,h=.0008){
