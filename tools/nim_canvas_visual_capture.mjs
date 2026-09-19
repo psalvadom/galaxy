@@ -13,6 +13,7 @@ const expected={
   tourist:['nim_explorer_bag','nim_round_glasses'],
   inspector:['nim_lanyard_badge','nim_notebook'],
   delivery:['nim_beach_cap','nim_delivery_pack'],
+  jaguar:['nim_jaguar_hood','nim_jaguar_tail'],
 };
 async function capture(presentation){
   const url=origin+`/character-lab.html?asset=nim&presentation=${presentation}&t=${Date.now()}`;
@@ -45,5 +46,6 @@ async function capture(presentation){
   console.log('CAPTURED',presentation,Math.round(rect.width)+'x'+Math.round(rect.height));
   ws.close();await fetch(cdp+'/json/close/'+target.id,{method:'PUT'}).catch(()=>{});
 }
-for(const p of Object.keys(expected))await capture(p);
+const selected=(process.env.NIM_PRESETS||Object.keys(expected).join(',')).split(',').map(x=>x.trim()).filter(Boolean);
+for(const p of selected)await capture(p);
 console.log('DONE');

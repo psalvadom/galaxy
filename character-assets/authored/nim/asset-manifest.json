@@ -85,6 +85,15 @@
         "head": "nim_beach_cap",
         "back": "nim_delivery_pack"
       }
+    },
+    "jaguar": {
+      "type": "preset",
+      "label": "Jaguar v1",
+      "presetId": "nim_preset_jaguar_v1",
+      "pieces": {
+        "head": "nim_jaguar_hood",
+        "back": "nim_jaguar_tail"
+      }
     }
   },
   "pieces": {
@@ -429,6 +438,36 @@
       "attach": {
         "mode": "bone",
         "bone": "torso"
+      },
+      "transform": {
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    "nim_jaguar_hood": {
+      "id": "nim_jaguar_hood",
+      "label": "Capucha jaguar",
+      "type": "accessory",
+      "slot": "head",
+      "status": "approved",
+      "runtimeReady": true,
+      "model": "pieces/nim_jaguar_hood/model.glb",
+      "attach": {
+        "mode": "bone",
+        "bone": "head"
       },
       "transform": {
         "position": [

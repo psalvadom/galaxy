@@ -4,14 +4,14 @@ import {
   resolveCharacterVisualMode
 } from './character-contracts.js';
 import {createCharacterPresentation} from './character-visual-adapter.js?v=4';
-import {loadCharacterCostumeInventory} from './character-costume-registry.js?v=1';
+import {CHARACTER_COSTUME_STORAGE_KEY,loadCharacterCostumeInventory} from './character-costume-registry.js?v=1';
 import {
   CHARACTER_DEFAULT_PROVIDER,
   loadActiveCharacterDNA,
   loadActiveCharacterVisualProvider,
   normalizeCharacterVisualProvider
 } from './character-system.js?v=5';
-import {humanoidCharacterVisualAdapter,rpmCandidateCharacterVisualAdapter,galaxyRobotCharacterVisualAdapter,nimCharacterVisualAdapter} from './character-asset-pipeline.js?v=40';
+import {humanoidCharacterVisualAdapter,rpmCandidateCharacterVisualAdapter,galaxyRobotCharacterVisualAdapter,nimCharacterVisualAdapter} from './character-asset-pipeline.js?v=42';
 import {characterIsTargeted} from './character-targeting.js?v=1';
 import {quaterniusCookCharacterVisualAdapter} from './character-outfit-quaternius.js';
 
@@ -51,12 +51,21 @@ function resolveDNA(storage,provided){
   if(provided)return provided;
   try{return loadActiveCharacterDNA(storage)}catch{return null}
 }
-function resolvePresentation(storage,presentation={}){
+function resolvePresentation(storage,presentation={},provider=null){
   const input={...presentation};
-  if(!Object.prototype.hasOwnProperty.call(input,'costumeId')){
-    try{input.costumeId=loadCharacterCostumeInventory(storage).equippedCostumeId}catch{input.costumeId=null}
+  let costumeExplicit=Object.prototype.hasOwnProperty.call(input,'costumeId');
+  if(!costumeExplicit){
+    const storedCostumeInventory=readStorage(storage,CHARACTER_COSTUME_STORAGE_KEY);
+    if(provider==='nim'&&storedCostumeInventory==null){
+      input.costumeId=null;
+    }else{
+      try{input.costumeId=loadCharacterCostumeInventory(storage).equippedCostumeId}catch{input.costumeId=null}
+      costumeExplicit=storedCostumeInventory!=null;
+    }
   }
-  return createCharacterPresentation(input);
+  const normalized=createCharacterPresentation(input);
+  normalized.costumeExplicit=costumeExplicit;
+  return normalized;
 }
 function resolveProvider(storage,provided){
   if(provided!=null)return normalizeCharacterVisualProvider(provided);
@@ -77,10 +86,10 @@ export async function mountExperimentalCharacter({
   actorRoot,characterId,dna=null,presentation=null,storage=globalThis.localStorage,
   provider=null,adapter=undefined,adapters=null
 }={}){
-  const normalizedPresentation=resolvePresentation(storage,presentation||{});
+  const providerRequested=resolveProvider(storage,provider);
+  const normalizedPresentation=resolvePresentation(storage,presentation||{},providerRequested);
   const input={actorRoot,characterId:String(characterId??''),presentation:normalizedPresentation,storage};
   const resolvedDNA=resolveDNA(storage,dna);
-  const providerRequested=resolveProvider(storage,provider);
   const candidates=adapterCandidates({provider:providerRequested,adapter,adapters});
   const legacyTarget=readStorage(storage,CHARACTER_TARGET_KEY),targeted=characterIsTargeted(storage,input.characterId,legacyTarget);
   const visualMode=resolveCharacterVisualMode({
@@ -116,7 +125,12 @@ export async function mountExperimentalCharacter({
 
 export function updateExperimentalCharacter(state,{dna=null,presentation=null}={}){
   if(!state||state.mode!=='humanoid'||!state.adapter||!state.handle)return state;
-  const nextPresentation=presentation?createCharacterPresentation({...state.presentation,...presentation}):null;
+  let nextPresentation=null;
+  if(presentation){
+    const costumeOverride=Object.prototype.hasOwnProperty.call(presentation,'costumeId');
+    nextPresentation=createCharacterPresentation({...state.presentation,...presentation});
+    nextPresentation.costumeExplicit=costumeOverride?true:state.presentation?.costumeExplicit===true;
+  }
   state.adapter.update(state.handle,{dna,presentation:nextPresentation});
   if(dna)state.dna=dna;
   if(nextPresentation)state.presentation=nextPresentation;

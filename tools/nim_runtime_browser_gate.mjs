@@ -17,7 +17,7 @@ const evaluate=async expression=>{const out=await send('Runtime.evaluate',{expre
 await send('Page.enable');await send('Runtime.enable');await send('Network.enable');await send('Log.enable');
 await new Promise(r=>setTimeout(r,2500));
 const dna={version:1,origin:'seeded',seed:'42',algorithm:'xmur3-mulberry32-v1',traits:{height:.93,shoulders:.94,torso:.94,legs:1.04,head:1.1,skin:'#f0c6a4',hairStyle:'buzz',hairColor:'#3a281d'}};
-await evaluate(`(()=>{localStorage.setItem('rpmx.character.humanoid.v1','true');localStorage.setItem('rpmx.character.target.v1','cook');localStorage.setItem('rpmx.character.targets.v1',JSON.stringify(['cook','waiter','busser','dishwasher']));localStorage.setItem('rpmx.character.activeProvider.v1','nim');localStorage.setItem('rpmx.character.activeDNA.v1',JSON.stringify(${JSON.stringify(dna)}));return true})()`);
+await evaluate(`(()=>{localStorage.setItem('rpmx.character.humanoid.v1','true');localStorage.setItem('rpmx.character.target.v1','cook');localStorage.setItem('rpmx.character.targets.v1',JSON.stringify(['cook','waiter','busser','dishwasher']));localStorage.setItem('rpmx.character.activeProvider.v1','nim');localStorage.setItem('rpmx.character.activeDNA.v1',JSON.stringify(${JSON.stringify(dna)}));localStorage.removeItem('rpmx.character.costumeInventory.v1');return true})()`);
 await send('Page.reload',{ignoreCache:true});
 let debug=null;
 for(let i=0;i<160;i++){

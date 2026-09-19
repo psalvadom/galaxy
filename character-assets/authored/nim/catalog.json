@@ -208,7 +208,7 @@
       "type": "accessory",
       "attachBone": "head",
       "phase": 3,
-      "runtime": "needs_cleanup"
+      "runtime": "ready"
     },
     {
       "id": "nim_jaguar_tail",
@@ -358,7 +358,11 @@
         "nim_jaguar_tail",
         "nim_jaguar_body"
       ],
-      "status": "planned"
+      "status": "ready_v1",
+      "runtimeV1": [
+        "nim_jaguar_hood",
+        "nim_jaguar_tail"
+      ]
     },
     {
       "id": "inspector",

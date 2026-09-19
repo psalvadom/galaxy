@@ -1,11 +1,13 @@
 import bpy
 import math
+import os
 from mathutils import Vector
 from pathlib import Path
 
 ROOT=Path("/home/seisxfbz/apps/rpmx-game-src")
 OUT=ROOT/"character-assets"/"authored"/"nim"/"pieces"
 OUT.mkdir(parents=True,exist_ok=True)
+ONLY={x.strip() for x in os.environ.get("NIM_ONLY","").split(",") if x.strip()}
 COLORS={
  "white":(0.89,0.89,0.86,1),"graphite":(0.024,0.024,0.024,1),
  "sand":(0.584,0.477,0.341,1),"brown":(0.216,0.107,0.039,1),
@@ -44,6 +46,7 @@ def add_tube(name,a,b,radius,color):
     o.rotation_mode="QUATERNION";o.rotation_quaternion=Vector((0,0,1)).rotation_difference(v.normalized())
     o.data.materials.append(mat(color));return o
 def export(pid,builders):
+    if ONLY and pid not in ONLY:return
     reset()
     for fn in builders:fn()
     bpy.ops.object.select_all(action="DESELECT")
@@ -84,9 +87,13 @@ export("nim_jaguar_tail",[
  lambda:add_sphere("tip",.017,(.095,-.105,.215),"graphite"),
 ])
 export("nim_jaguar_hood",[
- lambda:add_sphere("hood",.118,(0,.085,.005),"jaguar",(1.04,1.05,1.02)),
- lambda:add_sphere("ear_l",.034,(-.077,.170,0),"jaguar",(.9,1.35,.65)),
- lambda:add_sphere("ear_r",.034,(.077,.170,0),"jaguar",(.9,1.35,.65)),
+ # Open hood: rear/top/side shell leaves the negative-Z face/visor plane unobstructed.
+ lambda:add_box("hood_back",(.190,.135,.034),(0,.120,.105),"jaguar"),
+ lambda:add_box("hood_top",(.195,.040,.090),(0,.188,.055),"jaguar"),
+ lambda:add_box("hood_side_l",(.032,.125,.092),(-.098,.120,.045),"jaguar"),
+ lambda:add_box("hood_side_r",(.032,.125,.092),(.098,.120,.045),"jaguar"),
+ lambda:add_sphere("ear_l",.032,(-.073,.215,.060),"jaguar",(.86,1.35,.65)),
+ lambda:add_sphere("ear_r",.032,(.073,.215,.060),"jaguar",(.86,1.35,.65)),
 ])
 # Authoring-only clothing blockouts; not published runtime-ready.
 export("nim_waiter_shirt",[lambda:add_box("shirt",(.215,.155,.025),(0,.085,-.082),"white")])

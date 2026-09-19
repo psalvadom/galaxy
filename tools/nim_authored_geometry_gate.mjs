@@ -1,6 +1,6 @@
 const cdp=process.env.CHROME_CDP||'http://127.0.0.1:9225';
 const origin=process.env.RPM_ORIGIN||'https://mapa.restaurantesenpuertomorelos.com';
-const presets=['cook','waiter','explorer','player','cleaner','tourist','inspector','delivery'];
+const presets=(process.env.NIM_PRESETS||'cook,waiter,explorer,player,cleaner,tourist,inspector,delivery,jaguar').split(',').map(x=>x.trim()).filter(Boolean);
 async function inspect(presentation){
   const url=origin+`/character-lab.html?asset=nim&presentation=${presentation}&t=${Date.now()}`;
   const t=await fetch(cdp+'/json/new?'+encodeURIComponent(url),{method:'PUT'}).then(r=>r.json());

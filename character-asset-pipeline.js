@@ -809,6 +809,8 @@ export function applyHumanoidPresentation(instance,presentation={}){
 }
 
 function nimAuthoredPresentationId(presentation={}){
+  const costume=String(presentation.costumeId||'').toLowerCase();
+  if(presentation.costumeExplicit===true&&costume.includes('jaguar'))return 'jaguar';
   const role=String(presentation.roleId||'').toLowerCase();
   const uniform=String(presentation.uniformId||'').toLowerCase();
   const raw=role||uniform;

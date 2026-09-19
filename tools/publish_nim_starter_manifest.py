@@ -31,6 +31,7 @@ pieces={
  "nim_round_glasses":piece("nim_round_glasses","Lentes","face","head"),
  "nim_delivery_pack":piece("nim_delivery_pack","Mochila delivery","back","torso"),
  "nim_jaguar_tail":piece("nim_jaguar_tail","Cola jaguar","back","torso"),
+ "nim_jaguar_hood":piece("nim_jaguar_hood","Capucha jaguar","head","head"),
 }
 presentations={
  "base":{"type":"base","label":"Base","pieces":{}},
@@ -65,6 +66,10 @@ presentations={
  "delivery":{
    "type":"preset","label":"Delivery","presetId":"nim_preset_delivery",
    "pieces":{"head":"nim_beach_cap","back":"nim_delivery_pack"},
+ },
+ "jaguar":{
+   "type":"preset","label":"Jaguar v1","presetId":"nim_preset_jaguar_v1",
+   "pieces":{"head":"nim_jaguar_hood","back":"nim_jaguar_tail"},
  },
 }
 

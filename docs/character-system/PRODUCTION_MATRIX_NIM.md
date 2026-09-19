@@ -19,7 +19,7 @@
 | 2 | nim_bucket | Cubeta | hand_left | accessory | hand-left | ready |
 | 2 | nim_utility_vest | Chaleco utilitario | outerwear | skinned_clothing | torso | needs_skinning |
 | 2 | nim_round_glasses | Lentes | face | accessory | head | ready |
-| 3 | nim_jaguar_hood | Capucha jaguar | head | accessory | head | needs_cleanup |
+| 3 | nim_jaguar_hood | Capucha jaguar | head | accessory | head | ready |
 | 3 | nim_jaguar_tail | Cola jaguar | back | accessory | torso | ready |
 | 3 | nim_jaguar_body | Traje jaguar | full_body | full_body_costume | root | needs_skinning |
 | 3 | nim_raincoat | Impermeable | outerwear | skinned_clothing | torso | needs_skinning |
@@ -37,7 +37,7 @@
 | 2 | cashier | Caja | planned | nim_lanyard_badge, nim_waiter_shirt |
 | 2 | tourist | Turista | ready_v1 | nim_round_glasses, nim_tropical_torso, nim_explorer_bag |
 | 2 | local | Local | planned | nim_tropical_torso, nim_sandals |
-| 3 | jaguar | Jaguar | planned | nim_jaguar_hood, nim_jaguar_tail, nim_jaguar_body |
+| 3 | jaguar | Jaguar | ready_v1 | nim_jaguar_hood, nim_jaguar_tail (runtime v1); nim_jaguar_body (needs_skinning) |
 | 3 | inspector | Inspector | ready_v1 | nim_utility_vest, nim_lanyard_badge, nim_notebook |
 | 3 | delivery | Delivery | ready_v1 | nim_beach_cap, nim_delivery_pack |
 

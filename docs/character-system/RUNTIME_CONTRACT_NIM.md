@@ -26,3 +26,8 @@ El exportador y el viewer aplican doble gate: status=approved AND runtimeReady=t
 character-lab.html?asset=nim&presentation=<id>
 
 La presentacion base no monta piezas. Un preset authored se aplica encima de la presentacion interna base de Nim.
+
+## Disfraces
+- Los uniformes de rol son el default de Nim.
+- Un disfraz reemplaza temporalmente el preset de rol solo cuando existe un inventario de disfraces persistido y equipado explicitamente.
+- Jaguar v1 monta `nim_jaguar_hood` + `nim_jaguar_tail`; `nim_jaguar_body` permanece fuera del runtime hasta completar skinning.
