@@ -339,6 +339,20 @@ window.__rpmxCharacterLabDebug=()=>({
   render:characterRenderDiagnostics(renderer,sun,instance?.root??null)
 });
 
+window.__rpmxCharacterLabGeometry=()=>{
+  const root=instance?.root;if(!root)return null;
+  const nodes=Array.isArray(root.userData?.characterAuthoredNodes)?root.userData.characterAuthoredNodes:[];
+  for(const node of nodes)node.visible=false;root.updateMatrixWorld(true);
+  const bodyBox=new THREE.Box3().setFromObject(root),bodySize=bodyBox.getSize(new THREE.Vector3()),bodyCenter=bodyBox.getCenter(new THREE.Vector3()),height=bodySize.y||1;
+  for(const node of nodes)node.visible=true;root.updateMatrixWorld(true);
+  const pieces=nodes.map(node=>{
+    const box=new THREE.Box3().setFromObject(node),size=box.getSize(new THREE.Vector3()),center=box.getCenter(new THREE.Vector3()),anchor=new THREE.Vector3();
+    node.parent?.getWorldPosition?.(anchor);
+    return {id:String(node.name||'').replace(/^AUTHORED_/,''),parent:node.parent?.name||null,center:center.toArray(),size:size.toArray(),anchor:anchor.toArray(),anchorDist:center.distanceTo(anchor)/height,maxDim:Math.max(size.x,size.y,size.z)/height,centerY:(center.y-bodyBox.min.y)/height,centerX:(center.x-bodyCenter.x)/(bodySize.x||1),centerZ:(center.z-bodyCenter.z)/(bodySize.z||1)};
+  });
+  return {body:{height,size:bodySize.toArray(),center:bodyCenter.toArray()},pieces};
+};
+
 async function initializeLab(){
   labInitStage='refresh-manifest';
   try{await refreshAuthoredManifest()}catch(error){console.warn('Authored character library unavailable',error)}
