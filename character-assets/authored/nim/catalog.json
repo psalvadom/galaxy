@@ -1,0 +1,401 @@
+{
+  "schema": "seis89.character.catalog.v1",
+  "assetId": "nim",
+  "displayName": "Nim",
+  "skeletonId": "nim_11bones_v1",
+  "bones": [
+    "root",
+    "leg-left",
+    "leg-right",
+    "torso",
+    "arm-left",
+    "forearm-left",
+    "hand-left",
+    "arm-right",
+    "forearm-right",
+    "hand-right",
+    "head"
+  ],
+  "slots": [
+    "head",
+    "face",
+    "neck",
+    "torso",
+    "outerwear",
+    "waist",
+    "legs",
+    "feet",
+    "back",
+    "hand_left",
+    "hand_right",
+    "full_body"
+  ],
+  "materials": {
+    "skin": "#F4EFE6",
+    "eyes": "#2B2B2B",
+    "calmBlue": "#4E9FDB",
+    "naturalGreen": "#7CB342",
+    "terracotta": "#D67B5B",
+    "sand": "#C9B89B"
+  },
+  "canonicalDimensions": {
+    "height": 1.0,
+    "headHeight": 0.36,
+    "headWidth": 0.44,
+    "torsoHeight": 0.36,
+    "legHeight": 0.2,
+    "footLength": 0.56,
+    "eyeCenter": 0.82,
+    "baseOfHead": 0.64,
+    "neckCenter": 0.56,
+    "shoulderCenter": 0.5,
+    "upperChest": 0.43,
+    "waist": 0.3,
+    "pelvisCenter": 0.2,
+    "legRoot": 0.15,
+    "knee": 0.07,
+    "ankle": 0.02
+  },
+  "pieces": [
+    {
+      "id": "nim_chef_hat",
+      "name": "Gorro chef",
+      "slot": "head",
+      "type": "accessory",
+      "attachBone": "head",
+      "phase": 1,
+      "runtime": "ready"
+    },
+    {
+      "id": "nim_dark_apron",
+      "name": "Mandil oscuro",
+      "slot": "outerwear",
+      "type": "accessory",
+      "attachBone": "torso",
+      "phase": 1,
+      "runtime": "ready"
+    },
+    {
+      "id": "nim_service_tray",
+      "name": "Charola",
+      "slot": "hand_right",
+      "type": "accessory",
+      "attachBone": "hand-right",
+      "phase": 1,
+      "runtime": "ready"
+    },
+    {
+      "id": "nim_explorer_hat",
+      "name": "Sombrero explorador",
+      "slot": "head",
+      "type": "accessory",
+      "attachBone": "head",
+      "phase": 1,
+      "runtime": "ready"
+    },
+    {
+      "id": "nim_explorer_bag",
+      "name": "Mochila explorador",
+      "slot": "back",
+      "type": "accessory",
+      "attachBone": "torso",
+      "phase": 1,
+      "runtime": "ready"
+    },
+    {
+      "id": "nim_beach_cap",
+      "name": "Gorra playera",
+      "slot": "head",
+      "type": "accessory",
+      "attachBone": "head",
+      "phase": 1,
+      "runtime": "ready"
+    },
+    {
+      "id": "nim_tropical_torso",
+      "name": "Camisa tropical",
+      "slot": "torso",
+      "type": "skinned_clothing",
+      "attachBone": "torso",
+      "phase": 1,
+      "runtime": "needs_skinning"
+    },
+    {
+      "id": "nim_waiter_shirt",
+      "name": "Camisa mesero",
+      "slot": "torso",
+      "type": "skinned_clothing",
+      "attachBone": "torso",
+      "phase": 2,
+      "runtime": "needs_skinning"
+    },
+    {
+      "id": "nim_chef_top",
+      "name": "Filipina chef",
+      "slot": "torso",
+      "type": "skinned_clothing",
+      "attachBone": "torso",
+      "phase": 2,
+      "runtime": "needs_skinning"
+    },
+    {
+      "id": "nim_simple_shoes",
+      "name": "Zapatos simples",
+      "slot": "feet",
+      "type": "skinned_clothing",
+      "attachBone": null,
+      "phase": 2,
+      "runtime": "needs_skinning"
+    },
+    {
+      "id": "nim_sandals",
+      "name": "Sandalias",
+      "slot": "feet",
+      "type": "skinned_clothing",
+      "attachBone": null,
+      "phase": 2,
+      "runtime": "needs_skinning"
+    },
+    {
+      "id": "nim_lanyard_badge",
+      "name": "Gafete",
+      "slot": "neck",
+      "type": "accessory",
+      "attachBone": "torso",
+      "phase": 2,
+      "runtime": "ready"
+    },
+    {
+      "id": "nim_notebook",
+      "name": "Libreta",
+      "slot": "hand_left",
+      "type": "accessory",
+      "attachBone": "hand-left",
+      "phase": 2,
+      "runtime": "ready"
+    },
+    {
+      "id": "nim_bucket",
+      "name": "Cubeta",
+      "slot": "hand_left",
+      "type": "accessory",
+      "attachBone": "hand-left",
+      "phase": 2,
+      "runtime": "ready"
+    },
+    {
+      "id": "nim_utility_vest",
+      "name": "Chaleco utilitario",
+      "slot": "outerwear",
+      "type": "skinned_clothing",
+      "attachBone": "torso",
+      "phase": 2,
+      "runtime": "needs_skinning"
+    },
+    {
+      "id": "nim_round_glasses",
+      "name": "Lentes",
+      "slot": "face",
+      "type": "accessory",
+      "attachBone": "head",
+      "phase": 2,
+      "runtime": "ready"
+    },
+    {
+      "id": "nim_jaguar_hood",
+      "name": "Capucha jaguar",
+      "slot": "head",
+      "type": "accessory",
+      "attachBone": "head",
+      "phase": 3,
+      "runtime": "needs_cleanup"
+    },
+    {
+      "id": "nim_jaguar_tail",
+      "name": "Cola jaguar",
+      "slot": "back",
+      "type": "accessory",
+      "attachBone": "torso",
+      "phase": 3,
+      "runtime": "ready"
+    },
+    {
+      "id": "nim_jaguar_body",
+      "name": "Traje jaguar",
+      "slot": "full_body",
+      "type": "full_body_costume",
+      "attachBone": "root",
+      "phase": 3,
+      "runtime": "needs_skinning"
+    },
+    {
+      "id": "nim_raincoat",
+      "name": "Impermeable",
+      "slot": "outerwear",
+      "type": "skinned_clothing",
+      "attachBone": "torso",
+      "phase": 3,
+      "runtime": "needs_skinning"
+    },
+    {
+      "id": "nim_delivery_pack",
+      "name": "Mochila delivery",
+      "slot": "back",
+      "type": "accessory",
+      "attachBone": "torso",
+      "phase": 3,
+      "runtime": "ready"
+    }
+  ],
+  "presets": [
+    {
+      "id": "cook",
+      "name": "Cocinero",
+      "phase": 1,
+      "pieces": [
+        "nim_chef_hat",
+        "nim_dark_apron"
+      ],
+      "status": "ready"
+    },
+    {
+      "id": "waiter",
+      "name": "Mesero",
+      "phase": 1,
+      "pieces": [
+        "nim_dark_apron",
+        "nim_service_tray"
+      ],
+      "status": "ready"
+    },
+    {
+      "id": "explorer",
+      "name": "Explorador",
+      "phase": 1,
+      "pieces": [
+        "nim_explorer_hat",
+        "nim_explorer_bag"
+      ],
+      "status": "ready"
+    },
+    {
+      "id": "player",
+      "name": "Playero",
+      "phase": 1,
+      "pieces": [
+        "nim_beach_cap",
+        "nim_tropical_torso"
+      ],
+      "status": "partial"
+    },
+    {
+      "id": "hostess",
+      "name": "Hostess",
+      "phase": 2,
+      "pieces": [
+        "nim_lanyard_badge",
+        "nim_waiter_shirt",
+        "nim_simple_shoes"
+      ],
+      "status": "planned"
+    },
+    {
+      "id": "cleaner",
+      "name": "Garrotero / limpieza",
+      "phase": 2,
+      "pieces": [
+        "nim_dark_apron",
+        "nim_bucket",
+        "nim_simple_shoes"
+      ],
+      "status": "ready_v1",
+      "runtimeV1": [
+        "nim_dark_apron",
+        "nim_bucket"
+      ]
+    },
+    {
+      "id": "cashier",
+      "name": "Caja",
+      "phase": 2,
+      "pieces": [
+        "nim_lanyard_badge",
+        "nim_waiter_shirt"
+      ],
+      "status": "planned"
+    },
+    {
+      "id": "tourist",
+      "name": "Turista",
+      "phase": 2,
+      "pieces": [
+        "nim_round_glasses",
+        "nim_tropical_torso",
+        "nim_explorer_bag"
+      ],
+      "status": "ready_v1",
+      "runtimeV1": [
+        "nim_round_glasses",
+        "nim_explorer_bag"
+      ]
+    },
+    {
+      "id": "local",
+      "name": "Local",
+      "phase": 2,
+      "pieces": [
+        "nim_tropical_torso",
+        "nim_sandals"
+      ],
+      "status": "planned"
+    },
+    {
+      "id": "jaguar",
+      "name": "Jaguar",
+      "phase": 3,
+      "pieces": [
+        "nim_jaguar_hood",
+        "nim_jaguar_tail",
+        "nim_jaguar_body"
+      ],
+      "status": "planned"
+    },
+    {
+      "id": "inspector",
+      "name": "Inspector",
+      "phase": 3,
+      "pieces": [
+        "nim_utility_vest",
+        "nim_lanyard_badge",
+        "nim_notebook"
+      ],
+      "status": "ready_v1",
+      "runtimeV1": [
+        "nim_lanyard_badge",
+        "nim_notebook"
+      ]
+    },
+    {
+      "id": "delivery",
+      "name": "Delivery",
+      "phase": 3,
+      "pieces": [
+        "nim_beach_cap",
+        "nim_delivery_pack"
+      ],
+      "status": "ready_v1",
+      "runtimeV1": [
+        "nim_beach_cap",
+        "nim_delivery_pack"
+      ]
+    }
+  ],
+  "rules": {
+    "base": "one canonical Nim",
+    "publish": "status=approved AND runtimeReady=true",
+    "generatedMeshes": "authoring until runtime rig/fit gate passes",
+    "visibleBrand": "never expose RPMX in front-end"
+  },
+  "promptBase": "Canonical Nim: soft minimalist humanoid, rounded head, slim neck, organic continuous body, warm ivory matte skin, two vertical graphite oval eyes, no mouth, nose, ears or hair; preserve canonical proportions and 11-bone runtime skeleton.",
+  "updatedAt": "2026-09-19"
+}

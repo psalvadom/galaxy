@@ -102,4 +102,14 @@ export("nim_utility_vest",[
 ])
 export("nim_raincoat",[lambda:add_box("coat",(.235,.185,.030),(0,.070,-.088),"blue")])
 export("nim_jaguar_body",[lambda:add_box("body",(.235,.175,.030),(0,.250,-.090),"jaguar")])
+export("nim_simple_shoes",[
+ lambda:add_box("shoe_l",(.105,.050,.125),(-.083,.035,-.018),"brown"),
+ lambda:add_box("shoe_r",(.105,.050,.125),(.083,.035,-.018),"brown"),
+])
+export("nim_sandals",[
+ lambda:add_box("sole_l",(.105,.018,.135),(-.083,.018,-.020),"sand"),
+ lambda:add_box("sole_r",(.105,.018,.135),(.083,.018,-.020),"sand"),
+ lambda:add_box("strap_l",(.020,.028,.085),(-.083,.035,-.020),"brown"),
+ lambda:add_box("strap_r",(.020,.028,.085),(.083,.035,-.020),"brown"),
+])
 print("NIM_EXTENDED_KIT_DONE")

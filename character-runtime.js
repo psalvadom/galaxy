@@ -10,8 +10,8 @@ import {
   loadActiveCharacterDNA,
   loadActiveCharacterVisualProvider,
   normalizeCharacterVisualProvider
-} from './character-system.js?v=4';
-import {humanoidCharacterVisualAdapter,rpmCandidateCharacterVisualAdapter,galaxyRobotCharacterVisualAdapter} from './character-asset-pipeline.js?v=36';
+} from './character-system.js?v=5';
+import {humanoidCharacterVisualAdapter,rpmCandidateCharacterVisualAdapter,galaxyRobotCharacterVisualAdapter,nimCharacterVisualAdapter} from './character-asset-pipeline.js?v=40';
 import {characterIsTargeted} from './character-targeting.js?v=1';
 import {quaterniusCookCharacterVisualAdapter} from './character-outfit-quaternius.js';
 
@@ -20,7 +20,8 @@ const defaultAdapters=Object.freeze({
   kenney:humanoidCharacterVisualAdapter,
   quaternius:quaterniusCookCharacterVisualAdapter,
   rpm33:rpmCandidateCharacterVisualAdapter,
-  rpm34:galaxyRobotCharacterVisualAdapter
+  rpm34:galaxyRobotCharacterVisualAdapter,
+  nim:nimCharacterVisualAdapter
 });
 function primitiveNodes(actorRoot){
   const nodes=actorRoot?.userData?.primitiveVisualNodes;
@@ -150,7 +151,9 @@ export function characterRuntimeDiagnostics(){
     dnaFingerprint:state.handle?.instance?.root?.userData?.characterDNAFingerprint??null,
     baseAvatarId:state.handle?.instance?.root?.userData?.characterBaseAvatarId??null,
     visualVariant:state.handle?.instance?.root?.userData?.characterVisualVariant??null,
-    skeletonPreserved:state.handle?.instance?.root?.userData?.characterRobotSkeletonPreserved??null,
+    nimAuthoredPresentation:state.handle?.instance?.root?.userData?.characterNimAuthoredPresentation??null,
+    authoredPieces:state.handle?.instance?.root?.userData?.characterAuthoredPieces?[...state.handle.instance.root.userData.characterAuthoredPieces]:[],
+    skeletonPreserved:state.handle?.instance?.root?.userData?.characterRobotSkeletonPreserved??state.handle?.instance?.root?.userData?.characterSkeletonPreserved??null,
     lightingStandardVersion:state.handle?.instance?.root?.userData?.characterLightingStandardVersion??null,
     shadowCasterCount:state.handle?.instance?.root?.userData?.characterShadowCasterCount??0,
     shadowReceiverCount:state.handle?.instance?.root?.userData?.characterShadowReceiverCount??0,

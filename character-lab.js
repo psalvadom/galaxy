@@ -1,11 +1,11 @@
 import * as THREE from './vendor/three.module.js';
 import {CHARACTER_FEATURE_KEY,CHARACTER_TARGET_KEY,CHARACTER_TRAITS,customizeCharacterDNA,generateCharacterDNA} from './character-contracts.js';
-import {GALAXY_PREMIUM_BASE_FEATURE_KEY,galaxyPremiumBaseEnabled,applyHumanoidDNA as applyKenneyDNA,applyHumanoidPresentation as applyKenneyPresentation,createHumanoidInstance as createKenneyInstance,createRPMBaseInstance,createRPMCandidateInstance,createGalaxyRobotInstance,createNimInstance} from './character-asset-pipeline.js?v=39';
+import {GALAXY_PREMIUM_BASE_FEATURE_KEY,galaxyPremiumBaseEnabled,applyHumanoidDNA as applyKenneyDNA,applyHumanoidPresentation as applyKenneyPresentation,createHumanoidInstance as createKenneyInstance,createRPMBaseInstance,createRPMCandidateInstance,createGalaxyRobotInstance,createNimInstance} from './character-asset-pipeline.js?v=40';
 import {characterRenderDiagnostics,configureCharacterKeyLight,configureCharacterRenderer,configureCharacterShadowReceiver} from './character-render-standard.js?v=1';
 import {applyQuaterniusCookDNA,applyQuaterniusCookPresentation,createQuaterniusCookCapableInstance} from './character-outfit-quaternius.js';
 import {presentationForPresetId} from './character-presentation-presets.js?v=7';
 import {CHARACTER_CAST,CHARACTER_CAST_BASE_OVERRIDES,CHARACTER_CAST_BASE_SEED} from './character-cast.js?v=3';
-import {loadCharacterLabState,randomizeCharacterDNA,saveActiveCharacterDNA,saveActiveCharacterVisualProvider,saveCharacterLabState} from './character-system.js?v=4';
+import {loadCharacterLabState,randomizeCharacterDNA,saveActiveCharacterDNA,saveActiveCharacterVisualProvider,saveCharacterLabState} from './character-system.js?v=5';
 import {clearCharacterTargets,saveCharacterTargets} from './character-targeting.js?v=1';
 import {CHARACTER_CANONICAL_BODY_OVERRIDES,CHARACTER_LOOK_SLOTS,resolveCharacterLook} from './character-look.js?v=1';
 import {collectibleCatalog} from './collectible-catalog.js?v=1';
@@ -43,7 +43,7 @@ const assetProviders=Object.freeze({
   rpm:{label:'RPM BASE v3.2',badge:'RPM · ORIGINAL',create:createRPMBaseInstance,apply:applyKenneyDNA,present:applyKenneyPresentation,runtimeReady:false},
   rpm33:{label:'RPM BASE v3.3 · CANDIDATO',badge:'RPM · FIELD TEST',create:createRPMCandidateInstance,apply:applyKenneyDNA,present:applyKenneyPresentation,runtimeReady:true},
   rpm34:{label:'GALAXY ROBOT v1 · PROTOTIPO',badge:'ROBOT · FIELD TEST',create:options=>createGalaxyRobotInstance({...options,premiumBase:premiumBaseRequested,storage:localStorage}),apply:applyKenneyDNA,present:applyKenneyPresentation,runtimeReady:true},
-  nim:{label:'NIM Organic v4 · VISUAL CANDIDATE',badge:'NIM · ORGANIC V4',create:createNimInstance,apply:applyKenneyDNA,present:applyKenneyPresentation,runtimeReady:false}
+  nim:{label:'NIM Organic v4',badge:'NIM · RUNTIME V1',create:createNimInstance,apply:applyKenneyDNA,present:applyKenneyPresentation,runtimeReady:true}
 });
 const isRPMAsset=id=>id==='rpm'||id==='rpm33'||id==='rpm34'||id==='nim';
 const requestedAsset=new URLSearchParams(location.search).get('asset');
@@ -102,10 +102,10 @@ function updateAssetMeta(){
   if(assetId==='nim'&&presentationId!=='base'&&!authoredPresentationKnown(presentationId))presentationId='base';
   const premium=assetId==='rpm34'&&premiumBaseRequested;$('assetSelect').value=assetId;$('presentationSelect').value=presentationId;$('assetName').textContent=premium?'GALAXY ROBOT v1 · PREMIUM BASE':provider.label;$('assetBadge').textContent=premium?'ROBOT · PREMIUM BETA':provider.badge;
   for(const option of $('presentationSelect').options)option.disabled=assetId==='nim'?(option.value!=='base'&&!authoredPresentationKnown(option.value)):assetId==='quaternius'&&!['base','cook-v4'].includes(option.value);
-  const singleRuntimeReady=provider.runtimeReady&&((assetId==='kenney'&&presentationId==='cook-v4')||['rpm33','rpm34'].includes(assetId));$('activeBtn').disabled=!singleRuntimeReady;$('activeBtn').title=singleRuntimeReady?'Activar este avatar en el cocinero experimental':'Este preset permanece sólo en Character Lab';
+  const singleRuntimeReady=provider.runtimeReady&&((assetId==='kenney'&&presentationId==='cook-v4')||['rpm33','rpm34','nim'].includes(assetId));$('activeBtn').disabled=!singleRuntimeReady;$('activeBtn').title=singleRuntimeReady?'Activar este avatar en el cocinero experimental':'Este preset permanece sólo en Character Lab';
   if($('castViewBtn')){$('castViewBtn').disabled=assetId==='nim';$('castViewBtn').title=assetId==='nim'?'NIM Cast se habilita después del fit de disfraces':''}
   if($('activeDuoBtn'))$('activeDuoBtn').disabled=!provider.runtimeReady;
-  if($('activeDuoBtn'))$('activeDuoBtn').textContent=assetId==='rpm34'?'PROBAR EQUIPO ROBOT':assetId==='rpm33'?'PROBAR EQUIPO GALAXY':'PROBAR COCINERO + MESERO';
+  if($('activeDuoBtn'))$('activeDuoBtn').textContent=assetId==='rpm34'?'PROBAR EQUIPO ROBOT':assetId==='rpm33'?'PROBAR EQUIPO GALAXY':assetId==='nim'?'PROBAR EQUIPO NIM':'PROBAR COCINERO + MESERO';
   if($('propActivitySelect'))$('propActivitySelect').disabled=!['kenney','rpm','rpm33','rpm34'].includes(assetId)||presentationId!=='waiter-v1'||view==='cast';
 }
 function applyView(){
@@ -264,7 +264,7 @@ $('activeBtn').addEventListener('click',()=>{
   catch(error){setStatus(error.message,'error')}
 });
 $('activeDuoBtn')?.addEventListener('click',()=>{
-  try{if(!currentProvider().runtimeReady)return setStatus('Provider todavía no disponible en runtime','error');const activeDNA=canonicalLabDNA(dna);saveActiveCharacterDNA(localStorage,activeDNA);saveActiveCharacterVisualProvider(localStorage,assetId);if(assetId==='rpm34')localStorage.setItem(GALAXY_PREMIUM_BASE_FEATURE_KEY,premiumBaseRequested?'true':'false');localStorage.setItem(CHARACTER_FEATURE_KEY,'true');localStorage.setItem(CHARACTER_TARGET_KEY,'cook');const targets=['rpm33','rpm34'].includes(assetId)?['cook','waiter','busser','dishwasher']:['cook','waiter'];saveCharacterTargets(localStorage,targets);setStatus(`${['rpm33','rpm34'].includes(assetId)?'GALAXY':'KENNEY'} activo para ${['rpm33','rpm34'].includes(assetId)?'EQUIPO COMPLETO':'COCINERO + MESERO'} · abre o recarga el juego`)}
+  try{if(!currentProvider().runtimeReady)return setStatus('Provider todavía no disponible en runtime','error');const activeDNA=canonicalLabDNA(dna);saveActiveCharacterDNA(localStorage,activeDNA);saveActiveCharacterVisualProvider(localStorage,assetId);if(assetId==='rpm34')localStorage.setItem(GALAXY_PREMIUM_BASE_FEATURE_KEY,premiumBaseRequested?'true':'false');localStorage.setItem(CHARACTER_FEATURE_KEY,'true');localStorage.setItem(CHARACTER_TARGET_KEY,'cook');const fullTeam=['rpm33','rpm34','nim'].includes(assetId),targets=fullTeam?['cook','waiter','busser','dishwasher']:['cook','waiter'];saveCharacterTargets(localStorage,targets);const family=assetId==='nim'?'NIM':assetId==='rpm34'?'ROBOT':assetId==='rpm33'?'GALAXY':'KENNEY';setStatus(`${family} activo para ${fullTeam?'EQUIPO COMPLETO':'COCINERO + MESERO'} · abre o recarga el juego`)}
   catch(error){setStatus(error.message,'error')}
 });
 $('primitiveBtn').addEventListener('click',()=>{

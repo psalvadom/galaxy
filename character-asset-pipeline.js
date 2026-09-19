@@ -11,6 +11,7 @@ import {CHARACTER_BASE_AVATAR_ID,CHARACTER_CANONICAL_BODY_OVERRIDES,CHARACTER_HA
 import {GALAXY_ROBOT_VISUAL_STYLE} from './character-visual-style.js?v=3';
 import {CHARACTER_COSTUME_NONE,characterCostumeDefinition} from './character-costume-registry.js?v=1';
 import {renderCharacterCostume} from './character-costume-renderer.js?v=7';
+import {applyAuthoredPresentation,clearAuthoredPresentation} from './character-authored-library.js?v=2';
 
 export const HUMANOID_ASSET_ID='kenney-mini-character-male-a-v1';
 export const HUMANOID_MODEL_URL=new URL('./character-assets/third-party/kenney-mini/character-male-a.glb',import.meta.url).href;
@@ -806,6 +807,26 @@ export function applyHumanoidPresentation(instance,presentation={}){
   applyCharacterPresentation(instance.root,presentation);
   return instance;
 }
+
+function nimAuthoredPresentationId(presentation={}){
+  const role=String(presentation.roleId||'').toLowerCase();
+  const uniform=String(presentation.uniformId||'').toLowerCase();
+  const raw=role||uniform;
+  if(raw.startsWith('cook'))return 'cook';
+  if(raw.startsWith('waiter'))return 'waiter';
+  if(raw.startsWith('busser'))return 'cleaner';
+  if(raw.startsWith('dishwasher'))return 'cleaner';
+  if(raw.startsWith('cleaner'))return 'cleaner';
+  if(raw.startsWith('explorer'))return 'explorer';
+  if(raw.startsWith('player'))return 'player';
+  if(raw.startsWith('tourist'))return 'tourist';
+  if(raw.startsWith('inspector'))return 'inspector';
+  if(raw.startsWith('delivery'))return 'delivery';
+  return 'base';
+}
+function nimBodyPresentation(presentation={}){
+  return {...presentation,roleId:null,uniformId:null,costumeId:null,propActivity:'idle',look:null};
+}
 export const humanoidCharacterVisualAdapter=Object.freeze({
   contractVersion:CHARACTER_VISUAL_ADAPTER_VERSION,
   mode:'humanoid',
@@ -838,6 +859,47 @@ export const humanoidCharacterVisualAdapter=Object.freeze({
       for(const [key,group] of Object.entries(refs))if(key.endsWith('Group'))disposeOwnedGroup(group);
       refs.cookGeometry?.dispose?.();refs.cookMaterial?.dispose?.();
     }
+    root.removeFromParent();
+  }
+});
+
+export const nimCharacterVisualAdapter=Object.freeze({
+  contractVersion:CHARACTER_VISUAL_ADAPTER_VERSION,
+  mode:'humanoid',providerId:'nim',
+  async mount(input){
+    const check=validateCharacterVisualMount(input);if(!check.ok)throw new Error(check.errors.join('; '));
+    const bodyPresentation=nimBodyPresentation(input.presentation);
+    const instance=await createNimInstance({dna:input.dna,presentation:bodyPresentation});
+    input.actorRoot.add(instance.root);
+    const authoredPresentationId=nimAuthoredPresentationId(input.presentation);
+    await applyAuthoredPresentation(instance.root,'nim',authoredPresentationId);
+    instance.root.userData.characterNimRuntime=true;
+    instance.root.userData.characterNimAuthoredPresentation=authoredPresentationId;
+    return {actorRoot:input.actorRoot,characterId:String(input.characterId),instance,dna:input.dna,presentation:input.presentation,authoredPresentationId};
+  },
+  update(handle,{dna=null,presentation=null}={}){
+    if(!handle?.instance)throw new Error('nim handle required');
+    if(dna){applyHumanoidDNA(handle.instance,dna);handle.dna=dna}
+    if(presentation){
+      handle.presentation=presentation;
+      applyHumanoidPresentation(handle.instance,nimBodyPresentation(presentation));
+      const activity=String(presentation.activity||'idle').toLowerCase();
+      handle.instance.play(HUMANOID_ANIMATION_ALIASES[activity]?activity:'idle');
+      const nextId=nimAuthoredPresentationId(presentation);
+      if(nextId!==handle.authoredPresentationId){
+        handle.authoredPresentationId=nextId;
+        handle.instance.root.userData.characterNimAuthoredPresentation=nextId;
+        handle.pendingAuthored=applyAuthoredPresentation(handle.instance.root,'nim',nextId).catch(error=>{handle.error=error});
+      }
+    }
+  },
+  tick(handle,dt){handle?.instance?.tick?.(dt)},
+  dispose(handle){
+    if(!handle?.instance)return;
+    clearAuthoredPresentation(handle.instance.root);
+    const root=handle.instance.root,refs=root.userData.characterPresentationOverlay;
+    handle.instance.mixer.stopAllAction();handle.instance.mixer.uncacheRoot(root);
+    if(refs)for(const [key,group] of Object.entries(refs))if(key.endsWith('Group'))disposeOwnedGroup(group);
     root.removeFromParent();
   }
 });
