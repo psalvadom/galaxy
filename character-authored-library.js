@@ -104,7 +104,7 @@ export async function applyAuthoredPresentation(root,assetId,presentationId){
   const mountedNodes=[];
   for(const pieceId of pieceIdsForPresentation(preset)){
     const piece=manifest.pieces?.[pieceId];
-    if(!piece||piece.status==='disabled')continue;
+    if(!piece||piece.status!=='approved'||piece.runtimeReady!==true)continue;
     const template=await loadPieceTemplate(manifest,piece);
     const node=cloneSkeleton(template);
     node.name=`AUTHORED_${pieceId}`;

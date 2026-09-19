@@ -22,7 +22,8 @@ manifest.pieces['qa-nim-mini']={
   label:'QA Mini',
   type:'accessory',
   slot:'head',
-  status:'qa',
+  status:'approved',
+  runtimeReady:true,
   model:'../../rpm/nim-base-v4.glb',
   attach:{mode:'root',bone:null},
   transform:{position:[0,.02,0],rotationDeg:[0,0,0],scale:[.05,.05,.05]}
