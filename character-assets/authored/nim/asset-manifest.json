@@ -6,16 +6,449 @@
   "base": {
     "version": "base_v4",
     "model": "../../rpm/nim-base-v4.glb",
-    "status": "canonical-runtime"
+    "status": "canonical-runtime",
+    "authoringReference": "base_candidate_v1"
   },
   "presentations": {
     "base": {
       "type": "base",
       "label": "Base",
       "pieces": {}
+    },
+    "cook": {
+      "type": "preset",
+      "label": "Cocinero",
+      "presetId": "nim_preset_cook",
+      "pieces": {
+        "head": "nim_chef_hat",
+        "outerwear": "nim_dark_apron"
+      }
+    },
+    "waiter": {
+      "type": "preset",
+      "label": "Mesero",
+      "presetId": "nim_preset_waiter",
+      "pieces": {
+        "outerwear": "nim_dark_apron",
+        "hand_right": "nim_service_tray"
+      }
+    },
+    "explorer": {
+      "type": "preset",
+      "label": "Explorador",
+      "presetId": "nim_preset_explorer",
+      "pieces": {
+        "head": "nim_explorer_hat",
+        "back": "nim_explorer_bag"
+      }
+    },
+    "player": {
+      "type": "preset",
+      "label": "Playero",
+      "presetId": "nim_preset_player",
+      "pieces": {
+        "head": "nim_beach_cap"
+      }
+    },
+    "cleaner": {
+      "type": "preset",
+      "label": "Garrotero / limpieza",
+      "presetId": "nim_preset_cleaner",
+      "pieces": {
+        "outerwear": "nim_dark_apron",
+        "hand_left": "nim_bucket"
+      }
+    },
+    "tourist": {
+      "type": "preset",
+      "label": "Turista",
+      "presetId": "nim_preset_tourist",
+      "pieces": {
+        "face": "nim_round_glasses",
+        "back": "nim_explorer_bag"
+      }
+    },
+    "inspector": {
+      "type": "preset",
+      "label": "Inspector",
+      "presetId": "nim_preset_inspector",
+      "pieces": {
+        "neck": "nim_lanyard_badge",
+        "hand_left": "nim_notebook"
+      }
+    },
+    "delivery": {
+      "type": "preset",
+      "label": "Delivery",
+      "presetId": "nim_preset_delivery",
+      "pieces": {
+        "head": "nim_beach_cap",
+        "back": "nim_delivery_pack"
+      }
     }
   },
-  "pieces": {},
+  "pieces": {
+    "nim_chef_hat": {
+      "id": "nim_chef_hat",
+      "label": "Gorro chef",
+      "type": "accessory",
+      "slot": "head",
+      "status": "approved",
+      "runtimeReady": true,
+      "model": "pieces/nim_chef_hat/model.glb",
+      "attach": {
+        "mode": "bone",
+        "bone": "head"
+      },
+      "transform": {
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    "nim_explorer_hat": {
+      "id": "nim_explorer_hat",
+      "label": "Sombrero explorador",
+      "type": "accessory",
+      "slot": "head",
+      "status": "approved",
+      "runtimeReady": true,
+      "model": "pieces/nim_explorer_hat/model.glb",
+      "attach": {
+        "mode": "bone",
+        "bone": "head"
+      },
+      "transform": {
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    "nim_beach_cap": {
+      "id": "nim_beach_cap",
+      "label": "Gorra playera",
+      "type": "accessory",
+      "slot": "head",
+      "status": "approved",
+      "runtimeReady": true,
+      "model": "pieces/nim_beach_cap/model.glb",
+      "attach": {
+        "mode": "bone",
+        "bone": "head"
+      },
+      "transform": {
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    "nim_dark_apron": {
+      "id": "nim_dark_apron",
+      "label": "Mandil oscuro",
+      "type": "accessory",
+      "slot": "outerwear",
+      "status": "approved",
+      "runtimeReady": true,
+      "model": "pieces/nim_dark_apron/model.glb",
+      "attach": {
+        "mode": "bone",
+        "bone": "torso"
+      },
+      "transform": {
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    "nim_explorer_bag": {
+      "id": "nim_explorer_bag",
+      "label": "Mochila explorador",
+      "type": "accessory",
+      "slot": "back",
+      "status": "approved",
+      "runtimeReady": true,
+      "model": "pieces/nim_explorer_bag/model.glb",
+      "attach": {
+        "mode": "bone",
+        "bone": "torso"
+      },
+      "transform": {
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    "nim_service_tray": {
+      "id": "nim_service_tray",
+      "label": "Charola",
+      "type": "accessory",
+      "slot": "hand_right",
+      "status": "approved",
+      "runtimeReady": true,
+      "model": "pieces/nim_service_tray/model.glb",
+      "attach": {
+        "mode": "bone",
+        "bone": "hand-right"
+      },
+      "transform": {
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    "nim_lanyard_badge": {
+      "id": "nim_lanyard_badge",
+      "label": "Gafete",
+      "type": "accessory",
+      "slot": "neck",
+      "status": "approved",
+      "runtimeReady": true,
+      "model": "pieces/nim_lanyard_badge/model.glb",
+      "attach": {
+        "mode": "bone",
+        "bone": "torso"
+      },
+      "transform": {
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    "nim_notebook": {
+      "id": "nim_notebook",
+      "label": "Libreta",
+      "type": "accessory",
+      "slot": "hand_left",
+      "status": "approved",
+      "runtimeReady": true,
+      "model": "pieces/nim_notebook/model.glb",
+      "attach": {
+        "mode": "bone",
+        "bone": "hand-left"
+      },
+      "transform": {
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    "nim_bucket": {
+      "id": "nim_bucket",
+      "label": "Cubeta",
+      "type": "accessory",
+      "slot": "hand_left",
+      "status": "approved",
+      "runtimeReady": true,
+      "model": "pieces/nim_bucket/model.glb",
+      "attach": {
+        "mode": "bone",
+        "bone": "hand-left"
+      },
+      "transform": {
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    "nim_round_glasses": {
+      "id": "nim_round_glasses",
+      "label": "Lentes",
+      "type": "accessory",
+      "slot": "face",
+      "status": "approved",
+      "runtimeReady": true,
+      "model": "pieces/nim_round_glasses/model.glb",
+      "attach": {
+        "mode": "bone",
+        "bone": "head"
+      },
+      "transform": {
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    "nim_delivery_pack": {
+      "id": "nim_delivery_pack",
+      "label": "Mochila delivery",
+      "type": "accessory",
+      "slot": "back",
+      "status": "approved",
+      "runtimeReady": true,
+      "model": "pieces/nim_delivery_pack/model.glb",
+      "attach": {
+        "mode": "bone",
+        "bone": "torso"
+      },
+      "transform": {
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    "nim_jaguar_tail": {
+      "id": "nim_jaguar_tail",
+      "label": "Cola jaguar",
+      "type": "accessory",
+      "slot": "back",
+      "status": "approved",
+      "runtimeReady": true,
+      "model": "pieces/nim_jaguar_tail/model.glb",
+      "attach": {
+        "mode": "bone",
+        "bone": "torso"
+      },
+      "transform": {
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotationDeg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    }
+  },
   "slots": [
     "head",
     "face",
@@ -29,5 +462,7 @@
     "hand_left",
     "hand_right",
     "full_body"
-  ]
+  ],
+  "exportWarnings": [],
+  "exportedAt": "2026-09-19"
 }

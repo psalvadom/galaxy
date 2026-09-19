@@ -10,7 +10,7 @@ import {clearCharacterTargets,saveCharacterTargets} from './character-targeting.
 import {CHARACTER_CANONICAL_BODY_OVERRIDES,CHARACTER_LOOK_SLOTS,resolveCharacterLook} from './character-look.js?v=1';
 import {collectibleCatalog} from './collectible-catalog.js?v=1';
 import {CHARACTER_COSTUME_NONE,characterCostumeDefinition,defaultCharacterCostumeInventory,equipCharacterCostume,loadCharacterCostumeInventory,saveCharacterCostumeInventory} from './character-costume-registry.js?v=1';
-import {applyAuthoredPresentation,authoredPresentationOptions,loadAuthoredCharacterManifest} from './character-authored-library.js?v=1';
+import {applyAuthoredPresentation,authoredPresentationOptions,loadAuthoredCharacterManifest} from './character-authored-library.js?v=2';
 
 const RPM_MASTER_REFERENCE_URL=new URL('./character-assets/rpm/master-reference/rpm-character-master-reference-v1.json',import.meta.url).href;
 let rpmMasterReferencePromise=null;
@@ -53,7 +53,7 @@ const requestedPresentation=new URLSearchParams(location.search).get('presentati
 let presentationId=PRESENTATION_IDS.has(requestedPresentation)?requestedPresentation:(requestedAsset==='nim'&&requestedPresentation?requestedPresentation:'cook-v4');
 let dna=generateCharacterDNA('42'),locks=new Set(),instance=null,castInstances=[],view='studio',mountToken=0,look=resolveCharacterLook(presentationId);
 let costumeInventory=loadCharacterCostumeInventory(localStorage);
-let authoredManifest=null;
+let authoredManifest=null,labInitStage='boot';
 const COSTUME_ICONS=Object.freeze({jaguar:'JAG',eagle:'AGU',explorer:'EXP',merchant:'MER',dancer:'DAN',gatherer:'REC'});
 const STUDIO_ANGLES=Object.freeze({front:0,threeQuarter:.72,side:Math.PI/2,back:Math.PI});
 const CAST_PHASE_OFFSETS=Object.freeze([0,.19,.37,.56]);
@@ -73,7 +73,8 @@ function canonicalLabDNA(input){return ['rpm33','rpm34'].includes(assetId)?custo
 function currentPresentation(){
   const activity=$('animationSelect').value||'idle',{emotion,level}=emotionSelection();
   if(assetId==='quaternius')return presentationId==='base'?{activity,emotion,emotionLevel:level}:{roleId:'cook',uniformId:'cook',activity,emotion,emotionLevel:level};
-  const presentation=presentationForPresetId(presentationId,activity,emotion,level),propActivity=$('propActivitySelect')?.value||'auto';
+  const providerPresentationId=assetId==='nim'&&authoredPresentationKnown(presentationId)&&presentationId!=='base'?'base':presentationId;
+  const presentation=presentationForPresetId(providerPresentationId,activity,emotion,level),propActivity=$('propActivitySelect')?.value||'auto';
   if(presentationId==='waiter-v1'&&propActivity!=='auto')presentation.propActivity=propActivity;
   if(['rpm33','rpm34'].includes(assetId))presentation.look=look;
   if(assetId==='rpm34'&&view!=='cast')presentation.costumeId=costumeInventory.equippedCostumeId||CHARACTER_COSTUME_NONE;
@@ -226,13 +227,16 @@ async function mountCast(){
 }
 async function mountCharacter(){
   const token=++mountToken,provider=currentProvider(),activity=$('animationSelect').value||'idle';
+  labInitStage='mount-start';
   $('loadingState').hidden=false;$('loadingState').textContent='CARGANDO HUMANOIDE…';dna=canonicalLabDNA(dna);buildControls();buildLookControls();updateAssetMeta();renderCostumeGallery();
   const previous=instance;instance=null;
   if(previous){previous.mixer?.stopAllAction?.();previous.root?.removeFromParent?.()}
+  labInitStage='provider-create';
   const next=await provider.create({dna,presentation:currentPresentation()});
+  labInitStage='provider-created';
   if(token!==mountToken){next.mixer?.stopAllAction?.();next.root?.removeFromParent?.();return}
-  instance=next;characterPivot.add(instance.root);instance.root.position.set(0,0,0);provider.present(instance,currentPresentation());if(assetId==='nim')await applyAuthoredPresentation(instance.root,'nim',presentationId);instance.play(activity);
-  $('loadingState').hidden=true;refreshMeta();applyView();
+  instance=next;characterPivot.add(instance.root);instance.root.position.set(0,0,0);provider.present(instance,currentPresentation());labInitStage='authored-mount';if(assetId==='nim')await applyAuthoredPresentation(instance.root,'nim',presentationId);instance.play(activity);
+  labInitStage='ready';$('loadingState').hidden=true;refreshMeta();applyView();
   setStatus(`${provider.label} listo · mismo CharacterDNA v1${provider.runtimeReady?'':' · A/B aislado'}`);
 }
 function nextSeed(){
@@ -325,7 +329,7 @@ window.__rpmxCharacterLabReferenceFit=async()=>{
 };
 
 window.__rpmxCharacterLabDebug=()=>({
-  version:4,assetId,presentationId,view,angle:$('angleSelect')?.value||null,
+  version:5,labInitStage,assetId,presentationId,view,angle:$('angleSelect')?.value||null,
   activity:$('animationSelect')?.value||'idle',propActivity:$('propActivitySelect')?.value||'auto',emotion:$('emotionSelect')?.value||null,dna:JSON.parse(JSON.stringify(dna)),
   visual:{authoredPresentation:instance?.root?.userData?.characterAuthoredPresentation?JSON.parse(JSON.stringify(instance.root.userData.characterAuthoredPresentation)):null,authoredPieces:instance?.root?.userData?.characterAuthoredPieces?[...instance.root.userData.characterAuthoredPieces]:[],presetId:instance?.root?.userData?.characterPresentationPresetId??null,outfitId:instance?.root?.userData?.characterOutfitId??null,costumeId:instance?.root?.userData?.characterCostumeId??null,costumeSlots:instance?.root?.userData?.characterCostumeSlots?JSON.parse(JSON.stringify(instance.root.userData.characterCostumeSlots)):null,costumeRenderable:instance?.root?.userData?.characterCostumeRenderable??null,baseAvatarId:instance?.root?.userData?.characterBaseAvatarId??null,visualVariant:instance?.root?.userData?.characterVisualVariant??null,nimCanon:instance?.root?.userData?.characterNimCanon??false,nimVersion:instance?.root?.userData?.characterNimVersion??null,skeletonPreserved:instance?.root?.userData?.characterSkeletonPreserved??instance?.root?.userData?.characterRobotSkeletonPreserved??null,premiumBase:instance?.root?.userData?.characterPremiumBase??false,premiumBaseRequested:instance?.root?.userData?.characterPremiumBaseRequested??false,premiumBaseFallback:instance?.root?.userData?.characterPremiumBaseFallback??false,premiumBaseSource:instance?.root?.userData?.characterPremiumBaseSource??null,premiumBaseError:instance?.root?.userData?.characterPremiumBaseError??null,premiumJaguarAvailable:instance?.root?.userData?.characterPremiumJaguarAvailable??false,premiumJaguarActive:instance?.root?.userData?.characterPremiumJaguarActive??false,premiumJaguarMeshCount:instance?.root?.userData?.characterPremiumJaguarMeshCount??0,premiumJaguarVisibleMeshes:instance?.root?.userData?.characterPremiumJaguarVisibleMeshes??0,premiumJaguarBaseOwnedHidden:instance?.root?.userData?.characterPremiumJaguarBaseOwnedHidden??false,jaguarBaseOwnedHidden:instance?.root?.userData?.characterJaguarBaseOwnedHidden??false,robotHeadVisible:instance?.root?.getObjectByName?.('robot-head-shell')?.visible??null,premiumJaguarSource:instance?.root?.userData?.characterPremiumJaguarSource??null,premiumJaguarError:instance?.root?.userData?.characterPremiumJaguarError??null,premiumFaceVisible:instance?.root?.getObjectByName?.('PREMIUM_FACE')?.visible??null,premiumFaceColor:instance?.root?.getObjectByName?.('PREMIUM_FACE')?.material?.color?.getHexString?.()??null,premiumHeadColor:instance?.root?.getObjectByName?.('PREMIUM_HEAD')?.material?.color?.getHexString?.()??null,premiumTorsoColor:instance?.root?.getObjectByName?.('PREMIUM_TORSO')?.material?.color?.getHexString?.()??null,premiumMeshCount:instance?.root?.userData?.characterRobotShell?.premium?instance.root.userData.characterRobotShell.meshes?.length??0:0,facePlateIntegrated:instance?.root?.userData?.characterFacePlateIntegrated??null,robotVisualProfile:instance?.root?.userData?.characterRobotVisualProfile?JSON.parse(JSON.stringify(instance.root.userData.characterRobotVisualProfile)):null,costumeVisualProfile:instance?.root?.userData?.characterCostumeVisualProfile?JSON.parse(JSON.stringify(instance.root.userData.characterCostumeVisualProfile)):null,jaguarHoodMetrics:instance?.root?.userData?.characterJaguarHoodMetrics?JSON.parse(JSON.stringify(instance.root.userData.characterJaguarHoodMetrics)):null,look:instance?.root?.userData?.characterLook?JSON.parse(JSON.stringify(instance.root.userData.characterLook)):null,lookFingerprint:instance?.root?.userData?.characterLookFingerprint??null,renderedProportions:instance?.root?.userData?.characterRenderedProportions?JSON.parse(JSON.stringify(instance.root.userData.characterRenderedProportions)):null,propId:instance?.root?.userData?.characterPresentationProp??null,carryPose:instance?.root?.userData?.characterPresentationCarryPose??null,faceExpression:instance?.root?.userData?.characterFaceExpression??null,mouthVisible:instance?.root?.userData?.characterMouthVisible??null,eyeScale:instance?.root?.userData?.characterEyeScale??null,eyeSpacingScale:instance?.root?.userData?.characterEyeSpacingScale??null,eyeShape:instance?.root?.userData?.characterEyeShape??null,emotionLevel:instance?.root?.userData?.characterEmotionLevel??null,emotionIntensity:instance?.root?.userData?.characterEmotionIntensity??null,emotionPose:instance?.root?.userData?.characterEmotionPose??null,animation:instance?.animation??null},
   costumeInventory:JSON.parse(JSON.stringify(costumeInventory)),costumeCatalog:collectibleCatalog({type:'costume'}).map(item=>({id:item.id,status:item.status,rarity:item.rarity})),
@@ -336,9 +340,11 @@ window.__rpmxCharacterLabDebug=()=>({
 });
 
 async function initializeLab(){
+  labInitStage='refresh-manifest';
   try{await refreshAuthoredManifest()}catch(error){console.warn('Authored character library unavailable',error)}
+  labInitStage='manifest-ready';
   if(assetId==='nim'&&requestedPresentation&&authoredPresentationKnown(requestedPresentation))presentationId=requestedPresentation;
-  buildControls();updateAssetMeta();
+  labInitStage='build-ui';buildControls();updateAssetMeta();
   await mountCharacter();
 }
 initializeLab().catch(error=>{console.error(error);$('loadingState').textContent='NO SE PUDO CARGAR EL HUMANOIDE';setStatus(error.message,'error')});
