@@ -376,6 +376,18 @@ window.__rpmxCharacterLabSkinnedGeometry=()=>{
   return {activity:$('animationSelect')?.value||'idle',body:{height,size:bodySize.toArray(),center:bodyCenter.toArray()},pieces};
 };
 
+window.__rpmxCharacterLabSetAuthoredVisibility=(ids=[])=>{
+  const root=instance?.root;if(!root)return false;
+  const set=new Set(Array.isArray(ids)?ids.map(String):[]);
+  const nodes=Array.isArray(root.userData?.characterAuthoredNodes)?root.userData.characterAuthoredNodes:[];
+  for(const node of nodes){
+    const id=String(node?.name||'').replace(/^AUTHORED_/,'');
+    node.visible=set.has(id);
+  }
+  root.updateMatrixWorld(true);
+  return true;
+};
+
 window.__rpmxCharacterLabGeometry=()=>{
   const root=instance?.root;if(!root)return null;
   const nodes=Array.isArray(root.userData?.characterAuthoredNodes)?root.userData.characterAuthoredNodes:[];

@@ -674,7 +674,7 @@
       "slot": "feet",
       "status": "approved",
       "runtimeReady": true,
-      "model": "skinned/nim_simple_shoes/model.glb",
+      "model": "skinned-v2/nim_simple_shoes/model.glb",
       "attach": {
         "mode": "skinned",
         "skeletonId": "nim_11bones_v1",
@@ -697,7 +697,7 @@
           1
         ]
       },
-      "version": "skinned_v1"
+      "version": "conformal_v2"
     },
     "nim_tropical_torso": {
       "id": "nim_tropical_torso",
@@ -770,7 +770,7 @@
       "slot": "torso",
       "status": "approved",
       "runtimeReady": true,
-      "model": "skinned/nim_waiter_shirt/model.glb",
+      "model": "skinned-v2/nim_waiter_shirt/model.glb",
       "attach": {
         "mode": "skinned",
         "skeletonId": "nim_11bones_v1",
@@ -793,7 +793,7 @@
           1
         ]
       },
-      "version": "skinned_v1"
+      "version": "conformal_v2"
     }
   },
   "slots": [
