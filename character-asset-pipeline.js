@@ -11,7 +11,7 @@ import {CHARACTER_BASE_AVATAR_ID,CHARACTER_CANONICAL_BODY_OVERRIDES,CHARACTER_HA
 import {GALAXY_ROBOT_VISUAL_STYLE} from './character-visual-style.js?v=3';
 import {CHARACTER_COSTUME_NONE,characterCostumeDefinition} from './character-costume-registry.js?v=1';
 import {renderCharacterCostume} from './character-costume-renderer.js?v=7';
-import {applyAuthoredPresentation,clearAuthoredPresentation} from './character-authored-library.js?v=2';
+import {applyAuthoredPresentation,clearAuthoredPresentation} from './character-authored-library.js?v=4';
 
 export const HUMANOID_ASSET_ID='kenney-mini-character-male-a-v1';
 export const HUMANOID_MODEL_URL=new URL('./character-assets/third-party/kenney-mini/character-male-a.glb',import.meta.url).href;
@@ -29,13 +29,16 @@ export const GALAXY_PREMIUM_BASE_FEATURE_KEY='rpmx.character.galaxyPremiumBase.v
 export const NIM_BASE_ASSET_ID='nim-base-v4';
 export const NIM_BASE_MODEL_URL=new URL('./character-assets/rpm/nim-base-v4.glb',import.meta.url).href;
 export const NIM_VISUAL_VARIANT_ID='nim-organic-unified-v4';
+export const NIM_CANON_ASSET_ID='nim-base-v5-canon-v5';
+export const NIM_CANON_MODEL_URL=new URL('./character-assets/rpm/nim-base-v5-canon-v5.glb',import.meta.url).href;
+export const NIM_CANON_VISUAL_VARIANT_ID='nim-canon-v5';
 export const HUMANOID_BASE_SCALE=1.05;
 export const HUMANOID_SUPPORTED_TRAITS=Object.freeze(['height','shoulders','torso','legs','head','skin','hairStyle','hairColor']);
 export const HUMANOID_ANIMATION_ALIASES=Object.freeze({
   idle:'idle',walk:'walk',sprint:'sprint',sit:'sit',pickup:'pick-up',interact:'interact-right'
 });
 
-let templatePromise=null,galaxyPremiumJaguarTemplatePromise=null,nimTemplatePromise=null;
+let templatePromise=null,galaxyPremiumJaguarTemplatePromise=null,nimTemplatePromise=null,nimCanonTemplatePromise=null;
 const rpmTemplatePromises=new Map();
 function loadTemplate(){
   if(!templatePromise){
@@ -66,11 +69,16 @@ function loadNimTemplate(){
   if(!nimTemplatePromise)nimTemplatePromise=new Promise((resolve,reject)=>new GLTFLoader().load(NIM_BASE_MODEL_URL,gltf=>resolve(gltf),undefined,reject));
   return nimTemplatePromise;
 }
+function loadNimCanonTemplate(){
+  if(!nimCanonTemplatePromise)nimCanonTemplatePromise=new Promise((resolve,reject)=>new GLTFLoader().load(NIM_CANON_MODEL_URL,gltf=>resolve(gltf),undefined,reject));
+  return nimCanonTemplatePromise;
+}
 export function preloadRPMBaseAsset(){return loadRPMTemplate()}
 export function preloadRPMCandidateAsset(){return loadRPMCandidateTemplate()}
 export function preloadGalaxyPremiumBaseAsset(){return loadGalaxyPremiumTemplate()}
 export function preloadGalaxyPremiumJaguarAsset(){return loadGalaxyPremiumJaguarTemplate()}
 export function preloadNimBaseAsset(){return loadNimTemplate()}
+export function preloadNimCanonAsset(){return loadNimCanonTemplate()}
 export function galaxyPremiumBaseEnabled(storage=globalThis.localStorage,search=globalThis.location?.search||''){
   try{const q=new URLSearchParams(String(search||'')),value=q.get('galaxyPremium');if(value==='1'||value==='true')return true;if(value==='0'||value==='false')return false}catch{}
   try{return storage?.getItem?.(GALAXY_PREMIUM_BASE_FEATURE_KEY)==='true'}catch{return false}
@@ -330,7 +338,7 @@ function paletteColor(preset,key,skinColor){
   return new THREE.Color(value??skinColor);
 }
 function isRPMBase(root){return String(root?.userData?.characterAssetId||'').startsWith('rpm-base-')}
-function isNimBase(root){return String(root?.userData?.characterAssetId||'')===NIM_BASE_ASSET_ID}
+function isNimBase(root){const id=String(root?.userData?.characterAssetId||'');return id===NIM_BASE_ASSET_ID||id===NIM_CANON_ASSET_ID}
 function isRPMCandidateV33(root){return String(root?.userData?.characterAssetId||'')===RPM_CANDIDATE_ASSET_ID}
 function isGalaxyRobot(root){return root?.userData?.characterVisualVariant===GALAXY_ROBOT_VARIANT_ID}
 function isGalaxyPremiumRoot(root){return isGalaxyRobot(root)&&root?.userData?.characterPremiumBase===true}
@@ -782,6 +790,11 @@ export async function createRPMCandidateInstance(options={}){const dna=canonical
 export async function createNimInstance(options={}){
   const instance=await createInstanceFromTemplate(await loadNimTemplate(),NIM_BASE_ASSET_ID,{...options,visualVariant:NIM_VISUAL_VARIANT_ID});
   instance.root.rotation.y=Math.PI;instance.root.userData.characterNimCanon=true;instance.root.userData.characterNimVersion=4;instance.root.userData.characterSkeletonPreserved=true;
+  return instance;
+}
+export async function createNimCanonInstance(options={}){
+  const instance=await createInstanceFromTemplate(await loadNimCanonTemplate(),NIM_CANON_ASSET_ID,{...options,visualVariant:NIM_CANON_VISUAL_VARIANT_ID});
+  instance.root.rotation.y=Math.PI;instance.root.userData.characterNimCanon=true;instance.root.userData.characterNimVersion=5;instance.root.userData.characterNimRuntimeRevision='v5';instance.root.userData.characterSkeletonPreserved=true;instance.root.userData.characterAuthoringBase='base_v1';
   return instance;
 }
 export async function createGalaxyRobotInstance(options={}){

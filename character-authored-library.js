@@ -103,8 +103,11 @@ function applyTransform(node,spec={}){
   node.scale.set(...scale.map(v=>Number(v)||1));
 }
 async function loadPieceTemplate(manifest,piece){
-  const absolute=new URL(String(piece.model||''),manifest.__baseUrl).href;
   if(!piece.model)throw new Error(`piece ${piece.id||'?'} model required`);
+  const url=new URL(String(piece.model),manifest.__baseUrl);
+  const revision=String(piece.revision||piece.version||'').trim();
+  if(revision)url.searchParams.set('rev',revision);
+  const absolute=url.href;
   if(!modelCache.has(absolute)){
     modelCache.set(absolute,new Promise((resolve,reject)=>{
       new GLTFLoader().load(absolute,gltf=>resolve(gltf.scene),undefined,reject);
@@ -121,7 +124,7 @@ function pieceIdsForPresentation(preset){
 
 export async function applyAuthoredPresentation(root,assetId,presentationId){
   clearAuthoredGroup(root);
-  const manifest=await loadAuthoredCharacterManifest(assetId);
+  const manifest=await loadAuthoredCharacterManifest(assetId,{refresh:true});
   const preset=manifest?.presentations?.[presentationId];
   if(!manifest||!preset||presentationId==='base')return {applied:false,count:0,presentationId:'base'};
 

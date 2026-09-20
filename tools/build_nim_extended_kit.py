@@ -45,6 +45,72 @@ def add_tube(name,a,b,radius,color):
     o=bpy.context.object;o.name=name
     o.rotation_mode="QUATERNION";o.rotation_quaternion=Vector((0,0,1)).rotation_difference(v.normalized())
     o.data.materials.append(mat(color));return o
+def add_jaguar_tail_curve():
+    # Continuous tapered tail in authoring X/Y/Z, attached rigidly to torso at runtime.
+    points=[
+        (.060,.050,.090),
+        (.093,.032,.132),
+        (.119,-.010,.171),
+        (.126,-.058,.202),
+        (.112,-.108,.222),
+        (.082,-.148,.216),
+    ]
+    radii=[1.00,.98,.91,.82,.70,.58]
+    cu=bpy.data.curves.new("jaguar_tail_curve","CURVE")
+    cu.dimensions="3D";cu.resolution_u=10;cu.bevel_depth=.018;cu.bevel_resolution=4;cu.resolution_u=12
+    sp=cu.splines.new("BEZIER");sp.bezier_points.add(len(points)-1)
+    for bp,p,r in zip(sp.bezier_points,points,radii):
+        bp.co=rt(p);bp.handle_left_type="AUTO";bp.handle_right_type="AUTO";bp.radius=r
+    o=bpy.data.objects.new("tail",cu);bpy.context.collection.objects.link(o);cu.materials.append(mat("jaguar"))
+    bpy.context.view_layer.objects.active=o;o.select_set(True)
+    bpy.ops.object.convert(target="MESH")
+    for poly in o.data.polygons:poly.use_smooth=True
+    # Soft graphite tip, visually continuous with the taper.
+    add_sphere("tail_tip",.015,points[-1],"graphite",(1.0,1.18,.90))
+    return o
+
+def add_open_hood_shell(name,center=(0,.1565,-.0035),radii=(.118,.133,.112),color="jaguar"):
+    # Canonical Nim head shell. Authoring axes are Three-style X/Y/Z; Blender uses X/-Z/Y.
+    import bmesh
+    cx,cy,cz=center;rx,ry,rz=radii
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=48,ring_count=28,location=rt(center))
+    o=bpy.context.object;o.name=name
+    # Blender XYZ corresponds to authoring X/Z/Y after rt().
+    o.scale=(rx,rz,ry)
+    bpy.ops.object.transform_apply(location=False,rotation=False,scale=True)
+    bm=bmesh.new();bm.from_mesh(o.data);bm.faces.ensure_lookup_table()
+    remove=[]
+    for f in bm.faces:
+        wc=o.matrix_world @ f.calc_center_median()
+        ax=float(wc.x); ay=float(wc.z); az=float(-wc.y)
+        # Open the negative-Z face plane. Keep brow/crown, cheek-side rim and nape.
+        # Wide face opening: remove most of the front hemisphere, not just a visor slot.
+        # This keeps both eyes visible from front and 3/4 while preserving crown, ears and nape.
+        aperture=(az < cz+rz*.18 and abs(ax-cx) < rx*.93 and cy-ry*.78 < ay < cy+ry*.64)
+        if aperture: remove.append(f)
+    bmesh.ops.delete(bm,geom=remove,context='FACES')
+    bm.to_mesh(o.data);bm.free();o.data.update()
+    solid=o.modifiers.new("hood_thickness","SOLIDIFY");solid.thickness=.007;solid.offset=0.0;solid.use_even_offset=True
+    bpy.context.view_layer.objects.active=o;bpy.ops.object.modifier_apply(modifier=solid.name)
+    bevel=o.modifiers.new("hood_soft_rim","BEVEL");bevel.width=.0025;bevel.segments=2
+    bpy.ops.object.modifier_apply(modifier=bevel.name)
+    for poly in o.data.polygons: poly.use_smooth=True
+    o.data.materials.append(mat(color));return o
+
+def add_jaguar_hood_details():
+    # Ears sit above the canonical crown; inner ears remain visible from the face side.
+    add_sphere("ear_l",.033,(-.078,.286,.004),"jaguar",(.86,1.22,.72))
+    add_sphere("ear_r",.033,( .078,.286,.004),"jaguar",(.86,1.22,.72))
+    add_sphere("inner_ear_l",.018,(-.078,.286,-.019),"graphite",(.72,1.00,.40))
+    add_sphere("inner_ear_r",.018,( .078,.286,-.019),"graphite",(.72,1.00,.40))
+    # Small organic spots kept on crown/sides, never across the eye opening.
+    for i,(x,y,z,s) in enumerate([
+        (-.047,.264,-.045,.012),(.050,.265,-.040,.011),
+        (-.094,.218,-.012,.012),(.096,.214,-.006,.011),
+        (-.102,.151,.033,.011),(.102,.158,.038,.010),
+        (-.050,.248,.075,.011),(.056,.238,.081,.010),
+    ]):
+        add_sphere(f"spot_{i}",s,(x,y,z),"graphite",(1.0,.78,.42))
 def export(pid,builders):
     if ONLY and pid not in ONLY:return
     reset()
@@ -81,19 +147,11 @@ export("nim_delivery_pack",[
  lambda:add_tube("strap_r",(.060,.145,.080),(.060,.035,.080),.010,"sand"),
 ])
 export("nim_jaguar_tail",[
- lambda:add_tube("tail1",(.065,.035,.095),(.105,.000,.155),.018,"jaguar"),
- lambda:add_tube("tail2",(.105,.000,.155),(.120,-.055,.195),.017,"jaguar"),
- lambda:add_tube("tail3",(.120,-.055,.195),(.095,-.105,.215),.015,"jaguar"),
- lambda:add_sphere("tip",.017,(.095,-.105,.215),"graphite"),
+ add_jaguar_tail_curve,
 ])
 export("nim_jaguar_hood",[
- # Open hood: rear/top/side shell leaves the negative-Z face/visor plane unobstructed.
- lambda:add_box("hood_back",(.190,.135,.034),(0,.120,.105),"jaguar"),
- lambda:add_box("hood_top",(.195,.040,.090),(0,.188,.055),"jaguar"),
- lambda:add_box("hood_side_l",(.032,.125,.092),(-.098,.120,.045),"jaguar"),
- lambda:add_box("hood_side_r",(.032,.125,.092),(.098,.120,.045),"jaguar"),
- lambda:add_sphere("ear_l",.032,(-.073,.215,.060),"jaguar",(.86,1.35,.65)),
- lambda:add_sphere("ear_r",.032,(.073,.215,.060),"jaguar",(.86,1.35,.65)),
+ lambda:add_open_hood_shell("hood_shell"),
+ add_jaguar_hood_details,
 ])
 # Authoring-only clothing blockouts; not published runtime-ready.
 export("nim_waiter_shirt",[lambda:add_box("shirt",(.215,.155,.025),(0,.085,-.082),"white")])
