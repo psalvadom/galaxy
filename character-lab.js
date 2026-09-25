@@ -302,7 +302,7 @@ $('animationSelect').addEventListener('change',async event=>{
 });
 $('propActivitySelect')?.addEventListener('change',event=>{try{currentProvider().present(instance,currentPresentation());setStatus(`Carga ${event.target.options[event.target.selectedIndex]?.textContent||event.target.value}`)}catch(error){setStatus(error.message,'error')}});
 canvas.addEventListener('pointerdown',event=>{if(view!=='studio')return;dragging=true;lastX=event.clientX;canvas.setPointerCapture?.(event.pointerId)});
-canvas.addEventListener('pointermove',event=>{if(!dragging||view!=='studio')return;studioYaw+=(event.clientX-lastX)*.008;lastX=event.clientX;characterPivot.rotation.y=studioYaw});
+canvas.addEventListener('pointermove',event=>{if(!dragging||view!=='studio')return;studioYaw+=(event.clientX-lastX)*.008;lastX=event.clientX;characterPivot.rotation.y=studioYaw;const angleSelect=$('angleSelect');if(angleSelect)angleSelect.value='custom'});
 const stopDrag=()=>{dragging=false};canvas.addEventListener('pointerup',stopDrag);canvas.addEventListener('pointercancel',stopDrag);
 function resize(){
   const width=Math.max(1,canvas.clientWidth),height=Math.max(1,canvas.clientHeight);
