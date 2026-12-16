@@ -10,3 +10,15 @@ DirectoryIndex index.html
     Header always set Cache-Control "no-store, max-age=0"
   </FilesMatch>
 </IfModule>
+
+# Keep negotiated compression limited to static resources. PHP responses stay untouched.
+<FilesMatch "\.(js|css|json|svg)$">
+  <IfModule mod_filter.c>
+    <IfModule mod_brotli.c>
+      AddOutputFilterByType BROTLI_COMPRESS application/javascript text/javascript text/css application/json image/svg+xml
+    </IfModule>
+    <IfModule mod_deflate.c>
+      AddOutputFilterByType DEFLATE application/javascript text/javascript text/css application/json image/svg+xml
+    </IfModule>
+  </IfModule>
+</FilesMatch>

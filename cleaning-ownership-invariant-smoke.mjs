@@ -1,3 +1,4 @@
+import {hasAppModule} from './tools/asset-versions.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
@@ -39,5 +40,5 @@ const activeIndex=ctx.staffJobs.waiter.tableIndex;
 assert.equal(ctx.api.reconcileCleaningOwnership(),0,'active cleaning owner is preserved');
 assert.equal(records[activeIndex].state,'cleaning');
 assert(app.includes('updateTables(dt);reconcileCleaningOwnership();if(!manualMoves.has(\'waiter\'))updateWaiter(dt)'), 'ownership invariant runs before staff dispatch');
-assert(html.includes('app.js?v=192'),'cache guard v180');
+assert(hasAppModule(html),'app module cache guard');
 console.log('cleaning-ownership-invariant-smoke PASS');

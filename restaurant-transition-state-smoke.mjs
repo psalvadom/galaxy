@@ -1,8 +1,9 @@
+import {hasAppModule} from './tools/asset-versions.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 const app=fs.readFileSync(new URL('./app.js',import.meta.url),'utf8');
 const html=fs.readFileSync(new URL('./index.html',import.meta.url),'utf8');
-assert(html.includes('app.js?v=192'));
+assert(hasAppModule(html));
 assert(app.includes('function clearRestaurantInteractionContext()'));
 assert(app.includes("document.body.classList.remove('build-mode','furniture-open','mobile-blocking-modal','mobile-owner-sheet','operation-context')"));
 assert(app.includes('furniturePanelOpen=false;buildStaffPaletteOpen=false'));

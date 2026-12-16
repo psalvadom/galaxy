@@ -1,3 +1,4 @@
+import {hasAppModule} from './tools/asset-versions.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
@@ -49,5 +50,5 @@ ctx.workers.busser.exhausted=false; ctx.staffManualMoves.set('busser',{target:{}
 assert.equal(cleanCount(ctx.api.waiterCandidates()),2,'temporarily unavailable busser: waiter fallback');
 assert(app.includes("const workerKey=next.kind==='clean'&&busserOwnsCleaningQueue()?'busser':'waiter'"),'manual priority follows queue ownership');
 assert(app.includes("staffJobs.waiter.kind==='clean'?'LIMPIA'"),'waiter fallback cleaning is labeled LIMPIA');
-assert(html.includes('app.js?v=192'),'cache guard v177');
+assert(hasAppModule(html),'app module cache guard');
 console.log('cleaning-role-authority-smoke PASS');

@@ -1,3 +1,4 @@
+import {STYLES,hasAppModule} from './tools/asset-versions.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 const app=fs.readFileSync(new URL('./app.js',import.meta.url),'utf8');
@@ -11,5 +12,5 @@ assert(css.includes('.roomZoomGroup{display:none!important}'));
 assert(app.includes("function moneyTone(direction='in',amount=0)"));
 assert(app.includes("new Set(['sale','asset_purchase','asset_sale','staff_shift','extraordinary'])"));
 assert(app.includes("moneyTone('in',result.quote.salePrice)")&&app.includes("moneyTone('out',price)"));
-assert(html.includes('app.js?v=192')&&html.includes('styles.css?v=83'));
+assert(hasAppModule(html)&&html.includes(STYLES));
 console.log('contextual-operation-ui-smoke PASS');

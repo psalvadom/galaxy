@@ -1,3 +1,4 @@
+import {GEO_SCRIPT} from './tools/asset-versions.mjs';
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 
@@ -13,7 +14,10 @@ assert.ok(guardAt >= 0 && viewerAt > guardAt, 'Story QA must exit before Cesium 
 assert.match(geo, /__rpmxGeoDisabled = 'story-zero-qa-three-only'/);
 assert.doesNotMatch(cesium, /\(0,eval\)\("this"\)/, 'Cesium must not use eval for global object detection');
 assert.match(cesium, /this\|\|globalThis/);
-assert.match(index, /Cesium\.js\?v=1146/);assert.match(index, /geo\.js\?v=40/);
+assert.match(index, /Cesium\.js\?v=1146/);assert.ok(index.includes(GEO_SCRIPT));
+assert.ok(index.includes('data-cesium-src="./vendor/cesium/Cesium.js?v=1146"'));
+assert.ok(!index.includes('<script src="./vendor/cesium/Cesium.js'));
+assert.ok(geo.includes('viewer.useDefaultRenderLoop = false') && geo.includes('viewer.useDefaultRenderLoop = true'));
 assert.match(app, /function startStoryZeroLocationPicker/);assert.match(app, /projectGeoToPlanet\(saved\.lat,saved\.lng\)/);
 assert.match(htaccess, /script-src 'self' 'wasm-unsafe-eval' blob:/, 'Cesium classic workers import blob scripts');
 assert.match(htaccess, /style-src-elem 'self' 'sha256-gM2CWYHXIHTu7Ts6ncwv0GMWZ9LXGrz2qqqjyuDojl8='/, 'Cesium injected style element must be hash-scoped');

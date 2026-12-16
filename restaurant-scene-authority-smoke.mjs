@@ -1,3 +1,4 @@
+import {STYLES,hasAppModule,GEO_SCRIPT} from './tools/asset-versions.mjs';
 import fs from 'node:fs';
 const app=fs.readFileSync('./app.js','utf8');
 const css=fs.readFileSync('./styles.css','utf8');
@@ -11,6 +12,6 @@ must(app.includes("mode='restaurant';activateRestaurantSceneAuthority();resize()
 must(app.includes("mode='restaurant';simTime=0")&&app.includes("activateRestaurantSceneAuthority();scenarioEntityLayer.visible=false"),'setup shell does not activate scene authority');
 must(css.includes('body.restaurant-scene-active #geoWorld{opacity:0!important;pointer-events:none!important}'),'CSS does not suppress GEO');
 must(css.includes('body.restaurant-scene-active #world{opacity:1!important;pointer-events:auto!important}'),'CSS does not force Three canvas');
-must(geo.includes("if (document.body.classList.contains('restaurant-scene-active')) container.classList.add('geo-hidden');"),'late GEO init ignores restaurant authority');
-must(html.includes('app.js?v=192')&&html.includes('styles.css?v=83')&&html.includes('geo.js?v=40'),'cache versions not bumped');
+must(geo.includes("if (!wantsMap()) hide();")&&geo.includes(".restaurant-scene-active")&&geo.includes("if (wantsMap() && window.Cesium) createViewer();"),'late GEO init ignores restaurant authority');
+must(hasAppModule(html)&&html.includes(STYLES)&&html.includes(GEO_SCRIPT),'cache versions not bumped');
 console.log('restaurant-scene-authority-smoke PASS');

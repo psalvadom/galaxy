@@ -1,3 +1,4 @@
+import {STYLES,hasAppModule} from './tools/asset-versions.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {FURNITURE_CATALOG_VERSION,furnitureCatalog} from './furniture-catalog.js';
@@ -16,7 +17,7 @@ assert(catalog.some(x=>x.definitionId==='dining.stool.high'&&x.available&&x.pric
 assert(catalog.some(x=>x.definitionId==='furniture.pickup-shelf'));
 assert(html.includes('id="furniturePanel"')&&html.includes('MI MOBILIARIO')&&html.includes('TIENDA'));
 assert(html.includes('id="roomBuildBuyTable"')&&html.includes('MOBILIARIO'));
-assert(html.includes('app.js?v=192')&&html.includes('styles.css?v=83'));
+assert(hasAppModule(html)&&html.includes(STYLES));
 assert(app.includes("furniture-catalog.js?v=4")&&app.includes('function renderFurniturePanel()'));
 assert(app.includes("MOBILIARIO · ${installed}/${limit}"));
 assert(app.includes("data-furniture-action=\"install\"")&&app.includes("data-furniture-action=\"buy\""));

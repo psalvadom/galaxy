@@ -1,3 +1,4 @@
+import {STYLES,hasAppModule} from './tools/asset-versions.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 const app=fs.readFileSync(new URL('./app.js',import.meta.url),'utf8');
@@ -8,5 +9,5 @@ assert(app.includes("localStorage.removeItem(STORY_ZERO_QA_KEY)"));
 assert(app.includes("cleanUrl.searchParams.delete('storyfresh')"));
 assert(app.includes("STORY_ZERO_QA?storyZeroRepository.initialize('qa-player')"));
 assert(app.includes("STORY_ZERO_QA?{key:STORY_ZERO_QA_KEY}:{}"));
-assert(html.includes('styles.css?v=83')&&html.includes('app.js?v=192'));
-console.log('story-zero-qa-gate-smoke PASS',JSON.stringify({isolatedStorage:true,legacyUntouched:true,freshReset:true,app:156,css:75}));
+assert(html.includes(STYLES)&&hasAppModule(html));
+console.log('story-zero-qa-gate-smoke PASS',JSON.stringify({isolatedStorage:true,legacyUntouched:true,freshReset:true,appModule:hasAppModule(html),css:STYLES}));

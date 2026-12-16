@@ -1,9 +1,10 @@
+import {CHARACTER_RUNTIME} from './tools/asset-versions.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 
 const app=fs.readFileSync('./app.js','utf8');
 const required=[
-  "from './character-runtime.js?v=16'",
+  "from '"+CHARACTER_RUNTIME+"'",
   "g.userData.primitiveVisualNodes=[body,head]",
   "person.userData.primitiveVisualNodes.push(m)",
   'const sharedCharacterDNA=customizeCharacterDNA',

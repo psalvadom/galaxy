@@ -9,11 +9,44 @@
     window.__rpmxGeoDisabled = 'story-zero-qa-three-only';
     return;
   }
-  if (!container || !window.Cesium) return;
+  if (!container) return;
+  const source = document.currentScript.dataset.cesiumSrc;
+  let pending = false;
+  window.__rpmxGeoReady = false;
 
-  try {
+  // A catalog request or a scene transition may finish while Cesium downloads.
+  // Read the current scene again before creating the second WebGL context.
+  function wantsMap() {
+    return !document.hidden && !document.body.matches(
+      '.restaurant-scene-active,.quick-mode,.story-zero-location-picker,.story-zero-setup-shell,.world-diorama-mode'
+    );
+  }
+
+  window.__rpmxLoadGeo = function requestMap() {
+    if (!wantsMap() || pending || window.__rpmxGeoReady) return;
+    if (window.Cesium) return createViewer();
+    const script = document.createElement('script');
+    script.src = source;
+    script.async = true;
+    script.fetchPriority = 'low';
+    pending = true;
+    script.onload = () => {
+      pending = false;
+      if (wantsMap() && window.Cesium) createViewer();
+    };
+    script.onerror = () => {
+      pending = false;
+      script.remove();
+      console.warn('[RPMX GEO] Se mantiene la vista de Three.js.');
+    };
+    document.head.append(script);
+  };
+
+  function createViewer() {
+   let viewer;
+   try {
     const Cesium = window.Cesium;
-    const viewer = new Cesium.Viewer(container, {
+    viewer = new Cesium.Viewer(container, {
       animation: false,
       timeline: false,
       baseLayerPicker: false,
@@ -125,18 +158,32 @@
 
     function show() {
       container.classList.remove('geo-hidden');
+      if (!viewer.useDefaultRenderLoop) viewer.useDefaultRenderLoop = true;
       viewer.resize();
       viewer.scene.requestRender();
     }
-    function hide() { container.classList.add('geo-hidden'); }
+    function hide() {
+      container.classList.add('geo-hidden');
+      if (viewer.useDefaultRenderLoop) viewer.useDefaultRenderLoop = false;
+    }
+
+    // The synchronous catalog callback may already have run with no viewer.
+    if (window.__rpmxQuickScenarios) syncRestaurants(window.__rpmxQuickScenarios);
+    const quick = !document.getElementById('quickModePane')?.hidden;
+    setLegacyRestaurantVisible(!quick && params.get('storyzero') !== '1');
+    if (quick && window.__rpmxSelectedQuickScenario) focusRestaurant(window.__rpmxSelectedQuickScenario);
 
     window.__rpmxGeo = { active: true, viewer, show, hide, restaurant, focusRestaurant, syncRestaurants, setActiveScenario, setLegacyRestaurantVisible, scenarioRestaurants };
     window.__rpmxGeoReady = true;
     document.body.classList.add('geo-ready');
-    if (document.body.classList.contains('restaurant-scene-active')) container.classList.add('geo-hidden');
+    if (!wantsMap()) hide();
     viewer.scene.requestRender();
-  } catch (error) {
+   } catch (error) {
+    if (viewer && !viewer.isDestroyed()) viewer.destroy();
+    document.body.classList.remove('geo-ready');
+    delete window.__rpmxGeo;
     console.error('[RPMX GEO] Cesium fallback to Three world:', error);
     window.__rpmxGeoReady = false;
+   }
   }
 })();

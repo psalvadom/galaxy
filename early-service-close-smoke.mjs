@@ -1,3 +1,4 @@
+import {hasAppModule} from './tools/asset-versions.mjs';
 import fs from 'node:fs';
 import {deriveEarlyServiceClosePlan,effectiveCloseCustomerCount} from './early-service-close-engine.js';
 
@@ -17,7 +18,7 @@ const app=fs.readFileSync(new URL('./app.js',import.meta.url),'utf8');
 const html=fs.readFileSync(new URL('./index.html',import.meta.url),'utf8');
 const checks={
  control:html.includes('id="closeServiceBtn"')&&html.includes('CERRAR SERVICIO'),
- cache:html.includes('app.js?v=192'),
+ cache:hasAppModule(html),
  sharedClose:app.includes("function closeServiceForDay(reason='scheduled')"),
  early:app.includes("closeServiceForDay('early')"),
  scheduled:app.includes("closeServiceForDay('scheduled')"),

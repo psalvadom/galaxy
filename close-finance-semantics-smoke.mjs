@@ -1,3 +1,4 @@
+import {hasAppModule} from './tools/asset-versions.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
@@ -22,7 +23,7 @@ assert.equal(ctx.api.closeAssetFlowText(-34000,money),'venta de activos +$34,000
 assert.equal(ctx.api.closeAssetFlowText(12000,money),'inversión −$12,000');
 assert.equal(ctx.api.closeAssetFlowText(0,money),'');
 assert(html.includes('± Compra/venta de activos'),'financial detail labels asset cash flow neutrally');
-assert(html.includes('app.js?v=192'),'cache guard v182');
+assert(hasAppModule(html),'app module cache guard');
 assert(app.includes('resultado operativo ${signed(c.finance.operatingNet)}'),'compact close separates operating result');
 assert(app.includes('caja final ${money(c.finance.cashAfter)}'),'compact close names ending cash explicitly');
 console.log('close-finance-semantics-smoke PASS');

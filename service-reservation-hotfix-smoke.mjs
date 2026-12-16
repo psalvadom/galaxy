@@ -1,3 +1,4 @@
+import {hasAppModule} from './tools/asset-versions.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 const app=fs.readFileSync(new URL('./app.js',import.meta.url),'utf8');
@@ -14,5 +15,5 @@ assert(app.includes("storeTableAssetBtn.textContent=canRemove?'ALMACENAR'"),'ass
 assert(app.includes("installStoredTableBtn.textContent='USA MI MOBILIARIO'")&&app.includes("bar?'BARRA ALMACENADA':'MESA ALMACENADA'"),'asset state copy updated');
 assert(html.includes('id="storeTableAssetBtn">ALMACENAR</button>'),'html fallback copy updated');
 assert(lobby.includes('almacenadas'),'lobby inventory copy updated');
-assert(html.includes('app.js?v=192')&&app.includes('story-zero-lobby.js?v=9'),'cache guards bumped');
+assert(hasAppModule(html)&&app.includes('story-zero-lobby.js?v=9'),'cache guards bumped');
 console.log('service-reservation-hotfix-smoke PASS');

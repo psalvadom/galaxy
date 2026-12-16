@@ -53,7 +53,9 @@ try{
  result.steps.reload1=await page.evaluate(()=>({revision:JSON.parse(localStorage.getItem('rpmx.story-portfolio.qa.v1'))?.revision,mode:__rpmxDebug.mode()}));
  assert.equal(result.steps.reload1.revision,1);
  await page.$eval('[data-story-id="browser-gate-r1"] button',el=>el.click());
- await page.waitForFunction(()=>window.__rpmxDebug?.state?.().dayPreparing===true&&document.body.classList.contains('restaurant-scene-active'),{timeout:15000});
+ await page.waitForFunction(()=>window.__rpmxDebug?.mode?.().phase==='preopen'&&
+   window.__rpmxDebug?.state?.().dayPreparing===true&&document.body.classList.contains('restaurant-scene-active')&&
+   document.querySelector('#openDayBtn')?.getClientRects().length>0,{timeout:15000});
  result.steps.preopen=await page.evaluate(()=>({mode:__rpmxDebug.mode(),state:__rpmxDebug.state(),body:document.body.className}));
  assert.equal(result.steps.preopen.state.currentDay,1);assert.equal(result.steps.preopen.state.dayPreparing,true);
  await page.$eval('#openDayBtn',el=>el.click());
@@ -129,7 +131,9 @@ try{
  result.steps.reload2=await page.evaluate(()=>({revision:JSON.parse(localStorage.getItem('rpmx.story-portfolio.qa.v1'))?.revision,button:document.querySelector('[data-story-id="browser-gate-r1"] button')?.textContent}));
  assert.equal(result.steps.reload2.button,'CONTINUAR');
  await page.$eval('[data-story-id="browser-gate-r1"] button',el=>el.click());
- await page.waitForFunction(()=>window.__rpmxDebug?.state?.().currentDay===2&&window.__rpmxDebug.state().dayPreparing===true&&document.body.classList.contains('restaurant-scene-active'),{timeout:15000});
+ await page.waitForFunction(()=>window.__rpmxDebug?.mode?.().phase==='preopen'&&
+   window.__rpmxDebug?.state?.().currentDay===2&&window.__rpmxDebug.state().dayPreparing===true&&
+   document.body.classList.contains('restaurant-scene-active')&&document.querySelector('#openDayBtn')?.getClientRects().length>0,{timeout:15000});
  result.steps.persisted=await page.evaluate(()=>({mode:__rpmxDebug.mode(),state:__rpmxDebug.state(),revision:JSON.parse(localStorage.getItem('rpmx.story-portfolio.qa.v1'))?.revision}));
  assert.equal(result.steps.persisted.state.currentDay,2);assert.equal(result.steps.persisted.state.dayPreparing,true);assert(result.steps.persisted.revision>=result.steps.reload2.revision,'repository revision must be monotonic after resume');
  await page.screenshot({path:path.join(qaDir,'browser-release-gate.png'),fullPage:true});

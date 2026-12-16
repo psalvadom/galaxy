@@ -1,3 +1,4 @@
+import {hasAppModule} from './tools/asset-versions.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 const app=fs.readFileSync(new URL('./app.js',import.meta.url),'utf8');
@@ -9,5 +10,5 @@ const block=app.slice(start,end);
 assert(block.includes('const inv=furnitureInventorySummary()'),'render owns inventory snapshot in scope');
 assert(block.includes('inv.tables.installed')&&block.includes('storedSeatSaleAction(entry,inv,rate)'),'surface and seat branches use scoped inventory');
 const helperStart=app.indexOf('function storedSeatSaleAction('),helperEnd=app.indexOf('function renderFurniturePanel()',helperStart);const helper=app.slice(helperStart,helperEnd);assert(helper.includes('inv.stools.stored')&&helper.includes('inv.chairs.stored'),'seat helper uses same scoped inventory for stool/chair');
-assert(html.includes('app.js?v=192'),'cache guard bumped');
+assert(hasAppModule(html),'cache guard bumped');
 console.log('furniture-panel-render-hotfix-smoke PASS');

@@ -829,3 +829,20 @@ body.build-mode .tableAssetActions #buyTableAssetBtn,body.build-mode .tableAsset
 /* Restaurant scene authority: never allow late GEO/world layers to cover the restaurant. */
 body.restaurant-scene-active #geoWorld{opacity:0!important;pointer-events:none!important}
 body.restaurant-scene-active #world{opacity:1!important;pointer-events:auto!important}
+
+/* Keep a 12px gap before the centered staff strip, even when it reaches its 660px cap. */
+@media (min-width:761px){
+  body.restaurant-scene-active .taskHud{
+    width:clamp(174px,calc(50vw - 366px),390px);
+    overflow-wrap:anywhere;
+  }
+}
+@media (max-width:760px){
+  body.restaurant-scene-active .taskHud:has(.closeDayBtn:not([hidden])){
+    max-height:none;
+  }
+  body.restaurant-scene-active .taskHud .closeDayBtn{
+    margin-top:6px;
+    min-height:44px;
+  }
+}
