@@ -29,7 +29,7 @@ globalThis.fetch=async request=>{
 const actorRoot=new THREE.Group(),dna=generateCharacterDNA(42);
 const v=new THREE.Vector3();
 const position=n=>n.getWorldPosition(new THREE.Vector3());
-for(const roleId of ['cook','waiter','busser','dishwasher','local','player','explorer','jaguar','base']){
+for(const roleId of ['cook','waiter','owner','busser','dishwasher','local','player','explorer','jaguar','base']){
   const presentation={roleId,activity:'idle',emotion:'NEUTRAL'};
   const handle=await adapter.mount({actorRoot,characterId:roleId,dna,presentation});
   const root=handle.instance.root,find=name=>root.getObjectByName(name);
@@ -41,7 +41,7 @@ for(const roleId of ['cook','waiter','busser','dishwasher','local','player','exp
   };
   sample(0);
   const apron=find('YUM_KAAX_APRON'),tail=find('YUM_KAAX_TAIL');
-  if(['cook','waiter','dishwasher','busser'].includes(roleId))assert.ok(apron);
+  if(['cook','waiter','owner','dishwasher','busser'].includes(roleId))assert.ok(apron);
   if(apron){
     assert.equal(apron.parent.name,'torso');
     const a=apron.geometry.attributes.position,bib=[],belt=[];
@@ -52,7 +52,7 @@ for(const roleId of ['cook','waiter','busser','dishwasher','local','player','exp
     assert.ok(Math.min(...bib)>.025&&Math.max(...bib)>.05,roleId+' bib faces forward');
     assert.ok(Math.min(...belt)<-.075&&Math.max(...belt)>.07,roleId+' belt wraps waist');
   }
-  if(roleId==='waiter')assert.equal(find('YUM_KAAX_TRAY').visible,false,'no tray at rest');
+  if(['waiter','owner'].includes(roleId))assert.equal(find('YUM_KAAX_TRAY').visible,false,'no tray at rest');
   if(roleId==='jaguar')assert.ok(new THREE.Box3().setFromObject(tail).max.z<0,'tail');
   if(['player','dishwasher','busser'].includes(roleId))assert.ok(position(find('YUM_KAAX_HEADWEAR').children[1]).z>.07,'cap bill');
   if(roleId==='cook'){
@@ -88,7 +88,7 @@ for(const roleId of ['cook','waiter','busser','dishwasher','local','player','exp
         assert.ok(offset.z>.055,roleId+' '+activity+' '+name+' faces +Z');
       }
     }
-    if(roleId==='waiter'&&['walk','interact'].includes(activity)){
+    if(['waiter','owner'].includes(roleId)&&['walk','interact'].includes(activity)){
       const tray=find('YUM_KAAX_TRAY');
       assert.ok(tray.visible&&position(tray).z>.09,'tray in front of waiter');
     }
@@ -104,7 +104,7 @@ for(const roleId of ['cook','waiter','busser','dishwasher','local','player','exp
   }
   adapter.dispose(handle);
 }
-console.log('NIM studio and restaurant orientation verified for all nine roles');
+console.log('NIM studio and restaurant orientation verified for all ten roles');
 
 // Check the actual skinned surface. The hand bone origin alone missed the
 // forearm twisting into the hips on the v5 rig.

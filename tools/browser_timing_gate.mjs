@@ -121,9 +121,47 @@ async function renamedListing(){
     console.log('browser-live-listing PASS',id);
   }finally{await page.close()}
 }
+// Same URL, different entrance. Exercise career without seeding or replacing a save.
+async function personalRestaurant(){
+  const page=await browser.newPage();
+  try{
+    page.setDefaultTimeout(50000);
+    page.on('pageerror',e=>errors.push(String(e)));
+    await page.setViewport({width:1180,height:760});
+    await page.goto(new URL('?restaurante=la-casa-de-yum-kaax',origin).href,{waitUntil:'domcontentloaded'});
+    await page.waitForFunction(()=>window.__rpmxQuickScenarios?.length&&window.__rpmxWorldReady);
+    const click=selector=>page.$eval(selector,el=>el.click());
+    await click('#careerModeTab');
+    await click('#careerModeBtn');
+    const ready=()=>page.waitForFunction(()=>window.__rpmxRoomRendering().art==='yum-kaax'&&
+      ['owner','cook','waiter'].every(id=>window.__rpmxNimPilot()?.mounted.includes(id)));
+    await click('#focusRestaurant');
+    await ready();
+    const status=()=>page.evaluate(()=>({
+      mode:window.__rpmxDebug.mode().gameMode,day:document.querySelector('#modeLabel').textContent,
+      cash:document.querySelector('#cash').textContent,studio:!document.querySelector('#nimStudioButton').hidden
+    }));
+    const start=await status();
+    assert.equal(start.mode,'career');
+    assert.match(start.day,/DÍA 18/);
+    assert.equal(start.cash,'$182,000');
+    assert.equal(start.studio,true);
+    const saved=()=>page.evaluate(()=>JSON.stringify(localStorage));
+    const initial=await saved();
+    await click('#worldMode');
+    await page.waitForFunction(()=>!window.__rpmxNimPilot()&&window.__rpmxRoomRendering().art==='classic');
+    assert.equal(await saved(),initial);
+    await click('#focusRestaurant');
+    await ready();
+    assert.deepEqual(await status(),start);
+    assert.deepEqual(await page.evaluate(()=>window.__rpmxNimPilot().failed),[]);
+    console.log('browser-personal-restaurant PASS',JSON.stringify(start));
+  }finally{await page.close()}
+}
 try{
   await scenario(960,false);
   await scenario(390,true);
   await renamedListing();
+  await personalRestaurant();
   assert.deepEqual(errors,[]);
 }finally{await browser.close()}

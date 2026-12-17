@@ -1,5 +1,5 @@
 import * as THREE from './vendor/three.module.js';
-import {yumKaaxNimAdapter} from './yum-kaax-nim-wardrobe.js?v=4';
+import {yumKaaxNimAdapter} from './yum-kaax-nim-wardrobe.js?v=5';
 import {generateCharacterDNA} from './character-contracts.js';
 const canvas=document.querySelector('#stage'),status=document.querySelector('#status');
 const renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true});

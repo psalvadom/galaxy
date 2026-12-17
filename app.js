@@ -649,6 +649,18 @@ function usesYumKaaxArt(scenario){
   return scenario?.id==='yum-kaax-quick-01'||
     (scenario?.id==='rpm-live-36'&&scenario.restaurant?.slug==='kaak');
 }
+// The original "Mi restaurante" has no listing or scenario. Story Zero
+// has a separate asset lifecycle and may not own its kitchen or counter.
+function isPersonalDiningRoom(){
+  return gameMode==='career'&&!STORY_ZERO_ENABLED;
+}
+function hasDiningRoomArt(){
+  return isPersonalDiningRoom()||(gameMode==='quick'&&usesYumKaaxArt(currentScenario));
+}
+function visualCrew(){
+  // Keep the operator out of the payroll, routing and hiring collections.
+  return isPersonalDiningRoom()?{owner:{mesh:ownerPerson},...workers}:workers;
+}
 function openQuickLink(){
   const slug=new URLSearchParams(location.search).get('restaurante');
   if(!slug||mode!=='world'||modeSelectEl.classList.contains('hidden'))return;
@@ -699,7 +711,7 @@ let roomCameraMode='front';
 function roomZoomPercent(){const vp=viewportProfile(),r=Math.max(.01,roomCam.targetRadius);return Math.max(50,Math.min(160,Math.round(vp.roomRadius/r*100)))}function syncRoomCameraControls(){roomFrontViewBtn?.classList.toggle('active',roomCameraMode==='front');roomTopViewBtn?.classList.toggle('active',roomCameraMode==='top');if(roomZoomLabel)roomZoomLabel.textContent=`${roomZoomPercent()}%`}function adjustRoomZoom(direction=1){const vp=viewportProfile(),factor=direction>0?.88:1.14;roomCam.targetRadius=THREE.MathUtils.clamp(roomCam.targetRadius*factor,vp.roomMin,vp.roomMax);syncRoomCameraControls();return roomCam.targetRadius}
 function restaurantFrontRadius(vp){
   // Leave room for the waiter and status tags on narrow portrait screens.
-  if(!roomArtRequest||gameMode!=='quick'||!usesYumKaaxArt(currentScenario))return vp.roomRadius;
+  if(!roomArtRequest||!hasDiningRoomArt())return vp.roomRadius;
   const aspect=canvas.clientWidth/Math.max(1,canvas.clientHeight);
   return Math.min(vp.roomMax,vp.roomRadius*Math.max(1,.575/aspect));
 }
@@ -836,27 +848,41 @@ function updateCamera(){if(mode==='world'||mode==='approach'){const c=worldCam;c
 function fadeSwitch(fn){ui.fade.classList.add('active');setTimeout(()=>{fn();setTimeout(()=>ui.fade.classList.remove('active'),80)},280)}
 function setRoomUI(on){if(!on)document.body.classList.remove('operation-context');ui.worldMode.classList.toggle('active',on);ui.operation.classList.toggle('active',on);ui.operation.setAttribute('aria-hidden',String(!on));ui.legend.classList.toggle('off',on);mapControlsEl?.classList.toggle('off',on);localScaleEl?.classList.toggle('off',on);document.querySelector('#osmAttribution')?.classList.toggle('off',on);taskHud.classList.toggle('active',on);taskHud.setAttribute('aria-hidden',String(!on));helpBtn.classList.toggle('active',on);roomCamControlsEl?.classList.toggle('active',on);roomCamControlsEl?.setAttribute('aria-hidden',String(!on));ui.worldMode.textContent=gameMode==='quick'?'← MODOS':'← MUNDO';hintEl.classList.remove('off');hintEl.textContent=on?'Persona → objetivo · arrastra cámara':(worldRotateMode?'VISTA LIBRE · arrastra para girar':'Arrastra · Shift+arrastra gira · rueda/pellizca zoom');syncBuildModeUI();const activeStory=STORY_ZERO_ENABLED&&gameMode==='career'?storyZeroStory():null,restaurantLabel=gameMode==='quick'?`OPERACIÓN RÁPIDA · N${activeQuickRuleset?.level??selectedQuickLevel} ${activeQuickRuleset?.label??currentQuickRuleset().label} · ${currentScenario?.restaurant?.name??'RESTAURANTE'}`:activeStory?`HISTORIA ${activeStory.tierId??'I'} · DÍA ${currentDay}`:`RESTAURANTE · DÍA ${currentDay}`;if(on&&activeStory)brandNameEl.textContent=activeStory.name;ui.modeLabel.textContent=on?restaurantLabel:(gameMode==='career'?(activeStory?`HISTORIA ${activeStory.tierId??'I'} · MUNDO`:'MUNDO · Galaxy RC01'):'ELIGE MODO · Galaxy RC01');updateManagementSurface()}let restaurantStarted=false,currentDay=18,careerBills=0,simTime=0,eventShown=false,eventResolved=false,eventEligibleAt=52,serviceClosed=false,serviceCloseMeta=null,dayPreparing=false,nextDayCarryNote='';const dayHistory=[];let pressureLoad={entrance:0,orders:0,kitchen:0,pass:0,checkout:0,turnover:0,dishes:0};
 const workers={waiter:{employeeId:'employee-waiter',roleId:'waiter',key:'waiter',role:'SERVICIO',name:'MESERO',mesh:waiter,energy:100,fatigue:8,stress:14,morale:82,experience:0,emotion:'FELIZ',emotionLevel:3,restUntil:0,exhaustedUntil:0,hired:true},busser:{employeeId:'employee-busser',roleId:'busser',key:'busser',role:'ROTACIÓN',name:'GARROTERO',mesh:busser,energy:100,fatigue:5,stress:10,morale:80,experience:0,emotion:'FELIZ',emotionLevel:3,restUntil:0,exhaustedUntil:0,hired:false},dishwasher:{employeeId:'employee-dishwasher',roleId:'dishwasher',key:'dishwasher',role:'LAVADO',name:'LAVAPLATOS',mesh:dishwasher,energy:100,fatigue:4,stress:8,morale:80,experience:0,emotion:'FELIZ',emotionLevel:3,restUntil:0,exhaustedUntil:0,hired:false},cook:{employeeId:'employee-cook',roleId:'cook',key:'cook',role:'COCINA',name:'COCINERO',mesh:cook,energy:100,fatigue:9,stress:12,morale:80,experience:0,emotion:'FELIZ',emotionLevel:3,restUntil:0,exhaustedUntil:0,hired:true}};
-let pilotNim=null,pilotNimRequest=null;
+let pilotNim=null,pilotNimRequest=null,ownerVisualKey='';
+function syncOwnerCharacterVisual(){
+  const visual=pilotNim?.get('owner');
+  if(!visual||!ownerPerson.visible)return;
+  const job=ownerJob?.kind==='prep'?prepStationJob:ownerJob;
+  const moving=staffManualMoves.has('owner')||['toTable','toWash','toPrep','toKitchen','toCashier','backToTable'].includes(job?.phase);
+  const activity=moving?'walk':job&&job.kind!=='rest'?'interact':'idle';
+  const propActivity=job?.serviceKind==='serve'&&job.phase!=='toKitchen'?'serve':'idle';
+  const {emotion,emotionLevel}=ownerOperator;
+  const key=[activity,propActivity,emotion,emotionLevel].join('|');
+  if(key===ownerVisualKey)return;
+  ownerVisualKey=key;
+  updateExperimentalCharacter(visual,{presentation:{roleId:'owner',activity,propActivity,emotion,emotionLevel}});
+}
 function legacyPilotVisual(id){return ({cook:cookCharacterVisual,waiter:waiterCharacterVisual,busser:busserCharacterVisual,dishwasher:dishwasherCharacterVisual})[id]}
 function resetPilotPresentation(id){
+  if(id==='owner')ownerVisualKey='';
   if(id==='cook')cookCharacterVisualPresentationKey='';
   if(id==='waiter')waiterCharacterVisualPresentationKey='';
   if(id==='busser')busserCharacterVisualPresentationKey='';
   if(id==='dishwasher')dishwasherCharacterVisualPresentationKey='';
 }
 const nimStudioButton=document.querySelector('#nimStudioButton');
-nimStudioButton?.addEventListener('click',()=>window.open('./nim-studio.html?v=4','_blank','noopener'));
+nimStudioButton?.addEventListener('click',()=>window.open('./nim-studio.html?v=5'+(isPersonalDiningRoom()?'&rol=owner':''),'_blank','noopener'));
 function updatePilotNim(){
-  if(nimStudioButton)nimStudioButton.hidden=!(mode==='restaurant'&&gameMode==='quick'&&usesYumKaaxArt(currentScenario));
-  if(mode!=='restaurant'||gameMode!=='quick'||!usesYumKaaxArt(currentScenario)||new URLSearchParams(location.search).get('nim')==='classic'){
+  if(nimStudioButton)nimStudioButton.hidden=!(mode==='restaurant'&&hasDiningRoomArt());
+  if(mode!=='restaurant'||!hasDiningRoomArt()||STORY_QUERY.get('nim')==='classic'){
     if(pilotNim){pilotNim.dispose();pilotNim=null}
     pilotNimRequest=null;return;
   }
   if(!pilotNim&&!pilotNimRequest){
     const token={};pilotNimRequest=token;
-    import('./yum-kaax-nim.js?v=4').then(({createYumKaaxNim})=>{
+    import('./yum-kaax-nim.js?v=5').then(({createYumKaaxNim})=>{
       if(pilotNimRequest!==token)return;
-      pilotNim=createYumKaaxNim({workers,customers,dna:sharedCharacterDNA,legacy:legacyPilotVisual,changed:resetPilotPresentation});
+      pilotNim=createYumKaaxNim({workers:visualCrew(),customers,dna:sharedCharacterDNA,legacy:legacyPilotVisual,changed:resetPilotPresentation});
     }).catch(error=>console.warn('NIM pilot unavailable',error));
   }
   pilotNim?.update();
@@ -1277,21 +1303,24 @@ function prepareRoomArt(scenario){
   roomArt=null;
   roomArtRequest=null;
   const quality=new URLSearchParams(location.search).get('roomArt');
-  if(!usesYumKaaxArt(scenario)||quality==='classic')return;
+  if((!isPersonalDiningRoom()&&!usesYumKaaxArt(scenario))||quality==='classic')return;
   const request={};
   roomArtRequest=request;
   import('./yum-kaax-room.js?v=1').then(({createYumKaaxRoom})=>{
-    if(roomArtRequest!==request||currentScenario!==scenario||gameMode!=='quick')return;
+    if(roomArtRequest!==request||currentScenario!==scenario||!hasDiningRoomArt())return;
     request.mount=()=>createYumKaaxRoom({
       dioramaRoot,floor,backWall,sideWall,featureWall,entryRug,roomPalms,
       kitchenCounter,kitchenTop,kitchenBack,cashierCounter,passShelf,staffBoard,
-      tables,workers,customers,hemi,sun,rim,mobile:mobileRenderHint,
+      tables:tables.filter(t=>t.group.visible&&t.tableShape==='round'),
+      workers:visualCrew(),customers,hemi,sun,rim,mobile:mobileRenderHint,
       autoResolution:quality!=='full',setScale:setRoomArtScale
     });
   }).catch(error=>console.warn('Room art unavailable',error));
 }
 function updateRoomArt(frameMs){
-  if(mode!=='restaurant'||gameMode!=='quick'||!usesYumKaaxArt(currentScenario)){
+  // Let the editor own its geometry. Rebuild the seats and baked shadows
+  // from the installed furniture after leaving the editor.
+  if(mode!=='restaurant'||!hasDiningRoomArt()||buildModeActive){
     if(roomArt){roomArt.dispose();roomArt=null;setRoomArtScale(1)}
     return;
   }
@@ -1301,12 +1330,12 @@ function updateRoomArt(frameMs){
   }
   roomArt?.update(simTime/DAY_DURATION,frameMs);
 }
-function startQuickScenario(scenario){if(!scenario)return false;prepareRoomArt(scenario);restaurantTransitionSeq++;recordRestaurantTransition('quick-init',{scenarioId:scenario.id});clearRestaurantInteractionContext();if(worldDioramaMode)exitWorldDiorama(false);gameMode='quick';storyPortfolioLayer.visible=false;currentScenario=scenario;activeQuickRuleset=currentQuickRuleset(selectedQuickLevel);if(normalizeScenarioIdentity(scenario.identity).scenarioKind==='story'&&!scenarioWorldEntities.has(scenario.id))makeScenarioWorldEntity(scenario);setActiveScenarioWorldEntity(scenario);scenarioEntityLayer.visible=true;scenarioClusterLayer.visible=true;restaurant.visible=false;window.__rpmxGeo?.setLegacyRestaurantVisible?.(false);applyRestaurantIdentity(scenario);document.body.classList.remove('mode-choice');document.body.classList.add('quick-mode');brandNameEl.textContent=scenario.restaurant?.name??'RESTAURANTE';modeSelectEl.classList.add('hidden');modeSelectEl.setAttribute('aria-hidden','true');ui.intro.classList.add('hidden');ui.modeLabel.textContent=`OPERACIÓN RÁPIDA · NIVEL ${activeQuickRuleset.level} ${activeQuickRuleset.label} · Galaxy RC01`;resetQuickTurnState();mode='world';planetRoot.visible=true;dioramaRoot.visible=false;focusScenarioOnWorld(scenario);recordRestaurantTransition('quick-world-ready',{scenarioId:scenario.id});setTimeout(()=>enterRestaurant({source:'quick-auto'}),140);return true}
+function startQuickScenario(scenario){if(!scenario)return false;restaurantTransitionSeq++;recordRestaurantTransition('quick-init',{scenarioId:scenario.id});clearRestaurantInteractionContext();if(worldDioramaMode)exitWorldDiorama(false);gameMode='quick';storyPortfolioLayer.visible=false;currentScenario=scenario;activeQuickRuleset=currentQuickRuleset(selectedQuickLevel);if(normalizeScenarioIdentity(scenario.identity).scenarioKind==='story'&&!scenarioWorldEntities.has(scenario.id))makeScenarioWorldEntity(scenario);setActiveScenarioWorldEntity(scenario);scenarioEntityLayer.visible=true;scenarioClusterLayer.visible=true;restaurant.visible=false;window.__rpmxGeo?.setLegacyRestaurantVisible?.(false);applyRestaurantIdentity(scenario);document.body.classList.remove('mode-choice');document.body.classList.add('quick-mode');brandNameEl.textContent=scenario.restaurant?.name??'RESTAURANTE';modeSelectEl.classList.add('hidden');modeSelectEl.setAttribute('aria-hidden','true');ui.intro.classList.add('hidden');ui.modeLabel.textContent=`OPERACIÓN RÁPIDA · NIVEL ${activeQuickRuleset.level} ${activeQuickRuleset.label} · Galaxy RC01`;resetQuickTurnState();mode='world';planetRoot.visible=true;dioramaRoot.visible=false;focusScenarioOnWorld(scenario);recordRestaurantTransition('quick-world-ready',{scenarioId:scenario.id});setTimeout(()=>enterRestaurant({source:'quick-auto'}),140);return true}
 function startCareerMode(){if(worldDioramaMode)exitWorldDiorama(false);gameMode='career';currentScenario=null;activeQuickRuleset=null;hydrateRuntimeFromStory(ensureStoryAuthority());syncStoryRestaurantWorldAnchor();refreshStoryMarketContext({persist:false});if(storySaveStatus.source==='legacy-seed')persistStoryAuthority('initial-migration');else if(storyCheckpointSafe()&&storyMarketContext)persistStoryAuthority('market-context');scenarioEntityLayer.visible=false;scenarioClusterLayer.visible=false;syncStoryPortfolioWorldEntities();storyPortfolioLayer.visible=STORY_ZERO_ENABLED;restaurant.visible=!STORY_ZERO_ENABLED;window.__rpmxGeo?.setLegacyRestaurantVisible?.(!STORY_ZERO_ENABLED);applyRestaurantIdentity(null);document.body.classList.remove('mode-choice','quick-mode');const activeStory=STORY_ZERO_ENABLED?storyZeroStory():null;brandNameEl.textContent=activeStory?.name??'PUERTO MORELOS';modeSelectEl.classList.add('hidden');modeSelectEl.setAttribute('aria-hidden','true');ui.intro.classList.remove('hidden');ui.intro.style.opacity='1';ui.intro.style.pointerEvents='auto';if(activeStory)focusStoryPortfolioWorldEntity(activeStory.id,{syncView:false});setRoomUI(false)}
 function returnToModes(){window.location.reload()}
 function retryQuickTurn(){if(!quickActive())return;document.body.classList.remove('quick-result');resetQuickTurnState();guideSeen=true;restaurantStarted=true;setRoomUI(true);taskHud.classList.add('active');taskHud.setAttribute('aria-hidden','false');helpBtn.classList.add('active');ui.operation.classList.add('active');ui.operation.setAttribute('aria-hidden','false');taskKicker.textContent='OPERACIÓN RÁPIDA';setTask(`Nivel ${activeQuickRuleset?.level??selectedQuickLevel} ${activeQuickRuleset?.label??currentQuickRuleset().label} · nuevo turno en ${currentScenario.restaurant?.name??'el restaurante'}.`);gameTiming.resetSimulation()}
 function enterRestaurant(options={}){
- const source=typeof options?.source==='string'?options.source:'manual';if(mode!=='world'||gameMode==='chooser'){recordRestaurantTransition('entry-blocked',{source,reason:mode!=='world'?'mode-not-world':'chooser'});return false}restaurantTransitionSeq++;clearRestaurantInteractionContext();recordRestaurantTransition('approach',{source});mode='approach';scenarioEntityLayer.visible=quickActive();const geoActive=!!window.__rpmxGeo?.active;document.body.classList.add('restaurant-scene-active');canvas.classList.add('scene3d-active');window.__rpmxGeo?.hide?.()
+ const source=typeof options?.source==='string'?options.source:'manual';if(mode!=='world'||gameMode==='chooser'){recordRestaurantTransition('entry-blocked',{source,reason:mode!=='world'?'mode-not-world':'chooser'});return false}restaurantTransitionSeq++;clearRestaurantInteractionContext();recordRestaurantTransition('approach',{source});mode='approach';prepareRoomArt(currentScenario);scenarioEntityLayer.visible=quickActive();const geoActive=!!window.__rpmxGeo?.active;document.body.classList.add('restaurant-scene-active');canvas.classList.add('scene3d-active');window.__rpmxGeo?.hide?.()
  const anchor=activeWorldAnchor();worldFocusTarget.set(anchor.position.x-(isMobile()?0:.26),0,anchor.position.z);clampWorldFocusTarget();worldCam.targetPhi=.46;worldCam.targetTheta=WORLD_AZIMUTH;worldCam.targetRadius=quickActive()?(isMobile()?5.2:4.35):(isMobile()?5.8:4.9);ui.intro.style.opacity='0';ui.intro.style.pointerEvents='none';ui.worldMode.classList.add('active');
  const approachMs=quickActive()?260:(geoActive?180:520);setTimeout(()=>fadeSwitch(()=>{mode='restaurant';activateRestaurantSceneAuthority();resize();const vp=viewportProfile();setRoomCameraPreset('front',true);scene.fog.density=.018;setRoomUI(true);gameTiming.resetSimulation();if(dayClosed){if(!quickActive())renderCareerClose();else{dayCloseCard.classList.remove('hidden');dayCloseCard.setAttribute('aria-hidden','false')}}else if(dayPreparing){showDayBrief()}else if(!guideSeen){if(quickActive()){guideSeen=true;closeGuidePanel()}else openGuidePanel()}if(!restaurantStarted){restaurantStarted=true;taskKicker.textContent=quickActive()?'OPERACIÓN RÁPIDA':'JORNADA EN CURSO';setTask(quickActive()?`Turno en ${currentScenario.restaurant?.name??'el restaurante'} · mantén el flujo.`:'Abres 13:00 · atiende antes de que se vayan.')}if(eventShown&&!eventResolved){taskHud.classList.remove('active');ui.event.classList.remove('hidden')}recordRestaurantTransition('restaurant',{source})}),approachMs);return true
 }
@@ -1577,7 +1606,7 @@ function drawRestaurant(t){
  syncPrepStationVisual(t);
  syncWashVisual(t);
  syncCookWorkAnimation(t);
- cook.position.y=Math.sin(simTime*5.2)*((serviceStateSome('cooking')||prepStationJob?.actorKey==='cook')?.035:.012);
+ cook.position.y=pilotNim?.get('cook')?0:Math.sin(simTime*5.2)*((serviceStateSome('cooking')||prepStationJob?.actorKey==='cook')?.035:.012);
  if(!eventShown||eventResolved)refreshTask()
 }
 function formatSigned(v){const n=Math.round(v);return `${n>=0?'+':'−'}$${Math.abs(n).toLocaleString('es-MX')}`}
@@ -1748,6 +1777,7 @@ function animate(frameMs=performance.now()){
   localScaleEl?.classList.add('off');
   updatePilotNim();
   drawRestaurant(t);
+  syncOwnerCharacterVisual();
   syncCookCharacterVisual();
   syncWaiterCharacterVisual();
   syncBusserCharacterVisual();

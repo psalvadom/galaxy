@@ -1,8 +1,9 @@
 import * as THREE from './vendor/three.module.js';
 import {createNimGameInstance,applyHumanoidPresentation,HUMANOID_ANIMATION_ALIASES} from './character-asset-pipeline.js?v=51';
 
-const wardrobeVersion='yum-kaax-nim-4';
+const wardrobeVersion='yum-kaax-nim-5';
 const palettes={
+ owner:['#efb749','#24455a','#ffcf73'],
  cook:['#fff4df','#155751','#e8ad62'],
  waiter:['#f7e0ba','#263e4d','#cc8556'],
  busser:['#67a99b','#26645d','#e8ae65'],
@@ -33,7 +34,7 @@ function clothMaterial(role){
  const [shirt,apron,accent]=(palettes[role]||palettes.base).map(c=>new THREE.Color(c));
  const pants=new THREE.Color(({cook:'#3b4141',waiter:'#403a37',player:'#e7c69c',explorer:'#b89969',local:'#465965'})[role]||'#384d51');
  const material=new THREE.MeshStandardMaterial({roughness:.86,metalness:0});
- const uniform=['cook','waiter','busser','dishwasher'].includes(role);
+ const uniform=['cook','waiter','busser','dishwasher','owner'].includes(role);
  material.onBeforeCompile=shader=>{
   Object.assign(shader.uniforms,{nimSkin:{value:new THREE.Color('#f4efe6')},nimShirt:{value:shirt},
    nimPants:{value:pants},nimApron:{value:apron},nimAccent:{value:accent},nimShoe:{value:new THREE.Color('#544638')},
@@ -200,7 +201,7 @@ function dress(root,role){
  const body=root.getObjectByName('NIM_CANON_BODY_SKIN');
  if(body){markLimbs(body);body.material=clothMaterial(role)}
  let apron=null;
- if(['cook','waiter','busser','dishwasher'].includes(role)){
+ if(['cook','waiter','busser','dishwasher','owner'].includes(role)){
   apron=new THREE.Mesh(apronGeometry(role),apronFabric);apron.name='YUM_KAAX_APRON';
   apron.castShadow=true;apron.receiveShadow=true;
   attachAtRootCoordinates(root,'torso',apron);
@@ -243,7 +244,7 @@ function dress(root,role){
   attachAtRootCoordinates(root,'torso',tail);
  }
  let prop=null,hand=null,palm=null;
- if(role==='waiter'){
+ if(role==='waiter'||role==='owner'){
   prop=new THREE.Group();prop.name='YUM_KAAX_TRAY';
   shape(prop,new THREE.CylinderGeometry(.092,.084,.012,24),'#ad7847',0,0,0);
   shape(prop,new THREE.CylinderGeometry(.044,.038,.009,20),'#f4dfb9',0,.010,0);
