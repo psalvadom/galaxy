@@ -38,7 +38,7 @@ import {PARTY_PRESENTATION_VERSION,partyBadge,tablePartySuffix,kdsPartyPresentat
 import {FURNITURE_CATALOG_VERSION,furnitureCatalog} from './furniture-catalog.js?v=4';
 import {FURNITURE_TABLE_FAMILY_VERSION,isDiningTableDefinition,isDiningBarDefinition,isDiningSeatingSurfaceDefinition} from './furniture-table-family.js?v=2';
 import {FURNITURE_SEAT_ENGINE_VERSION,normalizeStorySeatAssets,chairInventory,stoolInventory,assignedChairsForTable,assignedStoolsForBar,markTableForIndependentSeats,purchaseBasicChair,purchaseHighStool,chairResaleQuote,stoolResaleQuote,sellStoredChairAsset,sellStoredHighStoolAsset,assignStoredChair,assignStoredHighStool,storeChairAsset,storeHighStoolAsset,detachSeatsForSurface} from './furniture-seat-engine.js?v=4';
-import {characterRuntimeDiagnostics,mountExperimentalCharacter,tickCharacterVisualRuntime,updateExperimentalCharacter} from './character-runtime.js?v=30';
+import {characterRuntimeDiagnostics,mountExperimentalCharacter,tickCharacterVisualRuntime,updateExperimentalCharacter} from './character-runtime.js?v=31';
 import {characterRenderDiagnostics,configureCharacterKeyLight,configureCharacterRenderer,configureCharacterShadowReceiver} from './character-render-standard.js?v=1';
 import {customizeCharacterDNA,generateCharacterDNA} from './character-contracts.js';
 import {CHARACTER_CAST_BASE_OVERRIDES,CHARACTER_CAST_BASE_SEED} from './character-cast.js?v=3';
@@ -820,7 +820,7 @@ function resetPilotPresentation(id){
   if(id==='dishwasher')dishwasherCharacterVisualPresentationKey='';
 }
 const nimStudioButton=document.querySelector('#nimStudioButton');
-nimStudioButton?.addEventListener('click',()=>window.open('./nim-studio.html?v=2','_blank','noopener'));
+nimStudioButton?.addEventListener('click',()=>window.open('./nim-studio.html?v=3','_blank','noopener'));
 function updatePilotNim(){
   if(nimStudioButton)nimStudioButton.hidden=!(mode==='restaurant'&&gameMode==='quick'&&currentScenario?.id==='yum-kaax-quick-01');
   if(mode!=='restaurant'||gameMode!=='quick'||currentScenario?.id!=='yum-kaax-quick-01'||new URLSearchParams(location.search).get('nim')==='classic'){
@@ -829,7 +829,7 @@ function updatePilotNim(){
   }
   if(!pilotNim&&!pilotNimRequest){
     const token={};pilotNimRequest=token;
-    import('./yum-kaax-nim.js?v=2').then(({createYumKaaxNim})=>{
+    import('./yum-kaax-nim.js?v=3').then(({createYumKaaxNim})=>{
       if(pilotNimRequest!==token)return;
       pilotNim=createYumKaaxNim({workers,customers,dna:sharedCharacterDNA,legacy:legacyPilotVisual,changed:resetPilotPresentation});
     }).catch(error=>console.warn('NIM pilot unavailable',error));

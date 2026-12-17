@@ -1,5 +1,5 @@
 import * as THREE from './vendor/three.module.js';
-import {yumKaaxNimAdapter} from './yum-kaax-nim-wardrobe.js?v=2';
+import {yumKaaxNimAdapter} from './yum-kaax-nim-wardrobe.js?v=3';
 import {generateCharacterDNA} from './character-contracts.js';
 const canvas=document.querySelector('#stage'),status=document.querySelector('#status');
 const renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true});
@@ -14,7 +14,11 @@ mesh(new THREE.CylinderGeometry(.52,.55,.06,64),0xb78250,-.035);
 mesh(new THREE.CylinderGeometry(.55,.56,.018,64),0x24746a,-.073);
 const ring=mesh(new THREE.TorusGeometry(.46,.003,8,80),0xe2b979,-.003);ring.rotation.x=Math.PI/2;
 const floor=new THREE.Mesh(new THREE.PlaneGeometry(200,200),new THREE.ShadowMaterial({opacity:.22}));floor.rotation.x=-Math.PI/2;floor.position.y=-.085;floor.receiveShadow=true;scene.add(floor);
-const profile=new URLSearchParams(location.search).get('vista')==='perfil';
+const params=new URLSearchParams(location.search),profile=params.get('vista')==='perfil';
+for(const [id,key] of [['role','rol'],['activity','movimiento']]){
+ const input=document.getElementById(id),value=params.get(key);
+ if([...input.options].some(option=>option.value===value))input.value=value;
+}
 let handle=null,revision=0,angle=profile ? -Math.PI/2 : -.45,distance=1.50,drag=null,last=performance.now();
 const dna=generateCharacterDNA(42);
 function presentation(){return {roleId:document.querySelector('#role').value,activity:document.querySelector('#activity').value,emotion:document.querySelector('#emotion').value}}

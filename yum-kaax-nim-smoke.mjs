@@ -43,7 +43,7 @@ for(const roleId of ['cook','waiter','busser','dishwasher','local','player','exp
   const apron=find('YUM_KAAX_APRON'),tail=find('YUM_KAAX_TAIL');
   if(['cook','waiter','dishwasher','busser'].includes(roleId))assert.ok(apron);
   if(apron)assert.ok(new THREE.Box3().setFromObject(apron).min.z>0,roleId+' apron');
-  if(roleId==='waiter')assert.ok(position(find('YUM_KAAX_TRAY').children[0]).z>.04,'tray');
+  if(roleId==='waiter')assert.equal(find('YUM_KAAX_TRAY').visible,false,'no tray at rest');
   if(roleId==='jaguar')assert.ok(new THREE.Box3().setFromObject(tail).max.z<0,'tail');
   if(['player','dishwasher','busser'].includes(roleId))assert.ok(position(find('YUM_KAAX_HEADWEAR').children[1]).z>.07,'cap bill');
   if(roleId==='cook'){
@@ -79,6 +79,10 @@ for(const roleId of ['cook','waiter','busser','dishwasher','local','player','exp
         assert.ok(offset.z>.055,roleId+' '+activity+' '+name+' faces +Z');
       }
     }
+    if(roleId==='waiter'&&['walk','interact'].includes(activity)){
+      const tray=find('YUM_KAAX_TRAY');
+      assert.ok(tray.visible&&position(tray).z>.09,'tray in front of waiter');
+    }
     if(activity==='sit'){
       let front=-Infinity;
       for(let i=0;i<bodyMesh.geometry.attributes.position.count;i++){
@@ -91,3 +95,76 @@ for(const roleId of ['cook','waiter','busser','dishwasher','local','player','exp
   adapter.dispose(handle);
 }
 console.log('NIM studio and restaurant orientation verified for all nine roles');
+
+// Check the actual skinned surface. The hand bone origin alone missed the
+// forearm twisting into the hips on the v5 rig.
+const actor=new THREE.Group(),roleId='waiter';
+const waiter=await adapter.mount({actorRoot:actor,characterId:roleId,dna,
+  presentation:{roleId,activity:'idle',propActivity:'idle'}});
+const visual=waiter.instance.root,skin=visual.getObjectByName('NIM_CANON_BODY_SKIN');
+const tray=visual.getObjectByName('YUM_KAAX_TRAY');
+const setPose=(activity,propActivity='idle',emotion='NEUTRAL')=>
+  adapter.update(waiter,{presentation:{roleId,activity,propActivity,emotion}});
+function advance(dt){
+  adapter.tick(waiter,dt);
+  actor.updateMatrixWorld(true);
+  skin.skeleton.update();
+}
+function marker(x,y,z){
+  const ref=new THREE.Vector3(x,y,z),pos=skin.geometry.attributes.position;
+  let closest=Infinity,index=-1;
+  for(let i=0;i<pos.count;i++){
+    const distance=v.fromBufferAttribute(pos,i).distanceToSquared(ref);
+    if(distance<closest){closest=distance;index=i}
+  }
+  return ()=>skin.getVertexPosition(index,new THREE.Vector3()).applyMatrix4(skin.matrixWorld);
+}
+const palms=[-1,1].map(s=>marker(s*.122,.135,-.015));
+const toe=marker(-.08,.018,.07);
+const cycle=waiter.instance.clips.find(c=>c.name==='walk').duration;
+setPose('walk');
+advance(cycle);
+const first=palms.map(p=>p());
+let minGap=Infinity,opposite=0;
+for(let i=0;i<48;i++){
+  advance(cycle/48);
+  const [right,left]=palms.map(p=>p());
+  minGap=Math.min(minGap,left.x-right.x);
+  assert.ok(-right.x>.10&&left.x>.10,'both hands stay outside the hips');
+  assert.equal(tray.visible,false,'no tray on an empty-handed walk');
+  if(i===11||i===35){
+    const sign=i===11?1:-1;
+    if(sign*(right.z-left.z)>.09&&sign*(toe().z-.07)<-.04)opposite++;
+  }
+}
+assert.equal(opposite,2,'arm swings opposite its own foot in both half-cycles');
+palms.forEach((p,i)=>assert.ok(p().distanceTo(first[i])<.001,'seamless walk loop'));
+let minHeight=Infinity,maxHeight=-Infinity;
+for(const [action,prop,emotion] of [['walk','serve','FELIZ'],['interact','tray','MOLESTO']]){
+  setPose(action,prop,emotion);
+  advance(.3);
+  for(let i=0;i<48;i++){
+    actor.rotation.y=i/9;
+    advance(cycle/48);
+    assert.ok(tray.visible);
+    const up=new THREE.Vector3(0,1,0).applyQuaternion(tray.getWorldQuaternion(new THREE.Quaternion()));
+    assert.ok(up.y>.9999,'tray stays level through turns');
+    const local=actor.worldToLocal(position(tray));
+    assert.ok(local.z>.10&&local.x<-.09,'tray remains above the working hand');
+    if(action==='walk'){
+      minHeight=Math.min(minHeight,local.y);
+      maxHeight=Math.max(maxHeight,local.y);
+    }
+  }
+}
+assert.ok(maxHeight-minHeight<.016,'bounded tray bounce');
+actor.rotation.y=0;
+advance(0);
+const served=palms[0]();
+setPose('idle');
+advance(1/60);
+assert.ok(palms[0]().distanceTo(served)<.04,'arm eases down instead of snapping to rest');
+advance(.35);
+assert.ok(!tray.visible&&palms[0]().z<.015,'cleared service returns to rest');
+adapter.dispose(waiter);
+console.log('NIM motion verified',{minGap,trayTravel:maxHeight-minHeight});

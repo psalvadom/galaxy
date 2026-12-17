@@ -769,7 +769,7 @@ async function createInstanceFromTemplate(template,assetId,{dna,presentation=nul
   };
   const play=alias=>{
     if(alias===currentAlias)return true;
-    if((isRPMV2(root)||isNimBase(root))&&alias==='idle'){
+    if((isRPMV2(root)||isNimBase(root))&&visualVariant!=='nim-canon-v5-game'&&alias==='idle'){
       restorePose('animated');mixer.stopAllAction();restorePose('rest');captureAnimation();currentAction=null;currentAlias='idle';composePresentation();return true;
     }
     const clip=clipByAlias(clips,alias);if(!clip)return false;
@@ -806,9 +806,12 @@ export async function createNimCanonInstance(options={}){
   return instance;
 }
 export async function createNimGameInstance(options={}){
-  if(!nimGameTemplatePromise)nimGameTemplatePromise=new Promise((resolve,reject)=>{
-    new GLTFLoader().load(NIM_GAME_MODEL_URL,resolve,undefined,error=>{nimGameTemplatePromise=null;reject(error)});
-  });
+  if(!nimGameTemplatePromise)nimGameTemplatePromise=Promise.all([
+    new GLTFLoader().loadAsync(NIM_GAME_MODEL_URL),
+    import('./nim-game-motion.js?v=1')
+  ]).then(([template,{buildNimGameClips}])=>({
+    ...template,animations:buildNimGameClips(template.scene,template.animations)
+  })).catch(error=>{nimGameTemplatePromise=null;throw error});
   const instance=await createInstanceFromTemplate(await nimGameTemplatePromise,NIM_CANON_ASSET_ID,{...options,visualVariant:'nim-canon-v5-game'});
   // Runtime NIM faces +Z, the forward vector used by the restaurant actor.
   instance.root.userData.characterNimCanon=true;

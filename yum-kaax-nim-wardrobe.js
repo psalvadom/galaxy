@@ -1,7 +1,7 @@
 import * as THREE from './vendor/three.module.js';
-import {createNimGameInstance,applyHumanoidPresentation,HUMANOID_ANIMATION_ALIASES} from './character-asset-pipeline.js?v=49';
+import {createNimGameInstance,applyHumanoidPresentation,HUMANOID_ANIMATION_ALIASES} from './character-asset-pipeline.js?v=50';
 
-const wardrobeVersion='yum-kaax-nim-2';
+const wardrobeVersion='yum-kaax-nim-3';
 const palettes={
  cook:['#f4e9d2','#174d4b','#c47a43'],
  waiter:['#f0dfbe','#173e43','#d28b45'],
@@ -151,15 +151,18 @@ function dress(root,role){
   shape(tail,new THREE.SphereGeometry(.016,14,10),'#57412c',.11,.23,-.16);
   attachAtRootCoordinates(root,'torso',tail);
  }
- let prop=null;
+ let prop=null,hand=null,palm=null;
  if(role==='waiter'){
   prop=new THREE.Group();prop.name='YUM_KAAX_TRAY';
-  shape(prop,new THREE.CylinderGeometry(.092,.084,.012,24),'#ad7847',-.15,.233,.071);
-  shape(prop,new THREE.CylinderGeometry(.044,.038,.009,20),'#f4dfb9',-.15,.243,.071);
-  shape(prop,new THREE.CylinderGeometry(.020,.015,.035,16),'#4c948a',-.15,.263,.071);
-  attachAtRootCoordinates(root,'hand-right',prop);prop.visible=false;
+  shape(prop,new THREE.CylinderGeometry(.092,.084,.012,24),'#ad7847',0,0,0);
+  shape(prop,new THREE.CylinderGeometry(.044,.038,.009,20),'#f4dfb9',0,.010,0);
+  shape(prop,new THREE.CylinderGeometry(.020,.015,.035,16),'#4c948a',0,.030,0);
+  // Grip follows the mitten. Keep the tray level in actor space, even on a turn.
+  hand=root.getObjectByName('hand-right');
+  palm=hand.worldToLocal(root.localToWorld(new THREE.Vector3(-.122,.158,-.011)));
+  root.add(prop);prop.visible=false;
  }
- return {headwear,prop};
+ return {headwear,prop,hand,palm};
 }
 export const yumKaaxNimAdapter=Object.freeze({
  providerId:'nim',mode:'humanoid',
@@ -179,10 +182,22 @@ export const yumKaaxNimAdapter=Object.freeze({
   handle.presentation=presentation;
   applyHumanoidPresentation(handle.instance,{activity:presentation.activity,emotion:presentation.emotion,emotionLevel:presentation.emotionLevel});
   const activity=String(presentation.activity||'idle').toLowerCase();
-  handle.instance.play(HUMANOID_ANIMATION_ALIASES[activity]?activity:'idle');
-  if(handle.wardrobe.prop)handle.wardrobe.prop.visible=activity==='interact'||activity==='walk';
+  // The studio previews service. In the restaurant only actual orders use a tray.
+  const serving=presentation.propActivity==null||['serve','tray'].includes(presentation.propActivity);
+  handle.carrying=!!handle.wardrobe.prop&&serving&&(activity==='interact'||activity==='walk');
+  const clip=handle.carrying?(activity==='walk'?'carry-walk':'carry-serve'):activity;
+  handle.instance.play(HUMANOID_ANIMATION_ALIASES[activity]?clip:'idle');
+  if(handle.wardrobe.prop&&!handle.carrying)handle.wardrobe.prop.visible=false;
  },
- tick(handle,dt){handle?.instance?.tick(dt)},
+ tick(handle,dt){
+  if(!handle?.instance)return;
+  handle.instance.tick(dt);
+  if(!handle.carrying)return;
+  const {prop,hand,palm}=handle.wardrobe;
+  handle.instance.root.worldToLocal(hand.localToWorld(prop.position.copy(palm)));
+  prop.position.y+=.039;prop.position.z+=.027;
+  prop.visible=prop.position.z>.095;
+ },
  dispose(handle){
   if(!handle?.instance)return;
   const {root,mixer}=handle.instance;
