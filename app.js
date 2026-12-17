@@ -257,7 +257,9 @@ function applyRestaurantIdentity(scenario){
  const logo=scenario?.restaurant?.logo||'',geo=scenario?.restaurant?.geo??{};if(geoIdentityPlaque){dioramaRoot.remove(geoIdentityPlaque);geoIdentityPlaque.material.map?.dispose?.();geoIdentityPlaque.material.dispose?.();geoIdentityPlaque=null}
  const lat=Number(geo.lat),lng=Number(geo.lng);if(Number.isFinite(lat)&&Number.isFinite(lng)){geoIdentityPlaque=textSprite(`${lat.toFixed(5)} · ${lng.toFixed(5)}`,'#d8eff0','rgba(3,18,24,.74)',.37);geoIdentityPlaque.position.set(-.62,.48,2.285);geoIdentityPlaque.renderOrder=46;dioramaRoot.add(geoIdentityPlaque)}
  brandFrame.material.color.setHex(logo===KAAK_LOGO?0xffedce:0x243a3e);
- brandPanel.scale.x=logo===KAAK_LOGO ? .75 : 1;
+ // The rear wall faces -Z. Show the front of the square wordmark to the room.
+ brandPanel.rotation.y=logo===KAAK_LOGO ? Math.PI : 0;
+ brandPanel.scale.y=logo===KAAK_LOGO ? .92/.69 : 1;
  if(activeBrandTexture){activeBrandTexture.dispose();activeBrandTexture=null}brandMaterial.map=null;brandMaterial.needsUpdate=true;brandPanel.visible=false;brandFallback.visible=!logo;
  if(!logo)return;const requested=logo;brandTextureLoader.load(requested,tex=>{if(currentScenario?.restaurant?.logo!==requested){tex.dispose();return}tex.colorSpace=THREE.SRGBColorSpace;activeBrandTexture=tex;brandMaterial.map=tex;brandMaterial.needsUpdate=true;brandPanel.visible=true;brandFallback.visible=false},undefined,()=>{brandPanel.visible=false;brandFallback.visible=true});
 }
