@@ -32,7 +32,7 @@ export const NIM_VISUAL_VARIANT_ID='nim-organic-unified-v4';
 export const NIM_CANON_ASSET_ID='nim-base-v5-canon-v5';
 export const NIM_CANON_MODEL_URL=new URL('./character-assets/rpm/nim-base-v5-canon-v5.glb',import.meta.url).href;
 export const NIM_CANON_VISUAL_VARIANT_ID='nim-canon-v5';
-export const NIM_GAME_MODEL_URL=new URL('./character-assets/rpm/nim-canon-v5-game.glb',import.meta.url).href;
+export const NIM_GAME_MODEL_URL=new URL('./character-assets/rpm/nim-canon-v5-game.glb?v=2',import.meta.url).href;
 let nimGameTemplatePromise=null;
 export const HUMANOID_BASE_SCALE=1.05;
 export const HUMANOID_SUPPORTED_TRAITS=Object.freeze(['height','shoulders','torso','legs','head','skin','hairStyle','hairColor']);
@@ -647,12 +647,18 @@ function applyNimEyeExpression(root,state){
     if(!eye.userData.nimBaseScale)eye.userData.nimBaseScale=eye.scale.clone();
     eye.scale.copy(eye.userData.nimBaseScale);eye.rotation.set(0,0,0);
   }
+  const game=root.userData.characterVisualVariant==='nim-canon-v5-game';
+  const height=game?'y':'z',tilt=game?'z':'y';
   let shape='vertical';
   if(state.id==='FELIZ'){
-    left.scale.z*=.22;right.scale.z*=.22;left.scale.x*=1.36;right.scale.x*=1.36;
-    left.rotation.y=-.32;right.rotation.y=.32;shape='happy-squint';
+    left.scale[height]*=.22;right.scale[height]*=.22;left.scale.x*=1.36;right.scale.x*=1.36;
+    left.rotation[tilt]=game ? .32 : -.32;right.rotation[tilt]=-left.rotation[tilt];shape='happy-squint';
   }else if(state.id==='MOLESTO'){
-    left.scale.z*=.74;right.scale.z*=.74;left.scale.x*=1.05;right.scale.x*=1.05;left.rotation.y=.28;right.rotation.y=-.28;shape='focused-tilt';
+    left.scale[height]*=.74;right.scale[height]*=.74;left.scale.x*=1.05;right.scale.x*=1.05;left.rotation[tilt]=.28;right.rotation[tilt]=-.28;shape='focused-tilt';
+  }
+  if(game){
+    // Turn each eye toward the normal of the curved face.
+    for(const eye of [left,right])eye.rotation.set(0,Math.sign(eye.position.x)*.45,eye.rotation.z,'YXZ');
   }
   root.userData.characterFaceExpression=state.id;root.userData.characterEmotionLevel=state.level;root.userData.characterEmotionIntensity=state.intensity;
   root.userData.characterMouthVisible=false;root.userData.characterEyeScale=1;root.userData.characterEyeSpacingScale=1;root.userData.characterEyeShape=shape;root.userData.characterNimEyeState={shape,leftScale:left.scale.toArray(),rightScale:right.scale.toArray(),leftRotationY:left.rotation.y,rightRotationY:right.rotation.y};
@@ -804,7 +810,7 @@ export async function createNimGameInstance(options={}){
     new GLTFLoader().load(NIM_GAME_MODEL_URL,resolve,undefined,error=>{nimGameTemplatePromise=null;reject(error)});
   });
   const instance=await createInstanceFromTemplate(await nimGameTemplatePromise,NIM_CANON_ASSET_ID,{...options,visualVariant:'nim-canon-v5-game'});
-  instance.root.rotation.y=Math.PI;
+  // Runtime NIM faces +Z, the forward vector used by the restaurant actor.
   instance.root.userData.characterNimCanon=true;
   instance.root.userData.characterNimVersion=5;
   instance.root.userData.characterNimRuntimeRevision='v5-game';

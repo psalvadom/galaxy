@@ -1,5 +1,5 @@
 import * as THREE from './vendor/three.module.js';
-import {yumKaaxNimAdapter} from './yum-kaax-nim-wardrobe.js?v=1';
+import {yumKaaxNimAdapter} from './yum-kaax-nim-wardrobe.js?v=2';
 import {generateCharacterDNA} from './character-contracts.js';
 const canvas=document.querySelector('#stage'),status=document.querySelector('#status');
 const renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true});
@@ -7,14 +7,15 @@ renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=
 renderer.outputColorSpace=THREE.SRGBColorSpace;
 const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(34,1,.01,30),actor=new THREE.Group();scene.add(actor);
 scene.add(new THREE.HemisphereLight(0xffefda,0x82b3aa,2.1));
-const key=new THREE.DirectionalLight(0xffe8c9,3.0);key.position.set(1.4,2,1.8);key.castShadow=true;key.shadow.mapSize.set(1024,1024);key.shadow.camera.left=key.shadow.camera.bottom=-1.3;key.shadow.camera.right=key.shadow.camera.top=1.3;key.shadow.normalBias=.001;scene.add(key);
-const rim=new THREE.DirectionalLight(0x91e5d1,2);rim.position.set(-1,.8,-1);scene.add(rim);
+const key=new THREE.DirectionalLight(0xffe8c9,3.0);key.position.set(-1.4,2,1.8);key.castShadow=true;key.shadow.mapSize.set(1024,1024);key.shadow.camera.left=key.shadow.camera.bottom=-1.3;key.shadow.camera.right=key.shadow.camera.top=1.3;key.shadow.normalBias=.001;scene.add(key);
+const rim=new THREE.DirectionalLight(0x91e5d1,2);rim.position.set(1,.8,-1);scene.add(rim);
 function mesh(g,c,y){const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:c,roughness:.78}));m.position.y=y;m.receiveShadow=true;scene.add(m);return m}
 mesh(new THREE.CylinderGeometry(.52,.55,.06,64),0xb78250,-.035);
 mesh(new THREE.CylinderGeometry(.55,.56,.018,64),0x24746a,-.073);
 const ring=mesh(new THREE.TorusGeometry(.46,.003,8,80),0xe2b979,-.003);ring.rotation.x=Math.PI/2;
 const floor=new THREE.Mesh(new THREE.PlaneGeometry(200,200),new THREE.ShadowMaterial({opacity:.22}));floor.rotation.x=-Math.PI/2;floor.position.y=-.085;floor.receiveShadow=true;scene.add(floor);
-let handle=null,revision=0,angle=.45,distance=1.50,drag=null,last=performance.now();
+const profile=new URLSearchParams(location.search).get('vista')==='perfil';
+let handle=null,revision=0,angle=profile ? -Math.PI/2 : -.45,distance=1.50,drag=null,last=performance.now();
 const dna=generateCharacterDNA(42);
 function presentation(){return {roleId:document.querySelector('#role').value,activity:document.querySelector('#activity').value,emotion:document.querySelector('#emotion').value}}
 async function changeRole(){
