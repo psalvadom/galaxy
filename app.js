@@ -880,9 +880,9 @@ function updatePilotNim(){
   }
   if(!pilotNim&&!pilotNimRequest){
     const token={};pilotNimRequest=token;
-    import('./yum-kaax-nim.js?v=5').then(({createYumKaaxNim})=>{
+    import('./yum-kaax-nim.js?v=6').then(({createYumKaaxNim})=>{
       if(pilotNimRequest!==token)return;
-      pilotNim=createYumKaaxNim({workers:visualCrew(),customers,dna:sharedCharacterDNA,legacy:legacyPilotVisual,changed:resetPilotPresentation});
+      pilotNim=createYumKaaxNim({workers:visualCrew(),customers,dna:sharedCharacterDNA,legacy:legacyPilotVisual,changed:resetPilotPresentation,seatHeight:guestSeatHeight});
     }).catch(error=>console.warn('NIM pilot unavailable',error));
   }
   pilotNim?.update();
@@ -1306,7 +1306,7 @@ function prepareRoomArt(scenario){
   if((!isPersonalDiningRoom()&&!usesYumKaaxArt(scenario))||quality==='classic')return;
   const request={};
   roomArtRequest=request;
-  import('./yum-kaax-room.js?v=1').then(({createYumKaaxRoom})=>{
+  import('./yum-kaax-room.js?v=2').then(({createYumKaaxRoom})=>{
     if(roomArtRequest!==request||currentScenario!==scenario||!hasDiningRoomArt())return;
     request.mount=()=>createYumKaaxRoom({
       dioramaRoot,floor,backWall,sideWall,featureWall,entryRug,roomPalms,
@@ -1375,6 +1375,8 @@ function selectionContactDiagnostics(){const rings=[];for(const g of scenarioWor
 window.__rpmxSelectionDebug=selectionContactDiagnostics;
 window.__rpmxDishPrepDebug=()=>({day:currentDay,preparing:dayPreparing,serviceClosed,kitchenFlow:JSON.parse(JSON.stringify(kitchenFlow)),prepStationJob:prepStationJob?{...prepStationJob}:null,policy:dishPrepPolicy(),readyWaiting:serviceStateCount('ready'),platesOnTables:tables.reduce((n,t)=>n+(Number(t.dishCount)||0),0),canClose:canCloseDay()});
 window.__rpmxTableHitDebug=()=>({tables:tables.map((t,i)=>({index:i,groupIndex:t.group.userData.tableIndex,state:t.state,visible:t.group.visible,seat:tableSeatStatus(i,{repair:true,partySize:1})})),buildHit:{visible:tableBuildHit.visible,stationKey:tableBuildHit.userData.stationKey??null},extraInstalled:!!ownedUpgrades.extraTable1});
+const tableLifecycleStats={repairs:0,routeLockouts:0,seatingAborts:0,seatConflicts:0,seatingReroutes:0};
+const guestLifecycleStats={repairs:0,departureSnaps:0,departureReroutes:0,terminalHidden:0};
 window.__rpmxSeatOccupancyDebug=()=>({version:2,selectedCustomer,stats:{...tableLifecycleStats},tables:tables.map((t,i)=>({table:i+1,...tableSeatStatus(i,{repair:true,partySize:1})})),activeBindings:customers.map((c,i)=>({customer:i+1,state:c.state,tableIndex:c.tableIndex,visible:c.mesh.visible,seatSlot:c.seatSlot??-1,seatReservationId:c.seatReservationId??null,transitAge:c.state==='toTable'?+(simTime-(c.seatAssignedAt||simTime)).toFixed(2):0,recoveries:c.seatRecoveryCount||0})).filter(x=>x.tableIndex>=0)});
 const ACTIVE_TABLE_GUEST_STATES=new Set(['toTable','returning','seated']);
 const TABLE_GUEST_REQUIRED_STATES=new Set(['reserved','needsOrder','takingOrder','cooking','ready','serving','eating','needsBill','gettingBill','billPresented','needsPayment','processingPayment']);
@@ -1399,6 +1401,11 @@ function finishGuestSeating(customer,index){const tableIndex=customer.tableIndex
 function updateGuestSeatingTransit(customer,index,dt){const tableIndex=customer.tableIndex,party=runtimePartyForCustomer(index);if(tableIndex<0||!tables[tableIndex])return abortPartySeating(party,'MESA NO DISPONIBLE');const reached=moveTowardFloor(customer.mesh,customer.target,1.5,dt,tableIndex),after=customer.mesh.position.distanceTo(customer.target);if(reached)return finishGuestSeating(customer,index);if(!Number.isFinite(customer.seatLastDistance)||after<customer.seatLastDistance-.025){customer.seatLastDistance=after;customer.seatLastProgressAt=simTime;return false}const stuckFor=simTime-Number(customer.seatLastProgressAt||customer.seatAssignedAt||simTime),transitAge=simTime-Number(customer.seatAssignedAt||simTime);if(transitAge>=8.5||(customer.seatRecoveryCount||0)>=5)return abortPartySeating(party,'RUTA BLOQUEADA');if(stuckFor>=1.2){customer.mesh.userData.navRoute=null;customer.seatLastDistance=after;customer.seatLastProgressAt=simTime;customer.seatRecoveryCount=(customer.seatRecoveryCount||0)+1;tableLifecycleStats.seatingReroutes++;return false}return false}
 function explainSeatBlock(tableIndex,status){const table=tables[tableIndex];if(!table)return;table.feedbackUntil=simTime+1.45;table.feedbackLabel=status?.reason||'NO DISPONIBLE';const label=seatUnitLabel(tableIndex);markSelectable();showCommandAck('NO DISPONIBLE',label,String(table.feedbackLabel).toUpperCase(),'reject',1250);setTask(`${label} · ${table.feedbackLabel}`)}
 function rotateLocalXZ(dx,dz,rotation=0){const c=Math.cos(rotation),sn=Math.sin(rotation);return [dx*c-dz*sn,dx*sn+dz*c]}
+function guestSeatHeight(guest){
+  const table=tables[guest.tableIndex],chair=table?.chairs[guest.seatSlot];
+  if(roomArt&&table?.tableShape==='round')return roomArt.seatHeight;
+  return chair?chair.position.y+chair.geometry.parameters.height/2:seatOccupantY(table);
+}
 function seatOccupantY(table){return table?.seatType==='bar'?BAR_OCCUPANT_Y:0}
 function seatPointCandidates(tableIndex){const table=tables[tableIndex];if(!table)return [];const p=table.group.position,rotation=Number(table.group.rotation.y)||0,slots=table.seatSlots??[true,true,true,true],locals=table.seatLocalPositions??[[.57,0],[-.57,0],[0,.57],[0,-.57]],y=seatOccupantY(table);return locals.map(([dx,dz],slot)=>{const [rx,rz]=rotateLocalXZ(dx,dz,rotation),meta=table.seatType==='bar'?table.barSeatLayout?.[slot]??BAR_SEAT_LAYOUT[slot]:null;return {slot,side:meta?.side??null,point:new THREE.Vector3(p.x+rx,y,p.z+rz)}}).filter(x=>slots[x.slot]!==false)}
 function seatPathScore(from,to,tableIndex){const path=navGridPath(navP(from),navP(to),tableIndex);if(!path)return null;let score=0,prev=navP(from);for(const q of path){score+=Math.hypot(q.x-prev.x,q.z-prev.z);prev=q}return score}

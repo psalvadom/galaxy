@@ -3,6 +3,7 @@ import {readFileSync} from 'node:fs';
 import * as THREE from './vendor/three.module.js';
 import {yumKaaxNimAdapter as adapter} from './yum-kaax-nim-wardrobe.js';
 import {generateCharacterDNA} from './character-contracts.js';
+import {createYumKaaxNim} from './yum-kaax-nim.js';
 const file=readFileSync(new URL('./character-assets/rpm/nim-canon-v5-game.glb',import.meta.url));
 assert.equal(file.toString('ascii',0,4),'glTF');
 assert.equal(file.readUInt32LE(4),2);
@@ -221,4 +222,65 @@ for(const reduced of [false,true]){
   }
   console.log('NIM idle verified',{reduced,lift:range(heights),expansion:range(depths)});
   adapter.dispose(handle);
+}
+
+// Measure the rendered vertices, not just the animation name or the nav point.
+{
+  const mesh=new THREE.Group();
+  mesh.scale.setScalar(.92);
+  const guest={mesh,state:'toTable',seatSlot:0,tableIndex:0};
+  let cushion=.288;
+  const pilot=createYumKaaxNim({workers:{},customers:[guest],dna,legacy:()=>null,
+    changed:()=>{},seatHeight:()=>cushion});
+  pilot.update();
+  for(let i=0;i<100&&pilot.debug().pending.length;i++)await new Promise(r=>setImmediate(r));
+  const state=pilot.get('guest-0');
+  assert.ok(state,'guest mounted');
+  const {handle}=state,root=handle.instance.root,skin=root.getObjectByName('NIM_CANON_BODY_SKIN');
+  const points=skin.geometry.attributes.position;
+  function advance(seconds){
+    pilot.update();
+    state.adapter.tick(handle,seconds);
+    mesh.updateMatrixWorld(true);
+    skin.skeleton.update();
+  }
+  advance(.3);
+  for(const [height,anchorY,yaw] of [[.288,0,0],[.288,0,Math.PI/2],[.288,0,Math.PI],[.288,0,-Math.PI/2],[.36,0,0],[.425,.34,0]]){
+    cushion=height;
+    mesh.position.y=anchorY;
+    mesh.rotation.y=yaw;
+    guest.state='seated';
+    advance(.07);
+    const halfway=root.position.y;
+    advance(.2);
+    assert.ok(halfway>0&&halfway<root.position.y,'blend into seat');
+    assert.equal(mesh.position.y,anchorY);
+    assert.equal(mesh.rotation.y,yaw);
+    assert.ok(position(root.getObjectByName('EYE_L')).y>.55,'face above tabletop');
+    let hip=Infinity,heel=Infinity,sole=Infinity;
+    for(let i=0;i<points.count;i++){
+      if(points.getY(i)>.24||skin.geometry.attributes.nimArm.getX(i)>.1)continue;
+      skin.getVertexPosition(i,v).applyMatrix4(skin.matrixWorld);
+      const forward=v.x*Math.sin(yaw)+v.z*Math.cos(yaw);
+      if(Math.abs(forward)<.1185)hip=Math.min(hip,v.y);
+      if(points.getY(i)<.05){
+        heel=Math.min(heel,forward);
+        sole=Math.min(sole,v.y);
+      }
+    }
+    assert.ok(Math.abs(hip-height)<.003,'hips rest on cushion at '+height);
+    assert.ok(heel>.12&&sole>0&&sole<height-.035,'feet hang in front of cushion');
+    guest.state='leaving';
+    mesh.position.y=0;
+    advance(.07);
+    assert.ok(root.position.y>0,'blend out of seat');
+    advance(.2);
+    assert.equal(root.position.y,0);
+    assert.equal(root.position.z,0);
+    assert.equal(skin.morphTargetInfluences[0],0);
+    assert.equal(handle.instance.animation,'walk');
+  }
+  pilot.dispose();
+  assert.equal(mesh.children.length,0);
+  console.log('NIM guest seating and departure verified on four sides and three seat heights');
 }

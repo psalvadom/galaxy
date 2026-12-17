@@ -151,6 +151,7 @@ function timber(ctx){
   }
 }
 
+const seatHeight=.288;
 function furniture(b,table) {
   const {x,z}=table.group.position;
   // Tiny glazed bud vase, clear of the plate, cup and bill.
@@ -180,7 +181,7 @@ function furniture(b,table) {
       piece(0x368478,a*.103,.15,0,.023,.028,.22);
     }
     piece(ink,0,.243,0,.277,.043,.259);
-    piece(0xebb076,0,.272,0,.249,.032,.237);
+    piece(0xebb076,0,seatHeight-.016,0,.249,.032,.237);
     piece(jade,0,.48,.125,.284,.092,.038,.095);
     piece(0x429c87,0,.533,.13,.286,.022,.042);
     for(const a of [-1,0,1])piece(0x306e65,a*.051,.362,.112,.023,.151,.021,.08);
@@ -527,6 +528,6 @@ export function createYumKaaxRoom(ctx) {
     for(const resource of resources)resource.dispose();
     resources.clear();
   }
-  try{return {update:decorate(ctx,scope),dispose}}
+  try{return {update:decorate(ctx,scope),dispose,seatHeight}}
   catch(error){dispose();throw error}
 }
