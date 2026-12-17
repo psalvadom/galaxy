@@ -55,8 +55,9 @@ export function buildNimGameClips(scene,source){
   function clip(name,original,carrying=false){
     const walk=original.name==='walk'||original.name==='sprint';
     const work=original.name==='interact-right',sit=original.name==='sit';
-    const steps=walk||work?32:1;
-    const duration=original.duration;
+    const idle=original.name==='idle';
+    const steps=idle?64:walk||work?32:1;
+    const duration=idle?4.2:original.duration;
     const times=[],samples=new Map();
     function add(node,pose){
       for(const [property,value] of Object.entries(pose)){
@@ -75,11 +76,27 @@ export function buildNimGameClips(scene,source){
         add('root',{position:new Vector3(0,bob,0)});
         for(const arm of arms)add('leg-'+arm.side,step(arm,phase,bob));
       }
-      add('torso',{quaternion:rotation(lean,turn)});
-      add('head',{quaternion:rotation(-lean*.55,-turn*.7)});
+      if(idle){
+        // Slightly shorter inhale than exhale. Keep the pelvis and feet planted.
+        const b=.5-.5*Math.cos(phase+.29*(1-Math.cos(phase)));
+        const chest=new Vector3(1+.009*b,1+.013*b,1+.025*b);
+        const position=bone('torso').position.clone();
+        position.y+=.0036*b;
+        add('torso',{position,scale:chest,quaternion:rotation(-.95*b)});
+        // Compensate for inherited scale to preserve the shape of the head.
+        add('head',{scale:new Vector3(1,1,1).divide(chest),quaternion:rotation(.55*b+.24*Math.sin(phase),.48*Math.sin(phase))});
+      }else{
+        add('torso',{quaternion:rotation(lean,turn)});
+        add('head',{quaternion:rotation(-lean*.55,-turn*.7)});
+      }
       for(const {side,sign,shoulder,elbow} of arms){
         let swing=0,flex=0,open=0;
-        if(walk){
+        if(idle){
+          const follow=.5-.5*Math.cos(phase-.25);
+          swing=.8*follow;
+          flex=1.3*follow;
+          open=1.2*follow;
+        }else if(walk){
           swing=-sign*stride*18;
           flex=9-sign*5*Math.sin(phase-.35);
           open=3;
@@ -99,9 +116,9 @@ export function buildNimGameClips(scene,source){
         add('forearm-'+side,elbow(rotation(-flex)));
       }
     }
-    const tracks=original.name==='walk'?[]:original.tracks.filter(track=>/^(root|leg-left|leg-right)\./.test(track.name));
+    const tracks=idle||original.name==='walk'?[]:original.tracks.filter(track=>/^(root|leg-left|leg-right)\./.test(track.name));
     for(const [key,values] of samples){
-      const Track=key.endsWith('.position')?THREE.VectorKeyframeTrack:THREE.QuaternionKeyframeTrack;
+      const Track=key.endsWith('.quaternion')?THREE.QuaternionKeyframeTrack:THREE.VectorKeyframeTrack;
       tracks.push(new Track(key,times,values));
     }
     return new THREE.AnimationClip(name,duration,tracks);

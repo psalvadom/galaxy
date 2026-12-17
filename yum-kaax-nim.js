@@ -1,5 +1,5 @@
-import {mountExperimentalCharacter,disposeExperimentalCharacter,updateExperimentalCharacter} from './character-runtime.js?v=31';
-import {yumKaaxNimAdapter} from './yum-kaax-nim-wardrobe.js?v=3';
+import {mountExperimentalCharacter,disposeExperimentalCharacter,updateExperimentalCharacter} from './character-runtime.js?v=32';
+import {yumKaaxNimAdapter} from './yum-kaax-nim-wardrobe.js?v=4';
 
 // The pilot owns its mounts. Gameplay continues to own transforms and hit targets.
 export function createYumKaaxNim({workers,customers,dna,legacy,changed}){

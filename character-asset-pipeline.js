@@ -722,7 +722,7 @@ function retargetRPMArmClips(clips,contract,poses){
     return clip;
   });
 }
-async function createInstanceFromTemplate(template,assetId,{dna,presentation=null,visualVariant=null,premiumBase=false,premiumCostumeTemplate=null,premiumCostumeError=null}={}){
+async function createInstanceFromTemplate(template,assetId,{dna,presentation=null,visualVariant=null,premiumBase=false,premiumCostumeTemplate=null,premiumCostumeError=null,idlePhase=0,reduced=false}={}){
   const root=cloneSkeleton(template.scene);
   root.name='character-humanoid-visual';root.userData.characterAssetId=assetId;if(visualVariant)root.userData.characterVisualVariant=visualVariant;if(premiumBase){root.userData.characterPremiumBase=true;root.userData.characterPremiumBaseVersion=1;root.userData.characterPremiumBaseSource='blender-glb';root.rotation.y=Math.PI}
   root.userData.characterPresentation=presentation;
@@ -775,6 +775,10 @@ async function createInstanceFromTemplate(template,assetId,{dna,presentation=nul
     const clip=clipByAlias(clips,alias);if(!clip)return false;
     // PropertyMixer captures original values when an action starts. Supply unlayered values.
     restorePose('animated');const next=mixer.clipAction(clip);next.reset().play();
+    if(visualVariant==='nim-canon-v5-game'&&alias==='idle'){
+      next.time=idlePhase*clip.duration;
+      next.timeScale=reduced?0:1;
+    }
     const blend=Math.max(.05,Number(root.userData.characterAnimationBlend)||.14);
     if(currentAction&&currentAction!==next)currentAction.fadeOut(blend);
     next.fadeIn(blend);currentAction=next;currentAlias=alias;composePresentation();return true;
@@ -808,7 +812,7 @@ export async function createNimCanonInstance(options={}){
 export async function createNimGameInstance(options={}){
   if(!nimGameTemplatePromise)nimGameTemplatePromise=Promise.all([
     new GLTFLoader().loadAsync(NIM_GAME_MODEL_URL),
-    import('./nim-game-motion.js?v=1')
+    import('./nim-game-motion.js?v=2')
   ]).then(([template,{buildNimGameClips}])=>({
     ...template,animations:buildNimGameClips(template.scene,template.animations)
   })).catch(error=>{nimGameTemplatePromise=null;throw error});

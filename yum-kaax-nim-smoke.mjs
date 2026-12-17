@@ -42,7 +42,16 @@ for(const roleId of ['cook','waiter','busser','dishwasher','local','player','exp
   sample(0);
   const apron=find('YUM_KAAX_APRON'),tail=find('YUM_KAAX_TAIL');
   if(['cook','waiter','dishwasher','busser'].includes(roleId))assert.ok(apron);
-  if(apron)assert.ok(new THREE.Box3().setFromObject(apron).min.z>0,roleId+' apron');
+  if(apron){
+    assert.equal(apron.parent.name,'torso');
+    const a=apron.geometry.attributes.position,bib=[],belt=[];
+    for(let i=0;i<a.count;i++){
+      if(a.getY(i)>.30&&a.getY(i)<.33)bib.push(a.getZ(i));
+      if(Math.abs(a.getY(i)-.25)<.015)belt.push(a.getZ(i));
+    }
+    assert.ok(Math.min(...bib)>.025&&Math.max(...bib)>.05,roleId+' bib faces forward');
+    assert.ok(Math.min(...belt)<-.075&&Math.max(...belt)>.07,roleId+' belt wraps waist');
+  }
   if(roleId==='waiter')assert.equal(find('YUM_KAAX_TRAY').visible,false,'no tray at rest');
   if(roleId==='jaguar')assert.ok(new THREE.Box3().setFromObject(tail).max.z<0,'tail');
   if(['player','dishwasher','busser'].includes(roleId))assert.ok(position(find('YUM_KAAX_HEADWEAR').children[1]).z>.07,'cap bill');
@@ -84,6 +93,7 @@ for(const roleId of ['cook','waiter','busser','dishwasher','local','player','exp
       assert.ok(tray.visible&&position(tray).z>.09,'tray in front of waiter');
     }
     if(activity==='sit'){
+      if(apron)assert.ok(apron.morphTargetInfluences[0]>.98,roleId+' seated fold');
       let front=-Infinity;
       for(let i=0;i<bodyMesh.geometry.attributes.position.count;i++){
         if(bodyMesh.geometry.attributes.position.getY(i)>.05)continue;
@@ -168,3 +178,47 @@ advance(.35);
 assert.ok(!tray.visible&&palms[0]().z<.015,'cleared service returns to rest');
 adapter.dispose(waiter);
 console.log('NIM motion verified',{minGap,trayTravel:maxHeight-minHeight});
+
+// Inspect two complete breathing cycles, including the independent blink.
+for(const reduced of [false,true]){
+  const saved=globalThis.matchMedia;
+  globalThis.matchMedia=()=>({matches:reduced});
+  const actorRoot=new THREE.Group();
+  const handle=await adapter.mount({actorRoot,characterId:'studio',dna,
+    presentation:{roleId:'cook',activity:'idle',emotion:'NEUTRAL'}});
+  if(saved)globalThis.matchMedia=saved;
+  else delete globalThis.matchMedia;
+  const find=name=>handle.instance.root.getObjectByName(name);
+  const body=find('NIM_CANON_BODY_SKIN'),positions=body.geometry.attributes.position;
+  const soles=[-1,1].map(sign=>{
+    let idx=-1;
+    for(let i=0;i<positions.count;i++){
+      if(positions.getX(i)*sign>0&&(idx<0||positions.getY(i)<positions.getY(idx)))idx=i;
+    }
+    return ()=>body.getVertexPosition(idx,new THREE.Vector3()).applyMatrix4(body.matrixWorld);
+  });
+  const heights=[],depths=[],blink=[],feet=[];
+  for(let i=0;i<=504;i++){
+    adapter.tick(handle,i?1/60:0);
+    actorRoot.updateMatrixWorld(true);
+    body.skeleton.update();
+    heights.push(position(find('head')).y);
+    depths.push(find('torso').scale.z);
+    blink.push(find('EYE_L').scale.y);
+    soles.forEach((get,k)=>{
+      if(i===0)feet.push(get());
+      else assert.ok(feet[k].distanceTo(get())<.00001,'feet remain planted');
+    });
+  }
+  const range=a=>Math.max(...a)-Math.min(...a);
+  assert.ok(Math.abs(heights[0]-heights[504])<.00001,'seamless idle loop');
+  if(reduced){
+    assert.equal(range(heights)+range(depths)+range(blink),0);
+  }else{
+    assert.ok(range(heights)>.002&&range(heights)<.012,'subtle head lift');
+    assert.ok(range(depths)>.02&&range(depths)<.03,'breathing chest');
+    assert.ok(Math.min(...blink)<.20*blink[0]&&blink.at(-1)>.99*blink[0],'natural blink and recovery');
+  }
+  console.log('NIM idle verified',{reduced,lift:range(heights),expansion:range(depths)});
+  adapter.dispose(handle);
+}

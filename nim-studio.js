@@ -1,5 +1,5 @@
 import * as THREE from './vendor/three.module.js';
-import {yumKaaxNimAdapter} from './yum-kaax-nim-wardrobe.js?v=3';
+import {yumKaaxNimAdapter} from './yum-kaax-nim-wardrobe.js?v=4';
 import {generateCharacterDNA} from './character-contracts.js';
 const canvas=document.querySelector('#stage'),status=document.querySelector('#status');
 const renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true});
@@ -19,7 +19,7 @@ for(const [id,key] of [['role','rol'],['activity','movimiento']]){
  const input=document.getElementById(id),value=params.get(key);
  if([...input.options].some(option=>option.value===value))input.value=value;
 }
-let handle=null,revision=0,angle=profile ? -Math.PI/2 : -.45,distance=1.50,drag=null,last=performance.now();
+let handle=null,revision=0,angle=profile ? -Math.PI/2 : params.get('vista')==='espalda'?Math.PI:-.45,distance=1.50,drag=null,last=performance.now();
 const dna=generateCharacterDNA(42);
 function presentation(){return {roleId:document.querySelector('#role').value,activity:document.querySelector('#activity').value,emotion:document.querySelector('#emotion').value}}
 async function changeRole(){
