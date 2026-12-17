@@ -84,7 +84,7 @@ function adapterCandidates({provider,adapter,adapters}){
 
 export async function mountExperimentalCharacter({
   actorRoot,characterId,dna=null,presentation=null,storage=globalThis.localStorage,
-  provider=null,adapter=undefined,adapters=null
+  provider=null,adapter=undefined,adapters=null,explicitVisual=false
 }={}){
   const providerRequested=resolveProvider(storage,provider);
   const normalizedPresentation=resolvePresentation(storage,presentation||{},providerRequested);
@@ -98,7 +98,7 @@ export async function mountExperimentalCharacter({
     characterId:input.characterId,
     humanoidAvailable:!!resolvedDNA&&candidates.length>0
   });
-  if(visualMode!=='humanoid')return primitiveState(input,'feature-off-or-not-targeted',null,{providerRequested});
+  if(!explicitVisual&&visualMode!=='humanoid')return primitiveState(input,'feature-off-or-not-targeted',null,{providerRequested});
   let firstError=null,fallbackFrom=null;
   for(let i=0;i<candidates.length;i++){
     const candidate=candidates[i];
@@ -139,6 +139,7 @@ export function updateExperimentalCharacter(state,{dna=null,presentation=null}={
 export function tickCharacterVisualRuntime(dt){
   const safeDt=Math.min(.1,Math.max(0,Number(dt)||0));
   for(const state of activeMounts){
+    if(state.pauseWhenHidden&&state.actorRoot.visible===false)continue;
     try{state.adapter?.tick?.(state.handle,safeDt)}catch(error){state.error=error}
   }
 }

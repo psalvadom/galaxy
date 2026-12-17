@@ -32,6 +32,8 @@ export const NIM_VISUAL_VARIANT_ID='nim-organic-unified-v4';
 export const NIM_CANON_ASSET_ID='nim-base-v5-canon-v5';
 export const NIM_CANON_MODEL_URL=new URL('./character-assets/rpm/nim-base-v5-canon-v5.glb',import.meta.url).href;
 export const NIM_CANON_VISUAL_VARIANT_ID='nim-canon-v5';
+export const NIM_GAME_MODEL_URL=new URL('./character-assets/rpm/nim-canon-v5-game.glb',import.meta.url).href;
+let nimGameTemplatePromise=null;
 export const HUMANOID_BASE_SCALE=1.05;
 export const HUMANOID_SUPPORTED_TRAITS=Object.freeze(['height','shoulders','torso','legs','head','skin','hairStyle','hairColor']);
 export const HUMANOID_ANIMATION_ALIASES=Object.freeze({
@@ -795,6 +797,18 @@ export async function createNimInstance(options={}){
 export async function createNimCanonInstance(options={}){
   const instance=await createInstanceFromTemplate(await loadNimCanonTemplate(),NIM_CANON_ASSET_ID,{...options,visualVariant:NIM_CANON_VISUAL_VARIANT_ID});
   instance.root.rotation.y=Math.PI;instance.root.userData.characterNimCanon=true;instance.root.userData.characterNimVersion=5;instance.root.userData.characterNimRuntimeRevision='v5';instance.root.userData.characterSkeletonPreserved=true;instance.root.userData.characterAuthoringBase='base_v1';
+  return instance;
+}
+export async function createNimGameInstance(options={}){
+  if(!nimGameTemplatePromise)nimGameTemplatePromise=new Promise((resolve,reject)=>{
+    new GLTFLoader().load(NIM_GAME_MODEL_URL,resolve,undefined,error=>{nimGameTemplatePromise=null;reject(error)});
+  });
+  const instance=await createInstanceFromTemplate(await nimGameTemplatePromise,NIM_CANON_ASSET_ID,{...options,visualVariant:'nim-canon-v5-game'});
+  instance.root.rotation.y=Math.PI;
+  instance.root.userData.characterNimCanon=true;
+  instance.root.userData.characterNimVersion=5;
+  instance.root.userData.characterNimRuntimeRevision='v5-game';
+  instance.root.userData.characterSkeletonPreserved=true;
   return instance;
 }
 export async function createGalaxyRobotInstance(options={}){

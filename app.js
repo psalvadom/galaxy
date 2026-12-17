@@ -38,7 +38,7 @@ import {PARTY_PRESENTATION_VERSION,partyBadge,tablePartySuffix,kdsPartyPresentat
 import {FURNITURE_CATALOG_VERSION,furnitureCatalog} from './furniture-catalog.js?v=4';
 import {FURNITURE_TABLE_FAMILY_VERSION,isDiningTableDefinition,isDiningBarDefinition,isDiningSeatingSurfaceDefinition} from './furniture-table-family.js?v=2';
 import {FURNITURE_SEAT_ENGINE_VERSION,normalizeStorySeatAssets,chairInventory,stoolInventory,assignedChairsForTable,assignedStoolsForBar,markTableForIndependentSeats,purchaseBasicChair,purchaseHighStool,chairResaleQuote,stoolResaleQuote,sellStoredChairAsset,sellStoredHighStoolAsset,assignStoredChair,assignStoredHighStool,storeChairAsset,storeHighStoolAsset,detachSeatsForSurface} from './furniture-seat-engine.js?v=4';
-import {characterRuntimeDiagnostics,mountExperimentalCharacter,tickCharacterVisualRuntime,updateExperimentalCharacter} from './character-runtime.js?v=28';
+import {characterRuntimeDiagnostics,mountExperimentalCharacter,tickCharacterVisualRuntime,updateExperimentalCharacter} from './character-runtime.js?v=29';
 import {characterRenderDiagnostics,configureCharacterKeyLight,configureCharacterRenderer,configureCharacterShadowReceiver} from './character-render-standard.js?v=1';
 import {customizeCharacterDNA,generateCharacterDNA} from './character-contracts.js';
 import {CHARACTER_CAST_BASE_OVERRIDES,CHARACTER_CAST_BASE_SEED} from './character-cast.js?v=3';
@@ -811,6 +811,32 @@ function updateCamera(){if(mode==='world'||mode==='approach'){const c=worldCam;c
 function fadeSwitch(fn){ui.fade.classList.add('active');setTimeout(()=>{fn();setTimeout(()=>ui.fade.classList.remove('active'),80)},280)}
 function setRoomUI(on){if(!on)document.body.classList.remove('operation-context');ui.worldMode.classList.toggle('active',on);ui.operation.classList.toggle('active',on);ui.operation.setAttribute('aria-hidden',String(!on));ui.legend.classList.toggle('off',on);mapControlsEl?.classList.toggle('off',on);localScaleEl?.classList.toggle('off',on);document.querySelector('#osmAttribution')?.classList.toggle('off',on);taskHud.classList.toggle('active',on);taskHud.setAttribute('aria-hidden',String(!on));helpBtn.classList.toggle('active',on);roomCamControlsEl?.classList.toggle('active',on);roomCamControlsEl?.setAttribute('aria-hidden',String(!on));ui.worldMode.textContent=gameMode==='quick'?'← MODOS':'← MUNDO';hintEl.classList.remove('off');hintEl.textContent=on?'Persona → objetivo · arrastra cámara':(worldRotateMode?'VISTA LIBRE · arrastra para girar':'Arrastra · Shift+arrastra gira · rueda/pellizca zoom');syncBuildModeUI();const activeStory=STORY_ZERO_ENABLED&&gameMode==='career'?storyZeroStory():null,restaurantLabel=gameMode==='quick'?`OPERACIÓN RÁPIDA · N${activeQuickRuleset?.level??selectedQuickLevel} ${activeQuickRuleset?.label??currentQuickRuleset().label} · ${currentScenario?.restaurant?.name??'RESTAURANTE'}`:activeStory?`HISTORIA ${activeStory.tierId??'I'} · DÍA ${currentDay}`:`RESTAURANTE · DÍA ${currentDay}`;if(on&&activeStory)brandNameEl.textContent=activeStory.name;ui.modeLabel.textContent=on?restaurantLabel:(gameMode==='career'?(activeStory?`HISTORIA ${activeStory.tierId??'I'} · MUNDO`:'MUNDO · Galaxy RC01'):'ELIGE MODO · Galaxy RC01');updateManagementSurface()}let restaurantStarted=false,currentDay=18,careerBills=0,simTime=0,eventShown=false,eventResolved=false,eventEligibleAt=52,serviceClosed=false,serviceCloseMeta=null,dayPreparing=false,nextDayCarryNote='';const dayHistory=[];let pressureLoad={entrance:0,orders:0,kitchen:0,pass:0,checkout:0,turnover:0,dishes:0};
 const workers={waiter:{employeeId:'employee-waiter',roleId:'waiter',key:'waiter',role:'SERVICIO',name:'MESERO',mesh:waiter,energy:100,fatigue:8,stress:14,morale:82,experience:0,emotion:'FELIZ',emotionLevel:3,restUntil:0,exhaustedUntil:0,hired:true},busser:{employeeId:'employee-busser',roleId:'busser',key:'busser',role:'ROTACIÓN',name:'GARROTERO',mesh:busser,energy:100,fatigue:5,stress:10,morale:80,experience:0,emotion:'FELIZ',emotionLevel:3,restUntil:0,exhaustedUntil:0,hired:false},dishwasher:{employeeId:'employee-dishwasher',roleId:'dishwasher',key:'dishwasher',role:'LAVADO',name:'LAVAPLATOS',mesh:dishwasher,energy:100,fatigue:4,stress:8,morale:80,experience:0,emotion:'FELIZ',emotionLevel:3,restUntil:0,exhaustedUntil:0,hired:false},cook:{employeeId:'employee-cook',roleId:'cook',key:'cook',role:'COCINA',name:'COCINERO',mesh:cook,energy:100,fatigue:9,stress:12,morale:80,experience:0,emotion:'FELIZ',emotionLevel:3,restUntil:0,exhaustedUntil:0,hired:true}};
+let pilotNim=null,pilotNimRequest=null;
+function legacyPilotVisual(id){return ({cook:cookCharacterVisual,waiter:waiterCharacterVisual,busser:busserCharacterVisual,dishwasher:dishwasherCharacterVisual})[id]}
+function resetPilotPresentation(id){
+  if(id==='cook')cookCharacterVisualPresentationKey='';
+  if(id==='waiter')waiterCharacterVisualPresentationKey='';
+  if(id==='busser')busserCharacterVisualPresentationKey='';
+  if(id==='dishwasher')dishwasherCharacterVisualPresentationKey='';
+}
+const nimStudioButton=document.querySelector('#nimStudioButton');
+nimStudioButton?.addEventListener('click',()=>window.open('./nim-studio.html','_blank','noopener'));
+function updatePilotNim(){
+  if(nimStudioButton)nimStudioButton.hidden=!(mode==='restaurant'&&gameMode==='quick'&&currentScenario?.id==='yum-kaax-quick-01');
+  if(mode!=='restaurant'||gameMode!=='quick'||currentScenario?.id!=='yum-kaax-quick-01'||new URLSearchParams(location.search).get('nim')==='classic'){
+    if(pilotNim){pilotNim.dispose();pilotNim=null}
+    pilotNimRequest=null;return;
+  }
+  if(!pilotNim&&!pilotNimRequest){
+    const token={};pilotNimRequest=token;
+    import('./yum-kaax-nim.js?v=1').then(({createYumKaaxNim})=>{
+      if(pilotNimRequest!==token)return;
+      pilotNim=createYumKaaxNim({workers,customers,dna:sharedCharacterDNA,legacy:legacyPilotVisual,changed:resetPilotPresentation});
+    }).catch(error=>console.warn('NIM pilot unavailable',error));
+  }
+  pilotNim?.update();
+}
+window.__rpmxNimPilot=()=>pilotNim?.debug()??null;
 let cookCharacterVisual=null,cookCharacterVisualPresentationKey='',waiterCharacterVisual=null,waiterCharacterVisualPresentationKey='',busserCharacterVisual=null,busserCharacterVisualPresentationKey='',dishwasherCharacterVisual=null,dishwasherCharacterVisualPresentationKey='',lastCharacterVisualFrameMs=0,characterVisualMountScheduled=false;
 const sharedCharacterDNA=customizeCharacterDNA(generateCharacterDNA(CHARACTER_CAST_BASE_SEED),CHARACTER_CAST_BASE_OVERRIDES);
 function mountSharedCharacterVisuals(){
@@ -1361,16 +1387,16 @@ function clearAllManualStaffMoves(){for(const key of [...staffManualMoves.keys()
 function issueManualStaffMove(key,target){const mesh=actorMeshForKey(key),eligibility=manualMoveEligibility(key,actorManualMoveJob(key));if(!mesh||mesh.visible===false)return false;if(!eligibility.allowed){showCommandAck('NO AHORA',actorLabelForKey(key),eligibility.reason==='ROL FIJO'?'Mueve su HOME en CONSTRUIR.':'Termina la acción actual.','reject',1250);return false}const point=new THREE.Vector3(Number(target.x)||0,0,Number(target.z)||0),plain=navP(point);if(navPointBlocked(plain,-1)||!navGridPath(navP(mesh.position),plain,-1)){showCommandAck('SIN RUTA',actorLabelForKey(key),'Elige otro punto.','reject',1200);return false}clearStaffTransitWatch(mesh);staffManualMoves.set(key,{target:point,startedAt:simTime,lastDistance:Math.hypot(mesh.position.x-point.x,mesh.position.z-point.z),lastProgressAt:simTime,reroutes:0});showCommandAck('IR AQUÍ',actorLabelForKey(key),'EN CAMINO','go',1000);syncActorIntentVisual();return true}
 function updateManualStaffMoves(dt){const active=new Set();for(const [key,move] of [...staffManualMoves.entries()]){const mesh=actorMeshForKey(key);if(!mesh||mesh.visible===false){clearManualStaffMove(key);continue}active.add(key);const speed=manualMoveSpeed(key),before=Math.hypot(mesh.position.x-move.target.x,mesh.position.z-move.target.z),reached=moveTowardFloor(mesh,move.target,speed,dt,-1),after=Math.hypot(mesh.position.x-move.target.x,mesh.position.z-move.target.z);if(reached||after<.045){clearManualStaffMove(key);showCommandAck('LLEGÓ',actorLabelForKey(key),actorManualMoveJob(key)?'RETOMA TAREA':'LISTO','ok',800);continue}if(after<move.lastDistance-.018||before-after>.018){move.lastDistance=after;move.lastProgressAt=simTime;continue}if(simTime-move.lastProgressAt>=STAFF_NAV_STALL_SECONDS){mesh.userData.navRoute=null;move.lastProgressAt=simTime;move.lastDistance=after;move.reroutes++;if(move.reroutes>=STAFF_NAV_MAX_REROUTES){clearManualStaffMove(key);showCommandAck('SIN RUTA',actorLabelForKey(key),'Orden cancelada · tarea conservada.','reject',1300)}}}return active}
 window.__rpmxManualMoveDebug=()=>({active:[...staffManualMoves.entries()].map(([key,m])=>({key,target:{x:+m.target.x.toFixed(2),z:+m.target.z.toFixed(2)},reroutes:m.reroutes,job:actorManualMoveJob(key)?{...actorManualMoveJob(key)}:null})),selectedActorKey});
-function syncCookWorkAnimation(t){const producing=tables.some(x=>x.state==='cooking'),prepping=prepStationJob?.actorKey==='cook'&&prepStationJob?.phase==='working',active=producing||prepping,body=cook.userData?.body;if(cookCharacterVisual?.mode==='humanoid'){if(cookUtensil)cookUtensil.visible=false;if(body)body.rotation.z=0;return}if(cookUtensil)cookUtensil.visible=active;if(body)body.rotation.z=active?Math.sin(t*(prepping?6.4:9.4))*.055:0;if(active){cookUtensil.rotation.z=.58+Math.sin(t*(prepping?6.8:10.6))*.42;cookUtensil.rotation.x=.30+Math.cos(t*7.2)*.12;cookUtensil.position.y=.46+Math.sin(t*8.8)*.025}else{cookUtensil.rotation.set(.35,0,.62);cookUtensil.position.y=.46}}
+function syncCookWorkAnimation(t){const producing=tables.some(x=>x.state==='cooking'),prepping=prepStationJob?.actorKey==='cook'&&prepStationJob?.phase==='working',active=producing||prepping,body=cook.userData?.body;if(pilotNim?.get('cook')||cookCharacterVisual?.mode==='humanoid'){if(cookUtensil)cookUtensil.visible=false;if(body)body.rotation.z=0;return}if(cookUtensil)cookUtensil.visible=active;if(body)body.rotation.z=active?Math.sin(t*(prepping?6.4:9.4))*.055:0;if(active){cookUtensil.rotation.z=.58+Math.sin(t*(prepping?6.8:10.6))*.42;cookUtensil.rotation.x=.30+Math.cos(t*7.2)*.12;cookUtensil.position.y=.46+Math.sin(t*8.8)*.025}else{cookUtensil.rotation.set(.35,0,.62);cookUtensil.position.y=.46}}
 function syncCookCharacterVisual(){
- const visual=cookCharacterVisual;if(!visual||visual.mode!=='humanoid')return;
+ const visual=pilotNim?.get('cook')??cookCharacterVisual;if(!visual||visual.mode!=='humanoid')return;
  const prep=prepStationJob?.actorKey==='cook',producing=tables.some(x=>x.state==='cooking');
  const activity=prep&&prepStationJob?.phase==='toPrep'?'walk':(prep||producing)?'interact':'idle';
  const emotion=workers.cook.emotion??null,emotionLevel=workers.cook.emotionLevel??null,key=`${activity}|${emotion}|${emotionLevel}`;if(key===cookCharacterVisualPresentationKey)return;
  cookCharacterVisualPresentationKey=key;updateExperimentalCharacter(visual,{presentation:{roleId:'cook',uniformId:'cook-v4',activity,emotion,emotionLevel}});
 }
 function syncWaiterCharacterVisual(){
- const visual=waiterCharacterVisual;if(!visual||visual.mode!=='humanoid')return;
+ const visual=pilotNim?.get('waiter')??waiterCharacterVisual;if(!visual||visual.mode!=='humanoid')return;
  if(waiterTray)waiterTray.visible=false;if(waiterTerminal)waiterTerminal.visible=false;
  const j=staffJobs.waiter,moving=staffManualMoves.has('waiter')||!!j&&['toKitchen','toTable','toCashier','backToTable'].includes(j.phase),working=!!j&&!moving;
  const activity=moving?'walk':working?'interact':'idle';
@@ -1379,13 +1405,13 @@ function syncWaiterCharacterVisual(){
  waiterCharacterVisualPresentationKey=key;updateExperimentalCharacter(visual,{presentation:{roleId:'waiter',uniformId:'waiter-v1',activity,propActivity,emotion,emotionLevel}});
 }
 function syncBusserCharacterVisual(){
- const visual=busserCharacterVisual;if(!visual||visual.mode!=='humanoid'){if(busserRag)busserRag.visible=!!staffJobs.busser;return}
+ const visual=pilotNim?.get('busser')??busserCharacterVisual;if(!visual||visual.mode!=='humanoid'){if(busserRag)busserRag.visible=!!staffJobs.busser;return}
  if(busserRag)busserRag.visible=false;const j=staffJobs.busser,moving=!!j&&j.phase==='toTable',working=!!j&&j.phase==='cleaning',activity=moving?'walk':working?'interact':'idle';
  const emotion=workers.busser.emotion??null,emotionLevel=workers.busser.emotionLevel??null,key=`${activity}|${emotion}|${emotionLevel}`;if(key===busserCharacterVisualPresentationKey)return;
  busserCharacterVisualPresentationKey=key;updateExperimentalCharacter(visual,{presentation:{roleId:'busser',uniformId:'busser-v1',activity,emotion,emotionLevel}});
 }
 function syncDishwasherCharacterVisual(){
- const visual=dishwasherCharacterVisual;if(!visual||visual.mode!=='humanoid')return;const j=staffJobs.dishwasher,moving=!!j&&j.phase==='toWash',working=!!j&&j.phase==='working',activity=moving?'walk':working?'interact':'idle';
+ const visual=pilotNim?.get('dishwasher')??dishwasherCharacterVisual;if(!visual||visual.mode!=='humanoid')return;const j=staffJobs.dishwasher,moving=!!j&&j.phase==='toWash',working=!!j&&j.phase==='working',activity=moving?'walk':working?'interact':'idle';
  const emotion=workers.dishwasher.emotion??null,emotionLevel=workers.dishwasher.emotionLevel??null,key=`${activity}|${emotion}|${emotionLevel}`;if(key===dishwasherCharacterVisualPresentationKey)return;
  dishwasherCharacterVisualPresentationKey=key;updateExperimentalCharacter(visual,{presentation:{roleId:'dishwasher',uniformId:'dishwasher-v1',activity,emotion,emotionLevel}});
 }
@@ -1692,8 +1718,10 @@ function animate(frameMs=performance.now()){
  lastCharacterVisualFrameMs=frameMs;
  const t=clock.getElapsedTime();reconcileSceneRootAuthority();updateCamera();
  if(mode==='world'||mode==='approach'){planetRoot.rotation.set(0,0,0);applyDioramaPresentation();applyWorldMarkerLOD();updateLocalScale();ring.scale.setScalar(1+Math.sin(t*3)*.055);ring.material.opacity=.56+Math.sin(t*3)*.18}
+ if(mode!=='restaurant'&&pilotNimRequest)updatePilotNim();
  if(mode==='restaurant'){
   localScaleEl?.classList.add('off');
+  updatePilotNim();
   drawRestaurant(t);
   syncCookCharacterVisual();
   syncWaiterCharacterVisual();

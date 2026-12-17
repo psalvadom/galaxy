@@ -1,0 +1,17 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+const file=readFileSync(new URL('./character-assets/rpm/nim-canon-v5-game.glb',import.meta.url));
+assert.equal(file.toString('ascii',0,4),'glTF');
+assert.equal(file.readUInt32LE(4),2);
+assert.equal(file.readUInt32LE(8),file.length);
+const json=JSON.parse(file.toString('utf8',20,20+file.readUInt32LE(12)));
+assert.equal(json.skins.length,1);
+const joints=json.skins[0].joints.map(i=>json.nodes[i].name);
+for(const bone of ['root','torso','head','leg-left','leg-right','arm-left','arm-right','forearm-left','forearm-right','hand-left','hand-right'])assert.ok(joints.includes(bone),bone);
+for(const name of ['idle','walk','sit','interact-right'])assert.ok(json.animations.some(a=>a.name===name),name);
+assert.ok(json.nodes.some(n=>n.name==='EYE_L'));assert.ok(json.nodes.some(n=>n.name==='EYE_R'));
+assert.ok(file.length<1500000,'runtime model size');
+const body=json.meshes.find(m=>m.name==='NIM_CANON_BODY_V1');
+assert.ok(body);
+assert.ok(json.accessors[body.primitives[0].indices].count/3<25000);
+console.log('NIM v5 runtime GLB: rig, eyes, animations and size verified');
