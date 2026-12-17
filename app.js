@@ -245,6 +245,8 @@ const kitchenCounter=markSelectionOccluder(box(1.85,.42,1.82,2.35,.82,.62,0x5165
 const cashierCounter=box(-2.18,.48,1.58,1.15,.96,.55,0x4f7773,cashierFixtureGroup);const cashierTerminalFixture=box(-2.18,1.02,1.58,.34,.12,.28,0x26343a,cashierFixtureGroup);
 const kitchenLabel=textSprite('COCINA','#fff','rgba(3,18,24,.75)',.44);kitchenLabel.position.set(1.85,1.42,2.28);kitchenFixtureGroup.add(kitchenLabel);
 const cashLabel=textSprite('CAJA','#fff','rgba(3,18,24,.75)',.25);cashLabel.position.set(-2.18,1.3,1.55);cashierFixtureGroup.add(cashLabel);
+// Same-origin copy of the current K’aak wordmark for the card and WebGL.
+const KAAK_LOGO='./assets/kaak-logo.png';
 const brandFrame=box(-.62,1.00,2.345,1.08,.84,.045,0x243a3e);
 const brandMaterial=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:1,side:THREE.DoubleSide});
 const brandPanel=new THREE.Mesh(new THREE.PlaneGeometry(.92,.69),brandMaterial);brandPanel.position.set(-.62,1.00,2.318);dioramaRoot.add(brandPanel);
@@ -254,6 +256,8 @@ function applyRestaurantIdentity(scenario){
  applyLocalContext(scenario);
  const logo=scenario?.restaurant?.logo||'',geo=scenario?.restaurant?.geo??{};if(geoIdentityPlaque){dioramaRoot.remove(geoIdentityPlaque);geoIdentityPlaque.material.map?.dispose?.();geoIdentityPlaque.material.dispose?.();geoIdentityPlaque=null}
  const lat=Number(geo.lat),lng=Number(geo.lng);if(Number.isFinite(lat)&&Number.isFinite(lng)){geoIdentityPlaque=textSprite(`${lat.toFixed(5)} · ${lng.toFixed(5)}`,'#d8eff0','rgba(3,18,24,.74)',.37);geoIdentityPlaque.position.set(-.62,.48,2.285);geoIdentityPlaque.renderOrder=46;dioramaRoot.add(geoIdentityPlaque)}
+ brandFrame.material.color.setHex(logo===KAAK_LOGO?0xffedce:0x243a3e);
+ brandPanel.scale.x=logo===KAAK_LOGO ? .75 : 1;
  if(activeBrandTexture){activeBrandTexture.dispose();activeBrandTexture=null}brandMaterial.map=null;brandMaterial.needsUpdate=true;brandPanel.visible=false;brandFallback.visible=!logo;
  if(!logo)return;const requested=logo;brandTextureLoader.load(requested,tex=>{if(currentScenario?.restaurant?.logo!==requested){tex.dispose();return}tex.colorSpace=THREE.SRGBColorSpace;activeBrandTexture=tex;brandMaterial.map=tex;brandMaterial.needsUpdate=true;brandPanel.visible=true;brandFallback.visible=false},undefined,()=>{brandPanel.visible=false;brandFallback.visible=true});
 }
@@ -530,8 +534,13 @@ function catalogScenario(item,curatedBySlug){
  const parsedGeo=parseCatalogGeo(item);if(!parsedGeo)return null;const {lat,lng}=parsedGeo;
  const slug=String(item?.slug||''),curated=curatedBySlug.get(slug),categoryNames=(item?.categories??[]).map(x=>typeof x==='string'?x:x?.name).filter(Boolean).slice(0,8),rating=Number(item?.rating?.google?.value)||0,ratingCount=Number(item?.rating?.google?.count)||0,liveCover=item?.media?.cover?.url||item?.media?.logo?.url||'./favicon.svg',hasLiveLogo=!!(item?.media?.logo?.url||item?.media?.cover?.url),liveLogo=hasLiveLogo?`./api/media.php?slug=${encodeURIComponent(slug)}&kind=logo`:'';
  const liveRestaurant={id:Number(item?.id)||0,slug,name:item?.name||slug,description:item?.description||'',rating,ratingCount,categories:categoryNames,geo:{lat,lng}},identity=realListingScenarioIdentity(curated?.identity??{});
+ // Match the specific source image so a future rebrand can't inherit stale art.
+ const currentWordmark=liveRestaurant.id===36&&slug==='kaak'&&
+   item?.media?.logo?.url?.endsWith('/media/listing/36/8895f80742bf0af726c9-cf42a56dc980.png');
  if(curated)return {...curated,identity,restaurant:{...(curated.restaurant??{}),...liveRestaurant,cover:curated.restaurant?.cover||liveCover,logo:curated.restaurant?.logo||liveLogo}};
- return {id:`rpm-live-${Number(item?.id)||slug}`,mode:'quick_operation',identity,capabilities:{identity:true,menu:false,connectedMenu:false,liveAvailability:false},restaurant:{...liveRestaurant,cover:liveCover,logo:liveLogo},menu:{source:'none',providerName:'',providerUrl:'',products:[]},simulation:JSON.parse(JSON.stringify(DEFAULT_DYNAMIC_SIMULATION))};
+ return {id:`rpm-live-${Number(item?.id)||slug}`,mode:'quick_operation',identity,capabilities:{identity:true,menu:false,connectedMenu:false,liveAvailability:false},restaurant:{...liveRestaurant,
+   cover:currentWordmark&&!item?.media?.cover?.url?KAAK_LOGO:liveCover,
+   logo:currentWordmark?KAAK_LOGO:liveLogo},menu:{source:'none',providerName:'',providerUrl:'',products:[]},simulation:JSON.parse(JSON.stringify(DEFAULT_DYNAMIC_SIMULATION))};
 }
 function buildDynamicCatalog(catalog,curated=[]){const bySlug=new Map(curated.map(x=>[x?.restaurant?.slug,x]).filter(x=>x[0]));return (catalog?.items??[]).map(item=>catalogScenario(item,bySlug)).filter(Boolean).sort((a,b)=>String(a.restaurant?.name||'').localeCompare(String(b.restaurant?.name||''),'es',{sensitivity:'base'}))}
 function normalizeScenarioText(value){return String(value??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()}
@@ -545,6 +554,7 @@ function buildQuickScenarioCard(scenario){
  const r=scenario.restaurant??{},identity=normalizeScenarioIdentity(scenario.identity),hasMenu=!!scenario.capabilities?.menu,n=scenario.menu?.products?.length??0,rating=Number(r.rating)||0,categories=(r.categories??[]).slice(0,3);
  const card=document.createElement('article');card.className='modeCard quickRestaurantCard activeSlide';card.setAttribute('role','listitem');card.dataset.scenarioId=scenario.id;card.dataset.scenarioKind=identity.scenarioKind;
  const img=document.createElement('img');img.src=r.cover||'./favicon.svg';img.alt=r.name||'Restaurante';img.decoding='async';
+ if(r.cover===KAAK_LOGO)Object.assign(img.style,{backgroundColor:'#ffedce',objectFit:'contain',padding:'8px'});
  const body=document.createElement('div'),badge=document.createElement('span'),title=document.createElement('h2'),meta=document.createElement('p'),note=document.createElement('small'),levelPicker=buildQuickLevelPicker(),button=document.createElement('button');
  badge.className='modeBadge';badge.textContent=scenarioIdentityLabel(scenario);title.textContent=r.name||'Restaurante';
  meta.textContent=identity.scenarioKind==='real_reference'?(hasMenu?`${n} productos · ★ ${rating}${categories.length?' · '+categories.join(' · '):''}`:`Ficha RPM · ★ ${rating}${categories.length?' · '+categories.join(' · '):''}`):identity.scenarioKind==='community'?`Escenario comunitario${categories.length?' · '+categories.join(' · '):''}`:identity.scenarioKind==='fictional'?`Escenario ficticio${categories.length?' · '+categories.join(' · '):''}`:'Modo historia';

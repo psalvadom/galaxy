@@ -92,7 +92,8 @@ async function renamedListing(){
     page.setDefaultTimeout(45000);
     page.on('pageerror',e=>errors.push(String(e)));
     const geo={lat:20.85636,lng:-86.90275};
-    const items=[{id:101,name:'A',slug:'alpha',geo},{id:36,name:"K'aak",slug:'kaak',geo}];
+    const items=[{id:101,name:'A',slug:'alpha',geo},{id:36,name:"K'aak",slug:'kaak',geo,
+      media:{logo:{url:'/media/listing/36/8895f80742bf0af726c9-cf42a56dc980.png'}}}];
     await page.setRequestInterception(true);
     page.on('request',req=>{
       if(new URL(req.url()).pathname==='/api/establishments.php'){
@@ -106,6 +107,9 @@ async function renamedListing(){
     assert.equal(chosen.id,id);
     assert.equal(chosen.restaurant.name,"K'aak");
     assert.equal(chosen.capabilities.connectedMenu,false);
+    assert.equal(chosen.restaurant.logo,'./assets/kaak-logo.png');
+    assert.equal(chosen.restaurant.cover,chosen.restaurant.logo);
+    await page.waitForFunction(()=>document.querySelector('.quickRestaurantCard > img')?.naturalWidth>0);
     assert.equal(await page.evaluate(()=>window.__rpmxEntryDebug().quickHidden),false);
     const button=await page.waitForSelector('[data-quick-scenario="rpm-live-36"]',{visible:true});
     await button.click();
