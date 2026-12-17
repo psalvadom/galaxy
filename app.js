@@ -535,7 +535,7 @@ function catalogScenario(item,curatedBySlug){
 }
 function buildDynamicCatalog(catalog,curated=[]){const bySlug=new Map(curated.map(x=>[x?.restaurant?.slug,x]).filter(x=>x[0]));return (catalog?.items??[]).map(item=>catalogScenario(item,bySlug)).filter(Boolean).sort((a,b)=>String(a.restaurant?.name||'').localeCompare(String(b.restaurant?.name||''),'es',{sensitivity:'base'}))}
 function normalizeScenarioText(value){return String(value??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()}
-function scenarioMatches(scenario,query){if(!query)return true;const r=scenario.restaurant??{},haystack=[r.name,r.description,...(r.categories??[])].map(normalizeScenarioText).join(' ');return haystack.includes(normalizeScenarioText(query))}
+function scenarioMatches(scenario,query){if(!query)return true;const r=scenario.restaurant??{},haystack=[r.name,r.slug,r.description,...(r.categories??[])].map(normalizeScenarioText).join(' ');return haystack.includes(normalizeScenarioText(query))}
 function buildQuickLevelPicker(){
  const wrap=document.createElement('div'),label=document.createElement('span'),options=document.createElement('div'),summary=document.createElement('small');wrap.className='quickLevelPicker';label.className='quickLevelLabel';label.textContent='INTENSIDAD';options.className='quickLevelOptions';summary.className='quickLevelSummary';
  const buttons=[1,2,3].map(level=>{const ruleset=currentQuickRuleset(level),b=document.createElement('button');b.type='button';b.dataset.quickLevel=String(level);b.textContent=`${level} ${ruleset.label}`;b.addEventListener('click',()=>{selectedQuickLevel=level;sync()});options.append(b);return b});
@@ -632,11 +632,24 @@ function startStoryZeroRestaurant(storyId){
  recordRestaurantTransition('story-world-ready',{storyId:story.id});setTimeout(()=>enterRestaurant({source:'story-continue'}),120);return true;
 }
 
+// The live listing changed its slug. Reuse only the art, never the old menu or identity.
+function usesYumKaaxArt(scenario){
+  return scenario?.id==='yum-kaax-quick-01'||
+    (scenario?.id==='rpm-live-36'&&scenario.restaurant?.slug==='kaak');
+}
+function openQuickLink(){
+  const slug=new URLSearchParams(location.search).get('restaurante');
+  if(!slug||mode!=='world'||modeSelectEl.classList.contains('hidden'))return;
+  const match=quickScenarios.find(s=>s.restaurant?.slug===slug);
+  if(!match)return;
+  setChooserPane('quick');
+  selectQuickScenarioById(match.id);
+}
 function selectQuickScenarioById(id){
  const scenario=quickScenarios.find(s=>s.id===id);if(!scenario)return false;if(quickScenarioSearchEl)quickScenarioSearchEl.value='';quickFilteredScenarios=[...quickScenarios];const index=quickFilteredScenarios.findIndex(s=>s.id===id);if(index<0)return false;showQuickScenario(index);return true;
 }
 window.__rpmxSelectQuickScenario=selectQuickScenarioById;
-Promise.allSettled([fetch('./api/establishments.php',{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error(`catalog HTTP ${r.status}`);return r.json()}),fetch('./config/quick-scenarios.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error(`curated scenarios HTTP ${r.status}`);return r.json()})]).then(([catalogResult,curatedResult])=>{const curated=curatedResult.status==='fulfilled'?(curatedResult.value.scenarios??[]):[],catalog=catalogResult.status==='fulfilled'?catalogResult.value:null;quickScenarios=catalog?buildDynamicCatalog(catalog,curated):curated.map(s=>({...s,identity:realListingScenarioIdentity(s?.identity??{})}));if(!quickScenarios.length)throw new Error('No geolocated scenarios');window.__rpmxCatalogStats={source:catalog?'live_api':'curated_fallback',total:Number(catalog?.count)||quickScenarios.length,withGeo:Number(catalog?.with_geo)||quickScenarios.length,playable:quickScenarios.length};syncScenarioWorldEntities(quickScenarios);window.__rpmxGeo?.syncRestaurants?.(quickScenarios);renderQuickScenarioCards();updateMapControls();window.__rpmxQuickScenarios=quickScenarios;window.__rpmxGeoProjection={bounds:{...WORLD_GEO_BOUNDS},worldCenter:{...WORLD_LOCAL_CENTER},model:WORLD_MODEL,unitsPerKm:WORLD_UNITS_PER_KM,degreesPerKm:WORLD_DEGREES_PER_KM,project:(lat,lng)=>projectGeoToPlanet(lat,lng,2.205)};if(storyState||gameMode==='career')refreshStoryMarketContext({persist:storyCheckpointSafe()})}).catch(err=>{console.warn('Quick scenarios unavailable',err);if(quickScenarioCountEl)quickScenarioCountEl.textContent='Fichas no disponibles';if(quickRestaurantStackEl){const empty=document.createElement('div');empty.className='quickScenarioEmpty';empty.textContent='No fue posible cargar las fichas RPM.';quickRestaurantStackEl.replaceChildren(empty)}});
+Promise.allSettled([fetch('./api/establishments.php',{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error(`catalog HTTP ${r.status}`);return r.json()}),fetch('./config/quick-scenarios.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error(`curated scenarios HTTP ${r.status}`);return r.json()})]).then(([catalogResult,curatedResult])=>{const curated=curatedResult.status==='fulfilled'?(curatedResult.value.scenarios??[]):[],catalog=catalogResult.status==='fulfilled'?catalogResult.value:null;quickScenarios=catalog?buildDynamicCatalog(catalog,curated):curated.map(s=>({...s,identity:realListingScenarioIdentity(s?.identity??{})}));if(!quickScenarios.length)throw new Error('No geolocated scenarios');window.__rpmxCatalogStats={source:catalog?'live_api':'curated_fallback',total:Number(catalog?.count)||quickScenarios.length,withGeo:Number(catalog?.with_geo)||quickScenarios.length,playable:quickScenarios.length};syncScenarioWorldEntities(quickScenarios);window.__rpmxGeo?.syncRestaurants?.(quickScenarios);renderQuickScenarioCards();updateMapControls();window.__rpmxQuickScenarios=quickScenarios;openQuickLink();window.__rpmxGeoProjection={bounds:{...WORLD_GEO_BOUNDS},worldCenter:{...WORLD_LOCAL_CENTER},model:WORLD_MODEL,unitsPerKm:WORLD_UNITS_PER_KM,degreesPerKm:WORLD_DEGREES_PER_KM,project:(lat,lng)=>projectGeoToPlanet(lat,lng,2.205)};if(storyState||gameMode==='career')refreshStoryMarketContext({persist:storyCheckpointSafe()})}).catch(err=>{console.warn('Quick scenarios unavailable',err);if(quickScenarioCountEl)quickScenarioCountEl.textContent='Fichas no disponibles';if(quickRestaurantStackEl){const empty=document.createElement('div');empty.className='quickScenarioEmpty';empty.textContent='No fue posible cargar las fichas RPM.';quickRestaurantStackEl.replaceChildren(empty)}});
 let mode='world';
 const worldCam={theta:WORLD_AZIMUTH,phi:WORLD_PHI,radius:isMobile()?7.0:5.35,targetTheta:WORLD_AZIMUTH,targetPhi:WORLD_PHI,targetRadius:isMobile()?7.0:5.35};
 const worldFocus=new THREE.Vector3(0,0,0),worldFocusTarget=new THREE.Vector3(0,0,0);
@@ -674,7 +687,7 @@ let roomCameraMode='front';
 function roomZoomPercent(){const vp=viewportProfile(),r=Math.max(.01,roomCam.targetRadius);return Math.max(50,Math.min(160,Math.round(vp.roomRadius/r*100)))}function syncRoomCameraControls(){roomFrontViewBtn?.classList.toggle('active',roomCameraMode==='front');roomTopViewBtn?.classList.toggle('active',roomCameraMode==='top');if(roomZoomLabel)roomZoomLabel.textContent=`${roomZoomPercent()}%`}function adjustRoomZoom(direction=1){const vp=viewportProfile(),factor=direction>0?.88:1.14;roomCam.targetRadius=THREE.MathUtils.clamp(roomCam.targetRadius*factor,vp.roomMin,vp.roomMax);syncRoomCameraControls();return roomCam.targetRadius}
 function restaurantFrontRadius(vp){
   // Leave room for the waiter and status tags on narrow portrait screens.
-  if(!roomArtRequest||gameMode!=='quick'||currentScenario?.id!=='yum-kaax-quick-01')return vp.roomRadius;
+  if(!roomArtRequest||gameMode!=='quick'||!usesYumKaaxArt(currentScenario))return vp.roomRadius;
   const aspect=canvas.clientWidth/Math.max(1,canvas.clientHeight);
   return Math.min(vp.roomMax,vp.roomRadius*Math.max(1,.575/aspect));
 }
@@ -822,8 +835,8 @@ function resetPilotPresentation(id){
 const nimStudioButton=document.querySelector('#nimStudioButton');
 nimStudioButton?.addEventListener('click',()=>window.open('./nim-studio.html?v=4','_blank','noopener'));
 function updatePilotNim(){
-  if(nimStudioButton)nimStudioButton.hidden=!(mode==='restaurant'&&gameMode==='quick'&&currentScenario?.id==='yum-kaax-quick-01');
-  if(mode!=='restaurant'||gameMode!=='quick'||currentScenario?.id!=='yum-kaax-quick-01'||new URLSearchParams(location.search).get('nim')==='classic'){
+  if(nimStudioButton)nimStudioButton.hidden=!(mode==='restaurant'&&gameMode==='quick'&&usesYumKaaxArt(currentScenario));
+  if(mode!=='restaurant'||gameMode!=='quick'||!usesYumKaaxArt(currentScenario)||new URLSearchParams(location.search).get('nim')==='classic'){
     if(pilotNim){pilotNim.dispose();pilotNim=null}
     pilotNimRequest=null;return;
   }
@@ -1252,7 +1265,7 @@ function prepareRoomArt(scenario){
   roomArt=null;
   roomArtRequest=null;
   const quality=new URLSearchParams(location.search).get('roomArt');
-  if(scenario.id!=='yum-kaax-quick-01'||quality==='classic')return;
+  if(!usesYumKaaxArt(scenario)||quality==='classic')return;
   const request={};
   roomArtRequest=request;
   import('./yum-kaax-room.js?v=1').then(({createYumKaaxRoom})=>{
@@ -1266,7 +1279,7 @@ function prepareRoomArt(scenario){
   }).catch(error=>console.warn('Room art unavailable',error));
 }
 function updateRoomArt(frameMs){
-  if(mode!=='restaurant'||gameMode!=='quick'||currentScenario?.id!=='yum-kaax-quick-01'){
+  if(mode!=='restaurant'||gameMode!=='quick'||!usesYumKaaxArt(currentScenario)){
     if(roomArt){roomArt.dispose();roomArt=null;setRoomArtScale(1)}
     return;
   }

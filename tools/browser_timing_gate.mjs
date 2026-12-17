@@ -85,8 +85,41 @@ async function scenario(width,late){
     console.log('browser-timing PASS',JSON.stringify({width,late,selected,hiddenTime,firstVisible}));
   }finally{await page.close()}
 }
+// Live entry 36 now has its own slug and is absent from the curated scenarios.
+async function renamedListing(){
+  const page=await browser.newPage();
+  try{
+    page.setDefaultTimeout(45000);
+    page.on('pageerror',e=>errors.push(String(e)));
+    const geo={lat:20.85636,lng:-86.90275};
+    const items=[{id:101,name:'A',slug:'alpha',geo},{id:36,name:"K'aak",slug:'kaak',geo}];
+    await page.setRequestInterception(true);
+    page.on('request',req=>{
+      if(new URL(req.url()).pathname==='/api/establishments.php'){
+        req.respond({status:200,contentType:'application/json',body:JSON.stringify({items})});
+      }else req.continue();
+    });
+    await page.goto(new URL('?restaurante=kaak',origin).href,{waitUntil:'domcontentloaded'});
+    await page.waitForFunction(()=>window.__rpmxWorldReady&&window.__rpmxQuickScenarios?.length===2);
+    const id='rpm-live-36';
+    const chosen=await page.evaluate(()=>window.__rpmxSelectedQuickScenario);
+    assert.equal(chosen.id,id);
+    assert.equal(chosen.restaurant.name,"K'aak");
+    assert.equal(chosen.capabilities.connectedMenu,false);
+    assert.equal(await page.evaluate(()=>window.__rpmxEntryDebug().quickHidden),false);
+    const button=await page.waitForSelector('[data-quick-scenario="rpm-live-36"]',{visible:true});
+    await button.click();
+    await page.waitForFunction(()=>window.__rpmxRoomRendering().art==='yum-kaax'&&
+      ['cook','waiter','busser'].every(k=>window.__rpmxNimPilot()?.mounted.includes(k)));
+    assert.equal(await page.evaluate(()=>window.__rpmxDebug.mode().scenarioId),id);
+    assert.equal(await page.$eval('#nimStudioButton',el=>el.hidden),false);
+    assert.deepEqual(await page.evaluate(()=>window.__rpmxNimPilot().failed),[]);
+    console.log('browser-live-listing PASS',id);
+  }finally{await page.close()}
+}
 try{
   await scenario(960,false);
   await scenario(390,true);
+  await renamedListing();
   assert.deepEqual(errors,[]);
 }finally{await browser.close()}

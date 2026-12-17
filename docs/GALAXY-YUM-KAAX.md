@@ -1,6 +1,6 @@
 # Galaxy · Piloto gráfico de La Casa de Yum Kaax
 
-La prueba parte de RC01, revisión `1b4e43e`. Solo cambia la presentación de `yum-kaax-quick-01` en Operación rápida. Las texturas de loseta, madera, mural y luz se generan localmente. La caja, las mesas, la cocina y el personal conservan sus puntos de interacción. El arte se carga al elegir el restaurante. El catálogo, el mapa y Story Zero quedan fuera del piloto.
+La prueba parte de RC01, revisión `1b4e43e`. En Operación rápida, el diseño del salón y NIM se activan en la escena original `yum-kaax-quick-01` y en la ficha actual de K’aak (`rpm-live-36` con slug `kaak`). Se conservan el nombre y el menú de cada escenario. El enlace `/?restaurante=kaak` selecciona la ficha pública sin iniciar el turno. Las texturas de loseta, madera, mural y luz se generan localmente. La caja, las mesas, la cocina y el personal conservan sus puntos de interacción. El arte se carga al elegir el restaurante. El catálogo, el mapa y Story Zero quedan fuera del piloto.
 
 ## Comparar en un navegador
 
